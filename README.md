@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.png" width="128" alt="milk crate logo"></p>
+
 # milk crate
 
 A prototype dev browser for front-end design: device panes side by side, synced scroll, clicks and typing, and live color, font and theme-token editing across every pane.

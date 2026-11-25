@@ -1,7 +1,7 @@
 {
   "name": "milk-crate",
   "productName": "milk crate",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "updateFeed": "https://raw.githubusercontent.com/VincentFeliciano/milk-crate-updates/main/latest.json",
   "description": "A design-focused dev browser: device panes side by side with live color and font editing.",
   "author": "V",
@@ -36,6 +36,7 @@
       "wv-preload.js",
       "engines.js",
       "updater.js",
+      "projects.js",
       "app/index.html",
       "build/icon.png",
       "package.json"

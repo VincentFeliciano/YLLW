@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field Shop · web components sample</title>
+  <link rel="stylesheet" href="/styles/main.css">
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+  <main>
+    <section class="hero">
+      <h1>Gear for long days outside</h1>
+      <p class="lede">A sample page built from web components, each with its own shadow root.</p>
+      <a class="button" href="#shop">Shop the range</a>
+    </section>
+    <product-list id="shop">
+      <h2 slot="title">This season</h2>
+    </product-list>
+  </main>
+  <footer class="site-footer"><p>Sample project for testing. Not a real shop.</p></footer>
+</body>
+</html>

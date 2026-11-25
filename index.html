@@ -266,6 +266,10 @@ textarea.code-ed{width:100%;min-height:170px;height:auto;padding:9px 10px;resize
 .diff .a{color:#178a52;background:#ecf7f0}.diff .d{color:#b42318;background:#fdeeee}.diff .h{color:var(--dim)}
 .xf{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;display:grid;gap:8px}
 .xf .xh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shloc{display:flex;align-items:center;gap:6px;font-size:12px;margin:0}.shloc svg{width:14px;height:14px;flex:none}
+.pjhead{display:grid;gap:2px;margin-bottom:8px}.pjhead b{font-size:14px}.pjhead .mono{font-size:11px;color:var(--dim);overflow-wrap:anywhere}
+.pjout{margin:8px 0 0;max-height:180px;overflow:auto;padding:8px 10px;font-family:var(--mono);font-size:11px;line-height:1.45;background:var(--bg2);border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}.pjout .e{color:var(--bad,#d33)}.pjout:empty{display:none}
+.pjrec{display:grid;gap:4px}.pjrec button{text-align:left;font-family:var(--mono);font-size:11px;overflow-wrap:anywhere}
 .xf .xh b{font-family:var(--mono);font-size:13px}
 .issue{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start;padding:7px 8px;border-radius:8px;background:var(--bg2);margin-bottom:5px}
 .issue code{font-family:var(--mono);font-size:12px;word-break:break-all}
@@ -416,6 +420,7 @@ textarea.code-ed{width:100%;min-height:170px;height:auto;padding:9px 10px;resize
     <button class="ib tab" data-tab="a11y" title="Accessibility" aria-label="Accessibility" data-k="a11y"></button>
     <button class="ib tab" data-tab="devices" title="Devices" aria-label="Devices" data-k="devices"></button>
     <button class="ib tab" data-tab="browsers" title="Other browsers" aria-label="Other browsers" data-k="globe"></button>
+    <button class="ib tab" data-tab="project" title="Project" aria-label="Project" data-k="folder"></button>
     <div class="sp"></div>
     <button class="ib" id="b-dock" title="Console and CSS" aria-label="Toggle console" data-k="console"></button>
   </nav>
@@ -545,22 +550,37 @@ function now(){return performance.now()}
 function fmt(v){if(typeof v==='string')return v;try{return JSON.stringify(v)}catch(e){return String(v)}}
 if(!LIVE)['log','info','warn','error'].forEach(function(l){var o=console[l].bind(console);console[l]=function(){var a=[].slice.call(arguments);P({t:'log',level:l,msg:a.map(fmt).join(' ')});o.apply(null,a)}});
 addEventListener('error',function(e){if(e.message)P({t:'log',level:'error',msg:e.message+(e.lineno?' (line '+e.lineno+')':'')})});
-function qs(p){try{return p?D.querySelector(p):null}catch(e){return null}}
+var SH=' >>> ',OURS=new WeakSet(),SHEETS=new WeakMap();
+function shRoot(el){var r=el&&el.getRootNode?el.getRootNode():null;return r&&r!==D&&r.host?r:null}
+function up(el){return el.parentElement||(el.parentNode&&el.parentNode.host)||null}
+function hostChain(el){var c=[],r;while(el&&(r=shRoot(el))){c.unshift(r.host);el=r.host}return c}
+function hostTags(el){return hostChain(el).map(function(h){return h.tagName.toLowerCase()})}
+function splitPath(seg){return seg.replace(/\\>/g,'\u0002').split('>').map(function(x){return x.replace(/\u0002/g,'\\>')})}
+function walkIn(root,seg){var parts=splitPath(seg),el=null;for(var i=0;i<parts.length;i++){var pt=parts[i];if(!el&&pt.charAt(0)==='#'){try{el=root.querySelector(pt)}catch(e){return null}if(!el)return null;continue}var m=/^([\w-]+):nth-child\((\d+)\)$/.exec(pt);if(!m)return null;var c=(el||root).children[+m[2]-1];if(!c||c.tagName.toLowerCase()!==m[1].toLowerCase())return null;el=c}return el}
+function qs(p){if(!p)return null;if(p.indexOf(SH)<0){try{return D.querySelector(p)}catch(e){return null}}var segs=p.split(SH),el=null;try{el=D.querySelector(segs[0])}catch(e){return null}for(var i=1;i<segs.length;i++){if(!el||!el.shadowRoot)return null;el=walkIn(el.shadowRoot,segs[i])}return el}
+function deepAll(sel){var segs=String(sel).split(/\s*>>>\s*/),roots=[D];for(var i=0;i<segs.length;i++){var next=[];roots.forEach(function(r){var l;try{l=r.querySelectorAll(segs[i])}catch(e){l=[]}[].forEach.call(l,function(e){next.push(e)})});if(i===segs.length-1)return next;roots=next.map(function(h){return h.shadowRoot}).filter(Boolean)}return[]}
+function deepAt(x,y){var el=D.elementFromPoint(x,y),n=0;while(el&&el.shadowRoot&&n++<25){var e2=el.shadowRoot.elementFromPoint(x,y);if(!e2||e2===el||e2.tagName==='SLOT')break;el=e2}return el}
+function deepT(e){var p=e.composedPath&&e.composedPath(),t=p&&p[0];return t&&t.nodeType===1?t:e.target}
+function allRoots(){var out=[];(function scan(r){[].forEach.call(r.querySelectorAll('*'),function(e){if(e.shadowRoot){out.push(e.shadowRoot);scan(e.shadowRoot)}})})(D);return out}
+function sheetsOf(r){var l=[].slice.call(r.styleSheets||[]);try{if(r.adoptedStyleSheets)l=l.concat([].slice.call(r.adoptedStyleSheets))}catch(e){}return l.filter(function(sh){return!OURS.has(sh)})}
 function own(el){return el&&el.closest&&el.closest('[data-dbx]')}
-function path(el){if(!el||el.nodeType!==1)return'';if(el===D.body)return'body';if(el===H)return'html';var parts=[];while(el&&el.nodeType===1&&el!==D.body&&el!==H){if(el.id){parts.unshift('#'+CSS.escape(el.id));return parts.join('>')}var i=1,s=el;while(s=s.previousElementSibling)i++;parts.unshift(el.tagName.toLowerCase()+':nth-child('+i+')');el=el.parentElement}parts.unshift('body');return parts.join('>')}
-function smart(el){if(el.id)return'#'+CSS.escape(el.id);var c=[].filter.call(el.classList,function(x){return x.indexOf('dbx')<0}).slice(0,2);return el.tagName.toLowerCase()+c.map(function(x){return'.'+CSS.escape(x)}).join('')}
-function count(sel){try{return D.querySelectorAll(sel).length}catch(e){return 0}}
+function lpath(el){var r=shRoot(el),parts=[];if(!r){if(el===D.body)return'body';if(el===H)return'html'}while(el&&el.nodeType===1&&el!==D.body&&el!==H){if(el.id){parts.unshift('#'+CSS.escape(el.id));return parts.join('>')}var i=1,s=el;while(s=s.previousElementSibling)i++;parts.unshift(el.tagName.toLowerCase()+':nth-child('+i+')');if(r&&el.parentNode===r)return parts.join('>');el=el.parentElement}parts.unshift('body');return parts.join('>')}
+function path(el){if(!el||el.nodeType!==1)return'';var r=shRoot(el);return r?path(r.host)+SH+lpath(el):lpath(el)}
+function onePath(el){var t=hostTags(el);return t.length?t.join(SH)+SH+lpath(el):lpath(el)}
+function smart(el){var t=hostTags(el);return t.length?t.join(SH)+SH+lsmart(el):lsmart(el)}
+function lsmart(el){if(el.id)return'#'+CSS.escape(el.id);var c=[].filter.call(el.classList,function(x){return x.indexOf('dbx')<0}).slice(0,2);return el.tagName.toLowerCase()+c.map(function(x){return'.'+CSS.escape(x)}).join('')}
+function count(sel){if(sel.indexOf('>>>')>=0)return deepAll(sel).length;try{return D.querySelectorAll(sel).length}catch(e){return 0}}
 function parse(c){var m=String(c).match(/[\d.]+/g);if(!m||m.length<3)return null;return[+m[0],+m[1],+m[2],m.length>3?+m[3]:1]}
 function lum(c){var a=[c[0],c[1],c[2]].map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*a[0]+.7152*a[1]+.0722*a[2]}
 function ratio(a,b){var x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
 function blend(c,b){var a=c[3];return[c[0]*a+b[0]*(1-a),c[1]*a+b[1]*(1-a),c[2]*a+b[2]*(1-a),1]}
 function hex(c){return'#'+[0,1,2].map(function(i){return('0'+Math.round(c[i]).toString(16)).slice(-2)}).join('')}
-function effBg(el){var L=[],e=el;while(e&&e.nodeType===1){var c=parse(getComputedStyle(e).backgroundColor);if(c&&c[3]>0){L.push(c);if(c[3]>=1)break}e=e.parentElement}var b=[255,255,255,1];for(var i=L.length-1;i>=0;i--)b=blend(L[i],b);return b}
+function effBg(el){var L=[],e=el;while(e&&e.nodeType===1){var c=parse(getComputedStyle(e).backgroundColor);if(c&&c[3]>0){L.push(c);if(c[3]>=1)break}e=up(e)}var b=[255,255,255,1];for(var i=L.length-1;i>=0;i--)b=blend(L[i],b);return b}
 function info(el){var cs=getComputedStyle(el),r=el.getBoundingClientRect(),bg=effBg(el),fg=blend(parse(cs.color)||[0,0,0,1],bg),sm=smart(el);var size=parseFloat(cs.fontSize),large=size>=24||(+cs.fontWeight>=700&&size>=18.66);
-return{path:path(el),smart:sm,count:count(sm),tag:el.tagName.toLowerCase(),cls:[].join.call(el.classList,' '),text:(el.innerText||'').trim().replace(/\s+/g,' ').slice(0,70),w:Math.round(r.width),h:Math.round(r.height),
-style:Object.assign(fullStyle(el),{'border-radius':cs.borderTopLeftRadius}),pdisplay:el.parentElement?getComputedStyle(el.parentElement).display:'',rules:matched(el),
+var hc=hostChain(el);return{path:path(el),one:onePath(el),shadow:hc.map(function(h){return h.tagName.toLowerCase()}),smart:sm,count:count(sm),tag:el.tagName.toLowerCase(),cls:[].join.call(el.classList,' '),text:(el.innerText||'').trim().replace(/\s+/g,' ').slice(0,70),w:Math.round(r.width),h:Math.round(r.height),
+style:Object.assign(fullStyle(el),{'border-radius':cs.borderTopLeftRadius}),pdisplay:up(el)?getComputedStyle(up(el)).display:'',rules:matched(el),
 fg:hex(fg),bg:hex(bg),ratio:Math.round(ratio(fg,bg)*100)/100,large:large}}
-function forRules(fn){[].forEach.call(D.styleSheets,function(sh,si){var rs;try{rs=sh.cssRules}catch(e){return}(function walk(list,key,inMedia){[].forEach.call(list,function(r,i){var k=key+'.'+i;fn(r,k,inMedia);if(r.cssRules&&!(r instanceof CSSStyleRule))walk(r.cssRules,k,inMedia||r instanceof CSSMediaRule)})})(rs,''+si,false)})}
+function forRules(fn,root){(root?sheetsOf(root):[].slice.call(D.styleSheets)).forEach(function(sh,si){var rs;try{rs=sh.cssRules}catch(e){return}(function walk(list,key,inMedia){[].forEach.call(list,function(r,i){var k=key+'.'+i;fn(r,k,inMedia);if(r.cssRules&&!(r instanceof CSSStyleRule))walk(r.cssRules,k,inMedia||r instanceof CSSMediaRule)})})(rs,''+si,false)})}
 var orig={};
 function mtext(r,k){if(!(k in orig))orig[k]=r.media.mediaText;return orig[k]}
 function sheetInfo(){var tokens=[],bps={},seen={};forRules(function(r,k,inM){if(r instanceof CSSStyleRule&&!inM&&r.selectorText.split(',').some(function(s){return s.trim()===':root'})){for(var i=0;i<r.style.length;i++){var p=r.style[i];if(p.indexOf('--')===0&&!seen[p]){seen[p]=1;tokens.push([p,r.style.getPropertyValue(p).trim()])}}}if(r instanceof CSSMediaRule){var t=mtext(r,k),re=/(min|max)-width\s*:\s*(\d+(?:\.\d+)?)px/g,m;while(m=re.exec(t)){var w=m[1]==='max'?Math.floor(+m[2])+1:Math.round(+m[2]);bps[w]=(bps[w]||[]);if(bps[w].indexOf(m[0])<0)bps[w].push(m[0])}}});
@@ -570,6 +590,11 @@ return{tokens:tokens,bps:Object.keys(bps).map(function(w){return{w:+w,q:bps[w]}}
 var T='(min-width: 0px)',F='(max-width: 0px)',emu={};
 function emulate(o){emu=o||{};H.style.colorScheme=emu.scheme||'';forRules(function(r,k){if(!(r instanceof CSSMediaRule))return;var t=mtext(r,k);if(emu.scheme)t=t.replace(/\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/g,function(a,v){return v===emu.scheme?T:F});if(emu.motion)t=t.replace(/\(\s*prefers-reduced-motion\s*:\s*(reduce|no-preference)\s*\)/g,function(a,v){return v==='reduce'?T:F});if(r.media.mediaText!==t)r.media.mediaText=t})}
 function style(id,css){var s=D.getElementById(id);if(!s){s=D.createElement('style');s.id=id;s.setAttribute('data-dbx','');(D.head||H).appendChild(s)}s.textContent=css}
+var shadowList=[],shadowRoots=[],shT=null;
+function sheetFor(r){var s=SHEETS.get(r);if(!s){try{s=new CSSStyleSheet()}catch(e){return null}OURS.add(s);SHEETS.set(r,s)}try{if([].indexOf.call(r.adoptedStyleSheets,s)<0)r.adoptedStyleSheets=[].slice.call(r.adoptedStyleSheets).concat([s])}catch(e){return null}return s}
+function applyShadow(){var want=new Map();shadowList.forEach(function(g){deepAll(g.scope).forEach(function(h){var r=h.shadowRoot;if(r)want.set(r,(want.get(r)||'')+g.css)})});shadowRoots.forEach(function(r){if(!want.has(r)){var s=SHEETS.get(r);if(s)try{s.replaceSync('')}catch(e){}}});shadowRoots=[];want.forEach(function(css,r){var s=sheetFor(r);if(s){try{s.replaceSync(css)}catch(e){}shadowRoots.push(r)}})}
+function setShadow(list){shadowList=list||[];applyShadow();clearTimeout(shT);shT=setTimeout(applyShadow,400)}
+try{new MutationObserver(function(ms){if(!shadowList.length&&!shadowRoots.length)return;for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++)if(a[j].nodeType===1&&!own(a[j])){clearTimeout(shT);shT=setTimeout(applyShadow,60);return}}}).observe(D,{childList:true,subtree:true})}catch(e){}
 var fontsLoaded={};
 function font(f){if(fontsLoaded[f.n])return;fontsLoaded[f.n]=1;var l=D.createElement('link');l.rel='stylesheet';l.setAttribute('data-dbx','');l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(f.n).replace(/%20/g,'+')+(f.w?':wght@'+f.w:'')+'&display=swap';(D.head||H).appendChild(l)}
 var layer=D.createElement('div');layer.setAttribute('data-dbx','');layer.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2147483000;';
@@ -580,13 +605,13 @@ function place(b,el){var r=el.getBoundingClientRect();b.style.display='block';b.
 function redraw(){var h=hoverPath&&qs(hoverPath),s=selPath&&qs(selPath);hb.style.display='none';sb.style.display='none';lab.style.display='none';if(s)place(sb,s);if(h&&inspect){var r=place(hb,h);lab.textContent=smart(h)+'  '+Math.round(r.width)+'×'+Math.round(r.height);lab.style.display='block';lab.style.left=Math.max(2,Math.min(r.left,innerWidth-lab.offsetWidth-2))+'px';lab.style.top=(r.top>22?r.top-20:Math.min(r.bottom+4,innerHeight-20))+'px'}if(ov.rulers)rulers();if(focusOn)focusOrder(true);if(hEls||selPath)drawHandles()}
 addEventListener('resize',redraw);
 addEventListener('scroll',function(){redraw();if(now()-lastRemote<150)return;var max=Math.max(1,H.scrollHeight-innerHeight);P({t:'scroll',y:scrollY/max})},{passive:true});
-addEventListener('mousemove',function(e){if(!inspect)return;var el=D.elementFromPoint(e.clientX,e.clientY);if(!el||own(el))return;var p=path(el);if(p===hoverPath)return;hoverPath=p;redraw();P({t:'hover',path:p})},true);
+addEventListener('mousemove',function(e){if(!inspect)return;var el=deepAt(e.clientX,e.clientY);if(!el||own(el))return;var p=path(el);if(p===hoverPath)return;hoverPath=p;redraw();P({t:'hover',path:p})},true);
 D.addEventListener('mouseleave',function(){if(inspect){hoverPath=null;redraw();P({t:'hover',path:null})}});
 ['mousedown','mouseup','pointerdown','submit'].forEach(function(ev){addEventListener(ev,function(e){if(inspect){e.preventDefault();e.stopPropagation()}},true)});
-addEventListener('click',function(e){if(own(e.target))return;if(inspect){e.preventDefault();e.stopPropagation();var el=e.target;if(own(el))return;selPath=path(el);redraw();P({t:'select',info:info(el)});return}
+addEventListener('click',function(e){if(own(e.target))return;if(inspect){e.preventDefault();e.stopPropagation();var el=deepT(e);if(own(el))return;selPath=path(el);redraw();P({t:'select',info:info(el)});return}
 var a=SAMPLE&&e.target.closest&&e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h.charAt(0)==='/'){e.preventDefault();if(!remoteClick)P({t:'nav',path:h});return}if(/^(https?:|mailto:|tel:)/.test(h)){e.preventDefault();P({t:'log',level:'info',msg:'Link to '+h+' kept inside the preview'});return}}
-if(!remoteClick)P({t:'click',path:path(e.target)})},true);
-addEventListener('input',function(e){if(remoteInput||inspect)return;var t=e.target;P({t:'input',path:path(t),value:t.value,checked:!!t.checked})},true);
+if(!remoteClick)P({t:'click',path:path(deepT(e))})},true);
+addEventListener('input',function(e){if(remoteInput||inspect)return;var t=deepT(e);P({t:'input',path:path(t),value:t.value,checked:!!t.checked})},true);
 addEventListener('keydown',function(e){var meta=e.metaKey||e.ctrlKey,k=e.key.toLowerCase();if(e.key==='Escape'||e.key==='F12'||(meta&&(k==='k'||k===','||(!e.shiftKey&&(k==='t'||k==='w'))||e.key==='Tab'||(!e.shiftKey&&/^[1-9]$/.test(e.key))||(e.shiftKey&&k==='p')))){e.preventDefault();P({t:'key',key:e.key,meta:meta,shift:e.shiftKey})}},true);
 var ovEls={};
 function ovEl(name,css){if(!ovEls[name])ovEls[name]=mk(css);return ovEls[name]}
@@ -606,10 +631,10 @@ var STATES=['hover','focus','focus-visible','focus-within','active','visited'],f
 var stRe=/:(hover|active|focus-visible|focus-within|focus|visited)(?![\w-])/g;
 function unstate(sel){return sel.replace(stRe,function(a,s){return forced.indexOf(s)>=0?'':a})}
 function mediaChain(r){var m=[],p=r.parentRule;while(p){if(p.media)m.unshift(p.media.mediaText);p=p.parentRule}return m.join(' and ')}
-function srcName(sh,si){var n=sh.ownerNode;if(sh.href)return sh.href.split(/[?#]/)[0].split('/').pop()||sh.href;return'<style> '+(si+1)}
+function srcName(sh,si,rt){var n=sh.ownerNode,host=rt?'<'+rt.host.tagName.toLowerCase()+'>':'';if(sh.href)return(sh.href.split(/[?#]/)[0].split('/').pop()||sh.href)+(host?' in '+host:'');if(n&&n.tagName==='STYLE')return host?'<style> in '+host:'<style> '+(si+1);return host?'adopted sheet in '+host:'adopted sheet '+(si+1)}
 function lineOf(sh,sel){var n=sh.ownerNode;if(!n||n.tagName!=='STYLE')return 0;var t=n.textContent||'',first=sel.split(',')[0].trim(),i=-1,re=new RegExp('(^|[}\\s;])'+first.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s*').replace(/\\>/g,'\\s*>\\s*')+'\\s*[,{]');var m=re.exec(t);if(m)i=m.index+m[1].length;return i<0?0:t.slice(0,i).split('\n').length}
 function splitDecls(t){var out=[],cur='',q=0,d=0;for(var i=0;i<t.length;i++){var c=t[i];if(q){cur+=c;if(c===q&&t[i-1]!=='\\')q=0;continue}if(c==='"'||c==="'"){q=c;cur+=c;continue}if(c==='(')d++;if(c===')')d--;if(c===';'&&!d){out.push(cur);cur='';continue}cur+=c}out.push(cur);return out.map(function(x){var k=x.indexOf(':');if(k<0)return null;var p=x.slice(0,k).trim(),v=x.slice(k+1).trim(),imp=/!important\s*$/i.test(v);if(imp)v=v.replace(/\s*!important\s*$/i,'');return p?[p,v,imp]:null}).filter(Boolean)}
-function matched(el){var out=[],sheets=D.styleSheets;forRules(function(r,k,inM){if(!(r instanceof CSSStyleRule))return;var sh=r.parentStyleSheet;if(sh&&sh.ownerNode&&sh.ownerNode.hasAttribute&&sh.ownerNode.hasAttribute('data-dbx'))return;var s=r.selectorText,ok=false;try{ok=el.matches(unstate(s))}catch(e){}if(!ok)return;var med=mediaChain(r),act=true;if(med){var q=med.replace(/\(\s*min-width:\s*0px\s*\)/g,'all').replace(/\(\s*max-width:\s*0px\s*\)/g,'not all');try{act=matchMedia(r.parentRule&&r.parentRule.media?r.parentRule.media.mediaText:med).matches}catch(e){}}var si=[].indexOf.call(sheets,sh);out.push({sel:s,media:med?origMedia(r):'',active:act,src:srcName(sh,si),line:lineOf(sh,s),decl:splitDecls(r.style.cssText)})});out.reverse();var inl=el.getAttribute('style');if(inl)out.unshift({sel:'element.style',media:'',active:true,src:'style attribute',line:0,decl:splitDecls(inl),inline:true});return out.slice(0,40)}
+function matched(el){var out=[],rt=shRoot(el),sheets=rt?sheetsOf(rt):[].slice.call(D.styleSheets);forRules(function(r,k,inM){if(!(r instanceof CSSStyleRule))return;var sh=r.parentStyleSheet;if(sh&&sh.ownerNode&&sh.ownerNode.hasAttribute&&sh.ownerNode.hasAttribute('data-dbx'))return;var s=r.selectorText,ok=false;try{ok=el.matches(unstate(s))}catch(e){}if(!ok)return;var med=mediaChain(r),act=true;if(med){var q=med.replace(/\(\s*min-width:\s*0px\s*\)/g,'all').replace(/\(\s*max-width:\s*0px\s*\)/g,'not all');try{act=matchMedia(r.parentRule&&r.parentRule.media?r.parentRule.media.mediaText:med).matches}catch(e){}}var si=sheets.indexOf(sh);out.push({sel:s,media:med?(rt?med:origMedia(r)):'',active:act,src:srcName(sh,si,rt),line:lineOf(sh,s),decl:splitDecls(r.style.cssText)})},rt);out.reverse();var inl=el.getAttribute('style');if(inl)out.unshift({sel:'element.style',media:'',active:true,src:'style attribute',line:0,decl:splitDecls(inl),inline:true});return out.slice(0,40)}
 function origMedia(r){var m=[],p=r.parentRule;while(p){if(p.media){var key=null;forRules(function(x,k){if(x===p)key=k});m.unshift(key&&key in orig?orig[key]:p.media.mediaText)}p=p.parentRule}return m.join(' and ')}
 function fullStyle(el){var cs=getComputedStyle(el),o={};STY.forEach(function(p){o[p]=cs.getPropertyValue(p)});return o}
 function setStates(list){forced=list||[];[].forEach.call(D.querySelectorAll('[data-dbx-st]'),function(e){e.removeAttribute('data-dbx-st')});var el=selPath&&qs(selPath);if(el&&forced.length)el.setAttribute('data-dbx-st',forced.join(' '));var css='';if(forced.length)forRules(function(r){if(!(r instanceof CSSStyleRule))return;var sh=r.parentStyleSheet;if(sh&&sh.ownerNode&&sh.ownerNode.hasAttribute&&sh.ownerNode.hasAttribute('data-dbx'))return;var s=r.selectorText,hit=false,n=s.replace(stRe,function(a,x){if(forced.indexOf(x)>=0){hit=true;return'[data-dbx-st~="'+x+'"]'}return a});if(!hit)return;var body=r.style.cssText,med=r.parentRule&&r.parentRule.media?r.parentRule.media.mediaText:'';css+=(med?'@media '+med+'{':'')+n+'{'+body+'}'+(med?'}':'')});style('dbx-states',css);setTimeout(redraw,30)}
@@ -636,7 +661,11 @@ var OPP={'padding-top':'padding-bottom','padding-bottom':'padding-top','padding-
 function dragVals(e){var dx=e.clientX-drag.x,dy=e.clientY-drag.y,out={},snap=function(v){return e.altKey?Math.round(v/4)*4:Math.round(v)};drag.props.forEach(function(p){var s=drag.st[p],v;if(p==='width')v=s+dx;else if(p==='height')v=s+dy;else{var side=p.split('-')[1],pad=p.indexOf('padding')===0,d=side==='top'?dy:side==='bottom'?-dy:side==='left'?dx:-dx;v=s+(pad?d:-d)}v=snap(v);if(p.indexOf('margin')<0)v=Math.max(0,v);out[p]=v+'px';if(e.shiftKey&&OPP[p])out[OPP[p]]=v+'px'});return out}
 function moveDrag(e){if(!drag)return;e.preventDefault();var v=dragVals(e),s=JSON.stringify(v);if(s===drag.last)return;drag.last=s;var l=hEls.lab,t=Object.keys(v).map(function(k){return k.replace('padding-','pad ').replace('margin-','mar ')+' '+v[k]}).slice(0,2).join('  ');l.textContent=t;l.style.display='block';l.style.left=Math.min(e.clientX+12,innerWidth-l.offsetWidth-4)+'px';l.style.top=Math.max(4,e.clientY-28)+'px';P({t:'drag',props:v})}
 function endDrag(e){removeEventListener('mousemove',moveDrag,true);removeEventListener('mouseup',endDrag,true);if(drag&&drag.last)P({t:'drag',props:JSON.parse(drag.last),end:true});drag=null;hEls.lab.style.display='none';setTimeout(redraw,40)}
-function sources(){var out=[];[].forEach.call(D.styleSheets,function(sh,si){var n=sh.ownerNode;if(n&&n.hasAttribute&&n.hasAttribute('data-dbx'))return;if(n&&n.tagName==='STYLE')out.push({name:'inline-style-'+(si+1)+'.css',inline:true,text:n.textContent,idx:si});else if(sh.href)out.push({name:sh.href.split(/[?#]/)[0].split('/').pop()||'styles.css',href:sh.href,idx:si})});return out}
+function sheetText(sh){try{return[].map.call(sh.cssRules,function(r){return r.cssText}).join('\n')}catch(e){return null}}
+function sources(){var out=[],seen={};[].forEach.call(D.styleSheets,function(sh,si){var n=sh.ownerNode;if(n&&n.hasAttribute&&n.hasAttribute('data-dbx'))return;if(n&&n.tagName==='STYLE')out.push({name:'inline-style-'+(si+1)+'.css',inline:true,text:n.textContent,idx:si,devId:n.getAttribute('data-vite-dev-id')||''});else if(sh.href)out.push({name:sh.href.split(/[?#]/)[0].split('/').pop()||'styles.css',href:sh.href,idx:si})});
+try{[].forEach.call(D.adoptedStyleSheets||[],function(sh,i){if(OURS.has(sh))return;var t=sheetText(sh);if(t!=null)out.push({name:'adopted-'+(i+1)+'.css',inline:true,adopted:true,text:t})})}catch(e){}
+allRoots().forEach(function(r){var host=r.host.tagName.toLowerCase(),scope=hostTags(r.host).concat(host).join(SH);sheetsOf(r).forEach(function(sh){var n=sh.ownerNode,o;if(sh.href)o={name:sh.href.split(/[?#]/)[0].split('/').pop()||host+'.css',href:sh.href};else if(n&&n.tagName==='STYLE')o={name:host+'-style.css',inline:true,text:n.textContent};else{var t=sheetText(sh);if(t==null)return;o={name:host+'-adopted.css',inline:true,adopted:true,text:t}}var k=host+'|'+(o.href||o.text);if(seen[k])return;seen[k]=1;o.scope=scope;o.host=host;out.push(o)})});
+return out}
 var AT={container:'@container (min-width:1px){a{color:red}}',layer:'@layer x{a{color:red}}',property:'@property --x{syntax:"*";inherits:false}',scope:'@scope (a){b{color:red}}','starting-style':'@starting-style{a{color:red}}','view-transition':'@view-transition{navigation:auto}','position-try':'@position-try --x{top:0}','counter-style':'@counter-style x{system:cyclic;symbols:a}','font-palette-values':'@font-palette-values --x{font-family:a}',supports:'@supports (display:grid){a{color:red}}',media:'@media all{a{color:red}}'};
 function supportsAt(a){var t=AT[a];if(!t)return null;try{var s=new CSSStyleSheet();s.replaceSync(t);return s.cssRules.length>0&&!(s.cssRules[0] instanceof CSSStyleRule)}catch(e){try{var st=D.createElement('style');st.textContent=t;H.appendChild(st);var ok=st.sheet.cssRules.length>0;st.remove();return ok}catch(x){return null}}}
 function supports(list){return list.map(function(f){try{if(f.k==='decl'){if(/var\(|env\(|attr\(/.test(f.v))return CSS.supports(f.p,'initial');return CSS.supports(f.p,f.v)}if(f.k==='prop')return CSS.supports(f.p,'initial');if(f.k==='sel')return CSS.supports('selector('+f.s+')');if(f.k==='at')return supportsAt(f.a)}catch(e){return false}return null})}
@@ -645,7 +674,7 @@ function loadH2C(){return h2c||(h2c=new Promise(function(res,rej){if(window.html
 function shot(id){loadH2C().then(function(){layer.style.visibility='hidden';return html2canvas(H,{x:scrollX,y:scrollY,width:innerWidth,height:innerHeight,windowWidth:innerWidth,windowHeight:innerHeight,scale:1,logging:false,useCORS:true,backgroundColor:hex(effBg(D.body)),ignoreElements:function(e){return e.hasAttribute&&e.hasAttribute('data-dbx')&&e.tagName!=='STYLE'&&e.tagName!=='LINK'}})}).then(function(c){layer.style.visibility='';P({t:'shot',id:id,data:c.toDataURL('image/png')})}).catch(function(e){layer.style.visibility='';P({t:'shot',id:id,error:String(e&&e.message||e)})})}
 addEventListener('message',function(e){if(e.data&&e.data.dbxc)recv(e.data)});window.__dbxRecv=recv;
 function recv(m){switch(m.c){
-case'css':style('dbx-edits',m.css);setTimeout(redraw,30);break;
+case'css':style('dbx-edits',m.css);setShadow(m.shadow);setTimeout(redraw,30);break;
 case'fonts':(m.list||[]).forEach(font);break;
 case'scrollTo':lastRemote=now();var max=Math.max(0,H.scrollHeight-innerHeight);scrollTo({top:m.y*max,behavior:'instant'});break;
 case'click':var el=qs(m.path);if(el&&!(el.closest(SAMPLE?'a[href^="/"]':'a[href]'))){remoteClick=true;try{el.click()}finally{remoteClick=false}}break;
@@ -675,7 +704,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const IC={gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',frame:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5h3"/>',export:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',handles:'<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/>',back:'<path d="M15 18l-6-6 6-6"/>',fwd:'<path d="M9 18l6-6-6-6"/>',reload:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>',sync:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',row:'<rect x="3" y="5" width="5" height="14" rx="1"/><rect x="10" y="5" width="5" height="14" rx="1"/><rect x="17" y="5" width="4" height="14" rx="1"/>',grid:'<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',focus:'<rect x="6" y="3" width="12" height="18" rx="2"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',inspect:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h4"/><path d="M11 11l9 3.5-3.8 1.4L14.5 20z"/>',style:'<path d="M4 7V5h11v2M9.5 5v14M7 19h5"/><path d="M14 12h7M17.5 12v7"/>',tokens:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M13 21a3 3 0 0 1-1-5.8c1-.4 2-.2 2.5-1"/>',view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',a11y:'<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5l-3 5.5M12 14.5l3 5.5"/>',devices:'<rect x="2" y="5" width="13" height="10" rx="1.5"/><path d="M6 19h5"/><rect x="17" y="8" width="5" height="11" rx="1"/>',console:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',rot:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><rect x="8" y="12" width="8" height="9" rx="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',plus:'<path d="M12 5v14M5 12h14"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'};
+const IC={folder:'<path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',frame:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5h3"/>',export:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',handles:'<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/>',back:'<path d="M15 18l-6-6 6-6"/>',fwd:'<path d="M9 18l6-6-6-6"/>',reload:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>',sync:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',row:'<rect x="3" y="5" width="5" height="14" rx="1"/><rect x="10" y="5" width="5" height="14" rx="1"/><rect x="17" y="5" width="4" height="14" rx="1"/>',grid:'<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',focus:'<rect x="6" y="3" width="12" height="18" rx="2"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',inspect:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h4"/><path d="M11 11l9 3.5-3.8 1.4L14.5 20z"/>',style:'<path d="M4 7V5h11v2M9.5 5v14M7 19h5"/><path d="M14 12h7M17.5 12v7"/>',tokens:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M13 21a3 3 0 0 1-1-5.8c1-.4 2-.2 2.5-1"/>',view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',a11y:'<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5l-3 5.5M12 14.5l3 5.5"/>',devices:'<rect x="2" y="5" width="13" height="10" rx="1.5"/><path d="M6 19h5"/><rect x="17" y="8" width="5" height="11" rx="1"/>',console:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',rot:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><rect x="8" y="12" width="8" height="9" rx="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',plus:'<path d="M12 5v14M5 12h14"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'};
 const ic=(k,st='')=>`<svg class="i" viewBox="0 0 24 24" ${st}>${IC[k]||''}</svg>`;
 $$('[data-k]').forEach(b=>b.innerHTML=ic(b.dataset.k)+b.innerHTML);
 
@@ -734,7 +763,7 @@ function go(path,push=true){
 const dims=p=>p.rot?[p.h,p.w]:[p.w,p.h];
 function emuFor(p){return{scheme:p.scheme||S.scheme,motion:S.motion}}
 function initPane(p){
-  send(p,{c:'css',css:genCSS(true,true)});send(p,{c:'fonts',list:fontsUsed()});
+  send(p,{c:'css',css:genCSS(true,true),shadow:shadowCSS()});send(p,{c:'fonts',list:fontsUsed()});
   send(p,{c:'overlays',o:Object.assign({},S.ov,{touch:S.touch&&p.type!=='desktop'})});
   send(p,{c:'emulate',o:emuFor(p)});send(p,{c:'inspect',on:S.inspect});
   if(S.sel)send(p,{c:'select',path:S.sel});
@@ -819,8 +848,8 @@ function onPaneMsg(p,m){
   case'input':if(S.sync.input)each({c:'input',path:m.path,value:m.value,checked:m.checked},p);break;
   case'nav':go(m.path);break;
   case'hover':each({c:'hover',path:m.path},p);break;
-  case'select':if(S.states.length){S.states=[];each({c:'states',list:[]})}S.sel=m.info.path;S.info=m.info;S.selPane=p.key;S.selector=S.scope==='all'?m.info.smart:m.info.path;each({c:'select',path:S.sel});openTab('style',true);break;
-  case'info':if(m.req===infoReq&&m.info){S.info=m.info;if(S.wantRender){S.wantRender=false;renderSide()}else updateReadouts()}break;
+  case'select':if(S.states.length){S.states=[];each({c:'states',list:[]})}S.sel=m.info.path;S.info=m.info;S.selPane=p.key;S.selector=S.scope==='all'?m.info.smart:(m.info.one||m.info.path);each({c:'select',path:S.sel});openTab('style',true);break;
+  case'info':if(asks[m.req]){const r=asks[m.req];delete asks[m.req];r(m);break}if(m.req===infoReq&&m.info){S.info=m.info;if(S.wantRender){S.wantRender=false;renderSide()}else updateReadouts()}break;
   case'drag':{const k=curKey();if(!k||!m.props)break;if(Date.now()-lastSnap>700)snapshot();lastSnap=Date.now();const o=S.edits[k]||(S.edits[k]={});Object.assign(o,m.props);apply();if(m.end)setTimeout(renderSide,60);break}
   case'sources':case'supports':{const r=asks[m.req];if(r){delete asks[m.req];r(m)}break}
   case'scan':S.scan={res:m.res,checks:m.checks,pane:p.name};if(S.showFails)each({c:'fails',paths:m.res.map(r=>r.path)});renderSide();break;
@@ -898,22 +927,36 @@ function makeWebview(p){
 const SEP='\u0001',ST_RE=/:(hover|active|focus-visible|focus-within|focus|visited)(?![\w-])/g;
 const ekey=(sel,media)=>media?media+SEP+sel:sel;
 const pkey=k=>{const i=k.indexOf(SEP);return i<0?['',k]:[k.slice(0,i),k.slice(i+1)]};
+// An edit inside a web component's shadow root is keyed "host-tag >>> inner selector".
+const SH=' >>> ';
+const splitScope=sel=>{const i=sel.lastIndexOf(SH);return i<0?['',sel]:[sel.slice(0,i),sel.slice(i+SH.length)]};
+const scopeTag=sc=>{const seg=(sc||'').split(SH).pop()||'';const m=seg.match(/[a-z][a-z0-9]*-[\w-]*/gi);return m?m[m.length-1].toLowerCase():seg.trim().toLowerCase()};
+const hostsLabel=sc=>sc.split(SH).map(t=>'<'+t+'>').join(' › ');
 function splitTop(s,ch){const out=[];let cur='',d=0,q=0;for(let i=0;i<s.length;i++){const c=s[i];if(q){cur+=c;if(c==='\\'){cur+=s[++i]||'';continue}if(c===q)q=0;continue}if(c==='"'||c==="'"){q=c;cur+=c;continue}if(c==='('||c==='[')d++;if(c===')'||c===']')d--;if(c===ch&&!d){out.push(cur);cur='';continue}cur+=c}out.push(cur);return out}
 const withStates=sel=>S.states.length?splitTop(sel,',').map(s=>s.trim()+S.states.map(x=>':'+x).join('')).join(', '):sel;
 const curKey=()=>S.selector?ekey(withStates(S.selector),S.bp):'';
 // in the panes, a forced state counts as the real one
 const prevSel=sel=>sel.replace(ST_RE,(a,s)=>`:is(${a},[data-dbx-st~="${s}"])`);
-function genCSS(imp,preview){const I=imp?' !important':'';
+function cssOf(list,imp,preview){const I=imp?' !important':'';
   const blk=(sel,pr,ind)=>`${ind}${preview?prevSel(sel):sel} {\n`+Object.entries(pr).map(([k,v])=>`${ind}  ${k}: ${v}${I};`).join('\n')+`\n${ind}}\n`;
-  let s='';if(Object.keys(S.tokens).length)s+=blk(':root',S.tokens,'');
-  const groups=new Map([['',[]]]);for(const[k,pr]of Object.entries(S.edits)){if(!Object.keys(pr).length)continue;const[m,sel]=pkey(k);if(!groups.has(m))groups.set(m,[]);groups.get(m).push([sel,pr])}
+  let s='';const groups=new Map([['',[]]]);for(const[k,pr]of list){if(!Object.keys(pr).length)continue;const[m,sel]=pkey(k);if(!groups.has(m))groups.set(m,[]);groups.get(m).push([sel,pr])}
   groups.get('').forEach(([sel,pr])=>s+=blk(sel,pr,''));
-  for(const[m,list]of groups){if(m)s+=`@media ${m} {\n`+list.map(([sel,pr])=>blk(sel,pr,'  ')).join('')+'}\n'}
+  for(const[m,l]of groups){if(m&&l.length)s+=`@media ${m} {\n`+l.map(([sel,pr])=>blk(sel,pr,'  ')).join('')+'}\n'}
   return s}
+const isShadowKey=k=>pkey(k)[1].includes(SH);
+function shadowGroups(){const by=new Map();for(const[k,pr]of Object.entries(S.edits)){if(!isShadowKey(k))continue;const[m,sel]=pkey(k),[sc,inner]=splitScope(sel);if(!by.has(sc))by.set(sc,[]);by.get(sc).push([ekey(inner,m),pr])}return by}
+// file: true writes shadow-root edits as plain CSS under a comment naming the component
+function genCSS(imp,preview,file){const all=Object.entries(S.edits);
+  let s=Object.keys(S.tokens).length?cssOf([[':root',S.tokens]],imp,preview):'';s+=cssOf(all.filter(([k])=>!isShadowKey(k)),imp,preview);
+  if(preview)return s;
+  if(!file)return s+cssOf(all.filter(([k])=>isShadowKey(k)),imp,false);
+  for(const[sc,l]of shadowGroups()){const c=cssOf(l,imp,false);if(c)s+=`\n/* Inside the shadow root of ${hostsLabel(sc)}. These go in that component's own styles. */\n`+c}
+  return s}
+function shadowCSS(){return[...shadowGroups()].map(([scope,l])=>({scope,css:cssOf(l,true,true)})).filter(g=>g.css)}
 function fontsUsed(){const set=new Set();[...Object.values(S.tokens),...Object.values(S.edits).flatMap(o=>Object.values(o))].forEach(v=>{const f=FONTS.find(x=>famOf(v)===x[0]);if(f)set.add(f)});return[...set].map(f=>({n:f[0],w:f[1]}))}
 let pushT=null;
 function snapshot(){S.undo.push(JSON.stringify({e:S.edits,t:S.tokens}));if(S.undo.length>80)S.undo.shift();S.redo=[]}
-function apply(){each({c:'fonts',list:fontsUsed()});each({c:'css',css:genCSS(true,true)});refreshInfo();if(S.dock==='css')renderDock();else renderDockTabs()}
+function apply(){each({c:'fonts',list:fontsUsed()});each({c:'css',css:genCSS(true,true),shadow:shadowCSS()});refreshInfo();if(S.dock==='css')renderDock();else renderDockTabs()}
 let lastSnap=0;
 function mutate(fn){if(Date.now()-lastSnap>700)snapshot();lastSnap=Date.now();fn();apply()}
 function setMany(obj,key){key=key||curKey();if(!key)return;mutate(()=>{const o=S.edits[key]||(S.edits[key]={});for(const[k,v]of Object.entries(obj)){if(v==null||String(v).trim()==='')delete o[k];else o[k]=String(v).trim()}if(!Object.keys(o).length)delete S.edits[key]})}
@@ -955,12 +998,12 @@ function compileSCSS(src){
     const parts=splitTop(chunk,',').map(x=>x.trim()).filter(Boolean);
     block(sels?sels.flatMap(p=>parts.map(x=>x.includes('&')?x.replace(/&/g,p):p+' '+x)):parts,media,false)}};
   block(null,'',true);
-  const edits={},tokens={};out.forEach(([sel,m,p,v])=>{v=v.replace(/\s*!important\s*$/i,'');if(sel===':root'&&!m&&p.startsWith('--'))tokens[p]=v;else{const k=ekey(sel,m);(edits[k]||(edits[k]={}))[p]=v}});
+  const edits={},tokens={};out.forEach(([sel,m,p,v])=>{v=v.replace(/\s*!important\s*$/i,'');sel=sel.replace(/\s*>>>\s*/g,SH);if(sel===':root'&&!m&&p.startsWith('--'))tokens[p]=v;else{const k=ekey(sel,m);(edits[k]||(edits[k]={}))[p]=v}});
   return{edits,tokens}}
 const editSig=()=>JSON.stringify({e:S.edits,t:S.tokens});
 const codeText=()=>S.codeOwn&&S.codeOwn.sig===editSig()?S.codeOwn.src:genCSS(false);
 // ask a pane for something and wait for its answer
-const asks={};let askSeq=0;
+const asks={};let askSeq=1e6;
 function ask(p,m,ms=8000){return new Promise(res=>{const id=++askSeq;asks[id]=res;send(p,Object.assign({req:id},m));setTimeout(()=>{if(asks[id]){delete asks[id];res(null)}},ms)})}
 const cv=document.createElement('canvas').getContext('2d');
 function toHex(c){if(!c)return'#000000';const m=String(c).match(/rgba?\(([^)]+)\)/);if(m){const n=m[1].split(/[ ,/]+/).filter(Boolean).map(Number);if(n.length>3&&n[3]===0)return null;return'#'+n.slice(0,3).map(v=>('0'+Math.round(v).toString(16)).slice(-2)).join('')}cv.fillStyle='#010203';cv.fillStyle=c;const v=cv.fillStyle;return v==='#010203'&&!/^#010203$/i.test(c)?null:(v.startsWith('#')?v:toHex(v))}
@@ -1012,17 +1055,20 @@ async function fetchText(u){try{if(DESK&&milkDesktop.fetchText)return await milk
 async function collectSources(p){const r=await ask(p,{c:'sources'});if(!r)return null;const out=[];for(const s of r.list)out.push(Object.assign({},s,{text:s.inline?s.text:await fetchText(s.href)}));return out}
 const CDN=/fonts\.googleapis|cdnjs|jsdelivr|unpkg|bootstrapcdn|cloudflare/i;
 function planExport(srcs){
-  const files=srcs.filter(s=>s.text!=null).map(s=>Object.assign({},s,{p:parseCSS(s.text),hits:new Map()})),unmatched=[];
+  const files=srcs.filter(s=>s.text!=null).map(s=>Object.assign({},s,{p:parseCSS(s.text),hits:new Map(),keys:new Map()})),unmatched=[];
   const all=Object.entries(S.edits);if(Object.keys(S.tokens).length)all.unshift([':root',S.tokens]);
-  for(const[k,props]of all){const[m,sel]=pkey(k);let hit=null;const ns=normSel(sel),nm=normM(m);
-    files.forEach(f=>f.p.rules.forEach(r=>{if(normSel(r.sel)===ns&&normM(r.media)===nm)hit={f,r}}));
-    if(hit){const h=hit.f.hits.get(hit.r)||{};hit.f.hits.set(hit.r,Object.assign(h,props))}else unmatched.push([m,sel,props])}
-  let tgt=null;if(unmatched.length){tgt=files.filter(f=>f.hits.size).sort((a,b)=>b.hits.size-a.hits.size)[0]||files.find(f=>!f.inline&&!CDN.test(f.href||''))||files.find(f=>f.inline)||null}
-  files.forEach(f=>{let t=f.text;f.changes=[];[...f.hits.entries()].sort((a,b)=>b[0].bodyStart-a[0].bodyStart).forEach(([r,props])=>{const x=patchDecls(t.slice(r.bodyStart,r.bodyEnd),props);t=t.slice(0,r.bodyStart)+x.out+t.slice(r.bodyEnd);if(x.changes.length)f.changes.unshift({r,changes:x.changes})});
-    if(f===tgt){f.added=unmatched;const blk=unmatched.map(([m,sel,pr])=>{const b=`${m?'  ':''}${sel} {\n`+Object.entries(pr).map(([k,v])=>`${m?'  ':''}  ${k}: ${v};`).join('\n')+`\n${m?'  ':''}}`;return m?`@media ${m} {\n${b}\n}`:b}).join('\n');
+  for(const[k,props]of all){if(!Object.keys(props).length)continue;const[m,sel0]=pkey(k),[sc,sel]=splitScope(sel0),tag=scopeTag(sc);let hit=null;const ns=normSel(sel),nm=normM(m);
+    files.forEach(f=>{if((f.host||'')!==tag)return;f.p.rules.forEach(r=>{if(normSel(r.sel)===ns&&normM(r.media)===nm)hit={f,r}})});
+    if(hit){const h=hit.f.hits.get(hit.r)||{};hit.f.hits.set(hit.r,Object.assign(h,props));if(!hit.f.keys.has(hit.r))hit.f.keys.set(hit.r,[]);hit.f.keys.get(hit.r).push(k)}else unmatched.push([m,sel,props,tag,k])}
+  const tgts=new Map(),pick=tag=>{const fs=files.filter(f=>(f.host||'')===tag);return fs.filter(f=>f.hits.size).sort((a,b)=>b.hits.size-a.hits.size)[0]||(tag?fs.find(f=>f.href)||fs[0]:fs.find(f=>!f.inline&&!CDN.test(f.href||''))||fs.find(f=>f.inline&&!f.adopted))||null};
+  unmatched.forEach(u=>{if(!tgts.has(u[3]))tgts.set(u[3],pick(u[3]))});
+  files.forEach(f=>{let t=f.text;f.changes=[];[...f.hits.entries()].sort((a,b)=>b[0].bodyStart-a[0].bodyStart).forEach(([r,props])=>{const x=patchDecls(t.slice(r.bodyStart,r.bodyEnd),props);t=t.slice(0,r.bodyStart)+x.out+t.slice(r.bodyEnd);if(x.changes.length)f.changes.unshift({r,changes:x.changes,keys:f.keys.get(r)||[]})});
+    const mine=unmatched.filter(u=>tgts.get(u[3])===f);
+    if(mine.length){f.added=mine;const blk=addedCSS(mine);
       const mp=t.match(/\n?\/[*/]#\s*sourceMappingURL=[^\n]*\s*$/);const body=mp?t.slice(0,mp.index):t;t=body.replace(/\s*$/,'')+'\n\n/* Added in milk crate */\n'+blk+'\n'+(mp?mp[0].replace(/^\n?/,'\n'):'')}
     f.out=t});
-  return{files,unmatched,tgt}}
+  return{files,unmatched,tgts,tgt:tgts.get('')||null,lost:unmatched.filter(u=>!tgts.get(u[3]))}}
+function addedCSS(list,ind=''){return list.map(([m,sel,pr])=>{const i2=m?ind+'  ':ind,b=`${i2}${sel} {\n`+Object.entries(pr).map(([k,v])=>`${i2}  ${k}: ${v};`).join('\n')+`\n${i2}}`;return m?`${ind}@media ${m} {\n${b}\n${ind}}`:b}).join('\n')}
 function diffLines(f){const L=[];const rule=(sel,media,changes)=>{if(media)L.push(['h',`@media ${media} {`]);L.push(['h',`${media?'  ':''}${sel} {`]);changes.forEach(c=>{if(c.old!=null)L.push(['d',`-${media?'  ':''}  ${c.p}: ${c.old};`]);L.push(['a',`+${media?'  ':''}  ${c.p}: ${c.v};`])});L.push(['h',(media?'  }\n}':'}')]);L.push(['',''])};
   (f.changes||[]).forEach(x=>rule(x.r.sel,x.r.media,x.changes));(f.added||[]).forEach(([m,sel,pr])=>rule(sel,m,Object.entries(pr).map(([p,v])=>({p,old:null,v}))));return L}
 const diffHTML=L=>L.map(([c,t])=>c?`<span class="${c}">${esc(t)}</span>`:esc(t)).join('\n');
@@ -1041,33 +1087,169 @@ async function scssFor(f){const m=f.text.match(/\/[*/]#\s*sourceMappingURL=([^\s
   const P=parseCSS(f.text),byKey=new Map();P.rules.forEach(r=>byKey.set(normM(r.media)+'|'+normSel(r.sel),r));
   (f.changes||[]).forEach(x=>{const r=byKey.get(normM(x.r.media)+'|'+normSel(x.r.sel))||x.r,pre=f.text.slice(0,r.selStart),L=pre.split('\n').length-1,C=r.selStart-pre.lastIndexOf('\n')-1,seg=mapLookup(lines,L,C);
     if(!seg){notes.push(`${x.r.sel} has no entry in the source map.`);return}const s=srcs[seg[1]];if(!s||s.text==null){notes.push(`The source map has no SCSS text for ${x.r.sel}, so it's only in the CSS file.`);return}
-    s.eds.push({line:seg[2],col:seg[3],props:Object.fromEntries(x.changes.map(c=>[c.p,c.v])),sel:x.r.sel})});
+    s.eds.push({line:seg[2],col:seg[3],props:Object.fromEntries(x.changes.map(c=>[c.p,c.v])),sel:x.r.sel,keys:x.keys||[]})});
   if(f.added&&f.added.length)notes.push(`${f.added.length} new rule${f.added.length>1?'s':''} went to the end of ${f.name}. Move ${f.added.length>1?'them':'it'} into your SCSS by hand.`);
   const files=srcs.filter(s=>s.eds.length).map(s=>{let t=s.text;const ls=[0];for(let i=0;i<t.length;i++)if(t[i]==='\n')ls.push(i+1);const ch=[];
     s.eds.map(e=>Object.assign(e,{off:(ls[e.line]??t.length)+e.col})).sort((a,b)=>b.off-a.off).forEach(e=>{const bl=scssBlock(t,e.off);if(!bl){notes.push(`Couldn't find ${e.sel} in ${s.name}.`);return}
       const x=patchDecls(t.slice(bl[0]+1,bl[1]),e.props);x.changes.filter(c=>c.old&&/[$@]|#\{/.test(c.old)).forEach(c=>notes.push(`${s.name}: ${c.p} used ${c.old}, now a plain value. Change the variable instead if it's shared.`));
-      t=t.slice(0,bl[0]+1)+x.out+t.slice(bl[1]);ch.unshift({r:{sel:e.sel,media:''},changes:x.changes})});
-    return{name:s.name,path:s.path,text:t,changes:ch}});
-  return{files,notes}}
+      t=t.slice(0,bl[0]+1)+x.out+t.slice(bl[1]);ch.unshift({r:{sel:e.sel,media:''},changes:x.changes,keys:e.keys})});
+    return{name:s.name,path:s.path,text:t,orig:s.text,changes:ch}});
+  return{files,notes,all:srcs.map(s=>({name:s.name,path:s.path,text:s.text}))}}
 async function openExport(){const p=panes.find(x=>x.key===S.selPane&&x.ready&&!x.engine)||panes.find(x=>x.ready&&!x.engine)||panes.find(x=>x.ready);
   if(!Object.keys(S.edits).length&&!Object.keys(S.tokens).length)return toast('No edits yet');
   openModal('Export CSS','<p class="hint">Reading the page\'s stylesheets…</p>');
   const srcs=p?await collectSources(p):null,plan=planExport(srcs||[]);const X=S.exp=[];const card=(title,sub,text,name,diff)=>{X.push({name,text});const i=X.length-1;return`<div class="xf"><div class="xh"><b>${esc(title)}</b><span class="hint" style="margin:0">${sub}</span><span class="sp" style="flex:1"></span><button class="btn sm" data-xcopy="${i}">${ic('copy')} Copy</button><button class="btn sm pri" data-xsave="${i}">${ic('export')} Save</button></div>${diff?`<pre class="diff">${diff}</pre>`:''}</div>`};
-  let h='',notes=[];const changes=genCSS(false),cl=plan.files.flatMap(diffLines);
+  let h=PROJ&&PJ.info&&PJ.info.root?`<div class="grp btns" style="margin-bottom:10px"><button class="btn sm pri" data-pjsave>${ic('folder')} Save to ${esc(PJ.info.name)}…</button><span class="hint" style="margin:0">Writes these edits into the project's own files, after you review them.</span></div>`:'',notes=[];const changes=genCSS(false,false,true),cl=plan.files.flatMap(diffLines);
   h+=card('milkcrate-changes.css','Only what you changed, as new CSS',changes,'milkcrate-changes.css',cl.length?diffHTML(cl):`<span class="a">${esc(changes)}</span>`);
   const changed=plan.files.filter(f=>f.changes.length||(f.added&&f.added.length));
-  changed.forEach(f=>{const n=f.changes.reduce((a,x)=>a+x.changes.length,0)+(f.added||[]).length;h+=card(f.name,`Your file with ${n} change${n>1?'s':''} merged in`,f.out,f.inline?f.name:f.name.replace(/(\.css)?$/i,'.css'),diffHTML(diffLines(f)))});
+  changed.forEach(f=>{const n=f.changes.reduce((a,x)=>a+x.changes.length,0)+(f.added||[]).length;h+=card(f.name,(f.host?`Styles of &lt;${esc(f.host)}&gt;${f.adopted?' (adopted stylesheet, as the browser sees it)':''}, `:'')+`with ${n} change${n>1?'s':''} merged in`,f.out,f.inline?f.name:f.name.replace(/(\.css)?$/i,'.css'),diffHTML(diffLines(f)))});
   for(const f of changed){const sc=await scssFor(f);if(!sc)continue;notes=notes.concat(sc.notes);sc.files.forEach(s=>{const n=s.changes.reduce((a,x)=>a+x.changes.length,0);h+=card(s.name,`SCSS source, ${n} value${n>1?'s':''} updated through the source map`,s.text,s.name,diffHTML(diffLines({changes:s.changes})))})}
   if(!srcs)notes.push("Couldn't read the page's stylesheets, so only the changes file is here.");
   else{const skipped=srcs.filter(s=>s.text==null).map(s=>s.name);if(skipped.length)notes.push(`Couldn't read ${skipped.join(', ')}, so edits that belong there were added as new rules.`)}
-  if(plan.unmatched.length&&!plan.tgt)notes.push('New rules are only in the changes file, because the page has no stylesheet to add them to.');
-  else if(plan.unmatched.length)notes.push(`${plan.unmatched.length} edit${plan.unmatched.length>1?'s':''} had no matching rule, so ${plan.unmatched.length>1?'they were':'it was'} added at the end of ${plan.tgt.name}.`);
+  if(plan.lost.length)notes.push(`${plan.lost.length} new rule${plan.lost.length>1?'s are':' is'} only in the changes file, because there's no stylesheet to add ${plan.lost.length>1?'them':'it'} to.`);
+  for(const[tag,f]of plan.tgts){if(!f)continue;const k=plan.unmatched.filter(u=>u[3]===tag).length;notes.push(`${k} edit${k>1?'s':''} had no matching rule, so ${k>1?'they were':'it was'} added at the end of ${f.name}${tag?' in <'+tag+'>':''}.`)}
   if(!changed.some(f=>/sourceMappingURL/.test(f.text)))notes.push('No source map was found, so there is no SCSS file. With a map that includes sources, milk crate updates the SCSS too.');
   h=(notes.length?`<div class="grp">${notes.map(n=>`<p class="hint" style="margin:0 0 4px">${esc(n)}</p>`).join('')}</div>`:'')+h;
   if($('#modtitle').textContent==='Export CSS')$('#modbody').innerHTML=h}
 async function saveFile(name,text){if(DESK&&milkDesktop.save){try{const r=await milkDesktop.save(name,text);if(r)toast('Saved '+String(r).split(/[\\/]/).pop())}catch(e){toast("Couldn't save the file")}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/css'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}catch(e){copy(text)}}
-$('#modbody').addEventListener('click',e=>{const s=e.target.closest('[data-xsave]'),c=e.target.closest('[data-xcopy]');if(s&&S.exp){const x=S.exp[+s.dataset.xsave];saveFile(x.name,x.text)}if(c&&S.exp)copy(S.exp[+c.dataset.xcopy].text)});
+$('#modbody').addEventListener('click',e=>{const s=e.target.closest('[data-xsave]'),c=e.target.closest('[data-xcopy]');if(e.target.closest('[data-pjsave]'))return openSaveProject();if(e.target.closest('[data-pjw]'))return writeProject();if(e.target.closest('[data-pjuf]'))return undoProjectSave(true);if(e.target.closest('[data-pjc]'))return closeModal();if(s&&S.exp){const x=S.exp[+s.dataset.xsave];saveFile(x.name,x.text)}if(c&&S.exp)copy(S.exp[+c.dataset.xcopy].text)});
+
+
+// ---------- projects ----------
+// Open a local folder, run one of its package.json scripts, load the address it serves,
+// and write style edits back into its own CSS, SCSS and component files.
+const PROJ=DESK&&!!(window.milkDesktop&&milkDesktop.proj);
+const PJ={info:null,out:[],saves:[],script:null,autoload:false,pending:null};
+const pjErr=e=>String(e&&e.message||e).replace(/^Error invoking remote method '[^']+': (Error: )?/,'');
+const defScript=I=>{const n=(I.scripts||[]).map(s=>s.name);return['dev','start','serve','develop','preview'].find(x=>n.includes(x))||n[0]||''};
+const STYLE_EXT=/\.(css|scss|sass|less|pcss|postcss)$/i;
+if(PROJ){milkDesktop.proj.on((ch,d)=>{
+  if(ch==='out'){String(d.t||'').split('\n').forEach(l=>{if(l.trim())PJ.out.push({k:d.k,t:l})});if(PJ.out.length>300)PJ.out.splice(0,PJ.out.length-300);renderProjOut()}
+  else if(ch==='state'){const had=!!(PJ.info&&PJ.info.run&&PJ.info.run.url);PJ.info=d;if(d&&d.run&&d.run.url&&!had&&PJ.autoload){PJ.autoload=false;go(d.run.url);toast('Loaded '+d.run.url+' in every pane')}if(S.tab==='project'&&S.side)renderSide()}
+  else if(ch==='exit'){if(d&&d.code&&!PJ.stopping)toast(`${d.script} stopped with an error. Its output is in Project.`);PJ.stopping=false}});
+  milkDesktop.proj.info().then(i=>{PJ.info=i;if(i&&i.out)PJ.out=i.out.slice()}).catch(()=>{})}
+function renderProjOut(){const o=$('#pj-out');if(!o)return;o.innerHTML=PJ.out.slice(-80).map(l=>`<span class="${l.k==='err'?'e':''}">${esc(l.t)}</span>`).join('\n');o.scrollTop=o.scrollHeight}
+function sideProject(){
+  if(!PROJ)return`<div class="grp"><p class="hint">Projects work in the milk crate desktop app. Open a project folder there to run its dev command, preview it in every pane and save your style edits back into its CSS and SCSS files.</p></div>`;
+  const I=PJ.info||{};
+  if(!I.root)return`<div class="grp"><p class="hint">Open a project folder to run its dev command, load the address it serves in every pane, and save your style edits back into its CSS, SCSS and component files.</p><div class="btns"><button class="btn pri" data-pj="open">${ic('folder')} Open a project folder…</button></div></div>`+
+    ((I.recent||[]).length?`<div class="grp"><div class="gt">Recent</div><div class="pjrec">${I.recent.map((p,i)=>`<button class="btn sm" data-pjr="${i}" title="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`:'');
+  const sc=PJ.script&&I.scripts.some(x=>x.name===PJ.script)?PJ.script:defScript(I),sx=I.scripts.find(x=>x.name===sc),R=I.run,ne=Object.keys(S.edits).length+(Object.keys(S.tokens).length?1:0),last=PJ.saves[PJ.saves.length-1];
+  let h=`<div class="grp"><div class="pjhead"><b>${esc(I.name)}</b><span class="mono">${esc(I.root)}</span></div><div class="btns"><button class="btn sm" data-pj="open">Change folder…</button><button class="btn sm" data-pj="reveal">Show files</button><button class="btn sm" data-pj="close">Close project</button></div></div>`;
+  h+=`<div class="grp"><div class="gt">Run</div>`;
+  if(!I.hasPkg)h+=`<p class="hint">This folder has no package.json, so there's no dev command to run. Start its server yourself and type its address in the address bar.</p>`;
+  else if(!I.scripts.length)h+=`<p class="hint">package.json has no scripts to run.</p>`;
+  else{h+=`<div class="row"><label for="pj-script">Script</label>${sel('pj-script',I.scripts.map(x=>[x.name,x.name]),sc)}</div><p class="hint mono" id="pj-cmd" style="font-size:11px">${esc(I.pm+' run '+sc)}${sx?' → '+esc(sx.cmd):''}</p>`;
+    if(!I.installed)h+=`<p class="hint">There's no node_modules folder here yet. Run ${esc(I.pm)} install in this folder first, or the script may fail.</p>`;
+    h+=`<div class="btns">${R?`<button class="btn sm" data-pj="stop">Stop</button>`:`<button class="btn sm pri" data-pj="run">Run</button>`}${R&&R.url?`<button class="btn sm" data-pj="load">Load in panes</button>`:''}</div>`;
+    if(R)h+=`<p class="hint">${R.url?'Serving at <b class="mono">'+esc(R.url)+'</b>':'Running '+esc(R.cmd)+'. Waiting for it to print its address…'}</p>`}
+  h+=`<pre class="pjout" id="pj-out"></pre></div>`;
+  h+=`<div class="grp"><div class="gt">Save edits</div><p class="hint">Writes your style edits into this project's files: the CSS or SCSS behind each rule, and the styles of web components. You see every change before anything is written, and you can undo it.</p><div class="btns"><button class="btn sm pri" data-pj="save" ${ne?'':'disabled'}>${ic('export')} Save to project…</button>${last?`<button class="btn sm" data-pj="undo">${ic('undo')} Undo last save</button>`:''}</div>${last?`<p class="hint">Last save: ${last.files.map(f=>esc(f.rel)).join(', ')}</p>`:''}</div>`;
+  return h}
+function bindProject(B){B.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>projCmd(b.dataset.pj));B.querySelectorAll('[data-pjr]').forEach(b=>b.onclick=()=>projCmd('recent',+b.dataset.pjr));
+  const ss=B.querySelector('#pj-script');if(ss)ss.onchange=()=>{PJ.script=ss.value;const x=PJ.info.scripts.find(y=>y.name===ss.value);$('#pj-cmd').textContent=PJ.info.pm+' run '+ss.value+(x?' → '+x.cmd:'')};renderProjOut()}
+async function projCmd(a,arg){const P=milkDesktop.proj;
+  try{if(a==='open'){const i=await P.open();if(i&&i.root&&(!PJ.info||i.root!==PJ.info.root)){PJ.out=[];PJ.script=null}PJ.info=i;openTab('project',true)}
+    else if(a==='recent'){const p=PJ.info&&PJ.info.recent&&PJ.info.recent[arg];if(p){PJ.info=await P.openRecent(p);PJ.out=[];PJ.script=null}}
+    else if(a==='close'){PJ.stopping=true;PJ.info=await P.close();PJ.out=[];PJ.info=await P.info()}
+    else if(a==='run'){const I=PJ.info;const sc=PJ.script&&I.scripts.some(x=>x.name===PJ.script)?PJ.script:defScript(I);PJ.out=[];PJ.autoload=true;PJ.info=await P.run(sc)}
+    else if(a==='stop'){PJ.stopping=true;PJ.autoload=false;PJ.info=await P.stop()}
+    else if(a==='load'){if(PJ.info.run&&PJ.info.run.url)go(PJ.info.run.url)}
+    else if(a==='reveal')P.reveal();
+    else if(a==='save')return openSaveProject();
+    else if(a==='undo')return undoProjectSave()}
+  catch(e){toast(pjErr(e))}
+  if(S.tab==='project'&&S.side)renderSide()}
+
+// where each edit lives in the project
+const nrm=t=>String(t||'').replace(/\r\n/g,'\n').trim();
+const winP=p=>/^[a-z]:[\\/]/i.test(p);
+function absRel(abs){const root=PJ.info.root.replace(/\\/g,'/').replace(/\/$/,''),a=String(abs).replace(/\\/g,'/'),ci=winP(root);const r=ci?root.toLowerCase():root,x=ci?a.toLowerCase():a;return x.startsWith(r+'/')?a.slice(root.length+1):null}
+function joinRel(dir,p){const out=[];(dir?dir.split('/'):[]).concat(p.split('/')).forEach(s=>{if(!s||s==='.')return;if(s==='..')out.pop();else out.push(s)});return out.join('/')}
+function byBase(name,rels){const m=[...rels].filter(r=>r===name||r.endsWith('/'+name));return m.length===1?m[0]:null}
+function urlRel(href,rels){let u;try{u=new URL(href)}catch(e){return null}const run=PJ.info.run&&PJ.info.run.url;let same=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname);try{if(run&&new URL(run).host===u.host)same=true}catch(e){}if(!same)return null;
+  if(u.pathname.startsWith('/@fs/'))return absRel(decodeURIComponent(u.pathname.slice(4)).replace(/^\/([a-z]:)/i,'$1'));
+  const p=decodeURIComponent(u.pathname).replace(/^\/+/,'');for(const pre of['','public/','src/','static/','app/','www/','assets/'])if(rels.has(pre+p))return pre+p;return byBase(p.split('/').pop(),rels)}
+function srcRel(sp,rels,cssRel){let p=String(sp||'');if(/^file:/i.test(p)){p=decodeURIComponent(p.replace(/^file:\/\/(localhost)?/i,'')).replace(/^\/([a-z]:)/i,'$1');return absRel(p)}
+  p=p.replace(/^(webpack|vite|rollup):\/\/[^/]*\//i,'').replace(/^\/@fs\//,'/');if(p.startsWith('/')&&absRel(p))return absRel(p);
+  const c=[joinRel(cssRel?cssRel.split('/').slice(0,-1).join('/'):'',p),joinRel('',p)];for(const x of c)if(rels.has(x))return x;return byBase(p.split('/').pop(),rels)}
+function cssRegions(rel,t){if(STYLE_EXT.test(rel))return[[0,t.length]];const out=[];let m;const re=/<style\b[^>]*>((?:(?!<style\b)[\s\S])*?)<\/style>/gi;while(m=re.exec(t)){const a=m.index+m[0].indexOf('>')+1;out.push([a,a+m[1].length])}
+  if(/\.(m?[jt]sx?|cjs|mts|vue|svelte|astro)$/i.test(rel)){let i=0;while(i<t.length){const c=t[i];
+    if(c==='/'&&t[i+1]==='/'){const e=t.indexOf('\n',i);i=e<0?t.length:e;continue}
+    if(c==='/'&&t[i+1]==='*'){const e=t.indexOf('*/',i+2);i=e<0?t.length:e+2;continue}
+    if(c==='"'||c==="'"){i=skipQ(t,i)+1;continue}
+    if(c==='`'){let j=i+1,d=0;for(;j<t.length;j++){const ch=t[j];if(ch==='\\'){j++;continue}if(d){if(ch==='{')d++;else if(ch==='}')d--;continue}if(ch==='$'&&t[j+1]==='{'){d=1;j++;continue}if(ch==='`')break}
+      const seg=t.slice(i+1,j);if(!/<[a-z!\/]/i.test(seg)&&/[^{}]\{[^{}]*:[^{}]*\}/.test(seg))out.push([i+1,j]);i=j+1;continue}
+    i++}}
+  return out}
+const assoc=(rel,text,tag)=>{const b=rel.split('/').pop().replace(/\.[^.]+$/,'').toLowerCase();return b===tag||b.startsWith(tag+'.')||text.includes(`'${tag}'`)||text.includes(`"${tag}"`)||text.includes('`'+tag+'`')};
+function locate(F,sel,media,tag){const ns=normSel(sel),nm=normM(media),hits=[];
+  for(const f of F.values()){for(const[a,b]of cssRegions(f.rel,f.text)){parseCSS(f.text.slice(a,b)).rules.forEach(r=>{if(normSel(r.sel)===ns&&normM(r.media)===nm)hits.push({f,a,b,r})})}}
+  if(!hits.length)return{none:true};
+  let best=hits;if(new Set(best.map(h=>h.f.rel)).size>1){const q=tag?hits.filter(h=>assoc(h.f.rel,h.f.text,tag)):hits.filter(h=>STYLE_EXT.test(h.f.rel));if(q.length)best=q}
+  if(new Set(best.map(h=>h.f.rel)).size>1)return{many:[...new Set(best.map(h=>h.f.rel))]};
+  return best[best.length-1]}
+function regionFor(F,tag){for(const f of F.values()){if(!assoc(f.rel,f.text,tag))continue;if(STYLE_EXT.test(f.rel))return{f,a:0,b:f.text.length}}
+  for(const f of F.values()){if(!assoc(f.rel,f.text,tag))continue;const rs=cssRegions(f.rel,f.text);const r=rs.find(([a,b])=>/:host\b/.test(f.text.slice(a,b)))||rs[0];if(r)return{f,a:r[0],b:r[1]}}return null}
+function patchAt(f,a,r,props){const bs=a+r.bodyStart,be=a+r.bodyEnd,x=patchDecls(f.text.slice(bs,be),props);f.text=f.text.slice(0,bs)+x.out+f.text.slice(be);if(x.changes.length)f.changes.push({r:{sel:r.sel,media:r.media},changes:x.changes});return x.changes.length}
+function appendAt(f,a,b,list){const whole=a===0&&b===f.text.length;if(whole){const mp=f.text.match(/\n?\/[*/]#\s*sourceMappingURL=[^\n]*\s*$/),body=mp?f.text.slice(0,mp.index):f.text;f.text=body.replace(/\s*$/,'')+'\n\n'+addedCSS(list)+'\n'+(mp?mp[0].replace(/^\n?/,'\n'):'')}
+  else{let e=b;while(e>a&&/\s/.test(f.text[e-1]))e--;const ind=(f.text.slice(a,b).match(/\n([ \t]*)[^\s}]/)||[])[1]||'';f.text=f.text.slice(0,e)+'\n\n'+addedCSS(list,ind)+f.text.slice(e)}
+  f.added.push(...list)}
+async function planProject(){
+  const p=panes.find(x=>x.key===S.selPane&&x.ready&&!x.engine)||panes.find(x=>x.ready&&!x.engine)||panes.find(x=>x.ready);if(!p)throw Error('Wait for a pane to finish loading');
+  const srcs=(await collectSources(p))||[],plan=planExport(srcs),list=await milkDesktop.proj.list(),rels=new Set(list.map(f=>f.rel));
+  const F=new Map();for(let i=0;i<list.length;i+=400){(await milkDesktop.proj.read(list.slice(i,i+400).map(f=>f.rel))).forEach(x=>{if(x.text!=null)F.set(x.rel,{rel:x.rel,orig:x.text,text:x.text,mtime:x.mtime,changes:[],added:[]})})}
+  const notes=[],placed=new Set(),srcKeys=(f)=>f.changes.flatMap(x=>x.keys||[]).concat((f.added||[]).map(u=>u[4]));
+  for(const f of plan.files){if(!f.changes.length&&!(f.added&&f.added.length))continue;
+    const rel=f.devId?absRel(f.devId):f.href?urlRel(f.href,rels):null,w=rel&&F.get(rel);
+    // 1. the page loads this very file
+    if(w&&w.text===w.orig&&nrm(w.orig)===nrm(f.text)){w.text=f.out;w.changes.push(...f.changes);w.added.push(...(f.added||[]));srcKeys(f).forEach(k=>placed.add(k));continue}
+    // 2. compiled CSS with a source map: patch the SCSS through the map
+    if(/sourceMappingURL/.test(f.text)){const sc=await scssFor(f);if(sc&&(sc.files.length||(f.added&&f.added.length))){
+      for(const x of sc.files){const r2=srcRel(x.path,rels,rel),w2=r2&&F.get(r2);if(!w2){notes.push(`Couldn't find ${x.name} in this project.`);continue}if(nrm(w2.text)!==nrm(x.orig)){notes.push(`${r2} doesn't match what the page loaded, so it was skipped. Reload the panes and try again.`);continue}
+        w2.text=x.text;w2.changes.push(...x.changes);x.changes.forEach(c=>(c.keys||[]).forEach(k=>placed.add(k)))}
+      sc.notes.filter(t=>!/went to the end of/.test(t)).forEach(t=>notes.push(t));
+      if(f.added&&f.added.length){const ent=(sc.all||[]).map(x=>srcRel(x.path,rels,rel)).filter(Boolean).map(r=>F.get(r)).filter(Boolean),e=ent.find(x=>!/(^|\/)_[^/]*$/.test(x.rel))||ent[0];
+        if(e){appendAt(e,0,e.text.length,f.added);f.added.forEach(u=>placed.add(u[4]))}else notes.push(`${f.added.length} new rule${f.added.length>1?'s':''} from ${f.name} had no source file to go in.`)}
+      continue}}
+    // 3. find each rule by its selector in the project's files
+    const tag=f.host||'';let lastHit=null;
+    for(const x of f.changes){const h=locate(F,x.r.sel,x.r.media,tag),label=x.r.sel+(tag?' in <'+tag+'>':'');
+      if(h.none){notes.push(`Couldn't find ${label} in this project's files.`);continue}if(h.many){notes.push(`${label} is in more than one file (${h.many.slice(0,3).join(', ')}), so it was left for you.`);continue}
+      patchAt(h.f,h.a,h.r,Object.fromEntries(x.changes.map(c=>[c.p,c.v])));(x.keys||[]).forEach(k=>placed.add(k));lastHit=h}
+    if(f.added&&f.added.length){let tg=null;if(lastHit){const rs=cssRegions(lastHit.f.rel,lastHit.f.text),r=rs.find(([a,b])=>a<=lastHit.a+lastHit.r.bodyStart&&lastHit.a+lastHit.r.bodyStart<=b);if(r)tg={f:lastHit.f,a:r[0],b:r[1]}}
+      if(!tg&&tag)tg=regionFor(F,tag);if(!tg&&w&&STYLE_EXT.test(w.rel))tg={f:w,a:0,b:w.text.length};
+      if(tg){appendAt(tg.f,tg.a,tg.b,f.added);f.added.forEach(u=>placed.add(u[4]))}else notes.push(`Couldn't tell which file should get ${f.added.length} new rule${f.added.length>1?'s':''}${tag?' for <'+tag+'>':''}.`)}}
+  plan.lost.forEach(u=>notes.push(`Couldn't tell which file should get the new rule ${u[1]}${u[3]?' for <'+u[3]+'>':''}.`));
+  const keys=Object.keys(S.edits).filter(k=>Object.keys(S.edits[k]).length).concat(Object.keys(S.tokens).length?[':root']:[]),left=keys.filter(k=>!placed.has(k));
+  return{writes:[...F.values()].filter(f=>f.text!==f.orig),notes:[...new Set(notes)],placed:[...placed],left}}
+async function openSaveProject(){
+  if(!PROJ||!PJ.info||!PJ.info.root)return toast('Open a project first');
+  if(!Object.keys(S.edits).length&&!Object.keys(S.tokens).length)return toast('No edits yet');
+  openModal('Save to '+PJ.info.name,'<p class="hint">Finding where each edit belongs in your project…</p>');PJ.pending=null;
+  let r;try{r=await planProject()}catch(e){if($('#modtitle').textContent.startsWith('Save to'))$('#modbody').innerHTML=`<p class="hint">${esc(pjErr(e))}</p>`;return}
+  if(!$('#modtitle').textContent.startsWith('Save to'))return;PJ.pending=r;const N=r.writes.length;
+  let h=r.notes.length?`<div class="grp">${r.notes.map(t=>`<p class="hint" style="margin:0 0 4px">${esc(t)}</p>`).join('')}</div>`:'';
+  if(!N){$('#modbody').innerHTML=h+`<p class="hint">None of your edits could be placed in this project's files. Use Export to copy them instead.</p><div class="btns"><button class="btn" data-pjc>Close</button></div>`;return}
+  h+=r.writes.map(w=>{const c=w.changes.reduce((a,x)=>a+x.changes.length,0)+w.added.length;return`<div class="xf"><div class="xh"><b>${esc(w.rel)}</b><span class="hint" style="margin:0">${c} change${c>1?'s':''}</span></div><pre class="diff">${diffHTML(diffLines({changes:w.changes,added:w.added}))}</pre></div>`}).join('');
+  if(r.left.length)h+=`<p class="hint">${r.left.length} edit${r.left.length>1?'s stay':' stays'} in milk crate only, because ${r.left.length>1?'they':'it'} couldn't be placed.</p>`;
+  h+=`${chk('pj-clear',true,'Remove the saved edits from milk crate and reload the panes')}<p class="hint">This overwrites ${N} file${N>1?'s':''} in ${esc(PJ.info.name)}. milk crate keeps a copy of each, and Undo last save in Project puts them back.</p><div class="btns"><button class="btn pri" data-pjw>Write ${N} file${N>1?'s':''}</button><button class="btn" data-pjc>Cancel</button></div>`;
+  $('#modbody').innerHTML=h}
+async function writeProject(){const r=PJ.pending;if(!r)return;const b=$('#modbody [data-pjw]');if(b){b.disabled=true;b.textContent='Writing…'}
+  try{const res=await milkDesktop.proj.write(r.writes.map(w=>({rel:w.rel,text:w.text,mtime:w.mtime})));const clear=!!($('#pj-clear')&&$('#pj-clear').checked);
+    PJ.saves.push({files:r.writes.map(w=>({rel:w.rel,before:w.orig,after:w.text,mtime:(res.files.find(x=>x.rel===w.rel)||{}).mtime})),edits:JSON.stringify({e:S.edits,t:S.tokens}),cleared:clear,backup:res.backup,at:Date.now()});if(PJ.saves.length>10)PJ.saves.shift();
+    PJ.pending=null;closeModal();
+    if(clear){snapshot();r.placed.forEach(k=>{if(k===':root')S.tokens={};else delete S.edits[k]});apply();setTimeout(loadAll,350)}
+    toast(`Saved ${r.writes.length} file${r.writes.length>1?'s':''} to ${PJ.info.name}`);if(S.side&&(S.tab==='project'||S.tab==='style'))renderSide()}
+  catch(e){const m=pjErr(e);$('#modbody').insertAdjacentHTML('afterbegin',`<p class="hint" style="color:var(--bad,#d33)">${esc(m)}${/changed on disk/.test(m)?'. Nothing was written. Close this and save again to review the new version.':''}</p>`);if(b){b.disabled=false;b.textContent='Try again'}}}
+async function undoProjectSave(force){const sv=PJ.saves[PJ.saves.length-1];if(!sv)return toast('Nothing to undo');
+  try{const now=await milkDesktop.proj.read(sv.files.map(f=>f.rel)),changed=now.filter((c,i)=>c.text==null||c.text!==sv.files[i].after);
+    if(changed.length&&!force){openModal('Undo last save',`<p class="hint">${esc(changed.map(c=>c.rel).join(', '))} changed after milk crate saved ${changed.length>1?'them':'it'}. Undoing puts back the version from before the save, and drops those later changes.</p><div class="btns"><button class="btn pri" data-pjuf>Undo anyway</button><button class="btn" data-pjc>Keep things as they are</button></div>`);return}
+    await milkDesktop.proj.write(sv.files.map((f,i)=>({rel:f.rel,text:f.before,mtime:now[i].mtime})));PJ.saves.pop();
+    if(sv.cleared){snapshot();const o=JSON.parse(sv.edits);S.edits=o.e;S.tokens=o.t;apply()}
+    closeModal();setTimeout(loadAll,250);toast(`Put back ${sv.files.length} file${sv.files.length>1?'s':''} from before the save`);if(S.side)renderSide()}
+  catch(e){toast(pjErr(e))}}
 
 // ---------- compatibility check ----------
 const AT_TEST=['container','layer','property','scope','starting-style','view-transition','position-try','counter-style','font-palette-values','supports'];
@@ -1122,14 +1304,14 @@ function openSaveLay(){openModal('Save layout',`<form id="layform" class="ctl"><
   const n=$('#layname');n.focus();$('#layform').onsubmit=e=>{e.preventDefault();const name=n.value.trim();if(!name)return toast('Give it a name');const sv=savedLays().filter(l=>l.name!==name);sv.push({name,layout:S.layout,panes:panes.map(p=>({name:p.name,w:p.w,h:p.h,type:p.type,pid:p.pid,rot:p.rot,scheme:p.scheme,engine:p.engine,frame:p.frame}))});if(storeLays(sv)){closeModal();renderLays();if(S.tab==='devices')renderSide();toast('Saved '+name)}}}
 
 // ---------- side panel ----------
-const TITLES={style:'Style',tokens:'Theme tokens',view:'View and emulation',a11y:'Accessibility',devices:'Devices',browsers:'Other browsers'};
+const TITLES={style:'Style',tokens:'Theme tokens',view:'View and emulation',a11y:'Accessibility',devices:'Devices',browsers:'Other browsers',project:'Project'};
 function openTab(t,force){if(S.tab===t&&S.side&&!force){S.side=false}else{S.tab=t;S.side=true}renderSide()}
 function renderSide(){
   $('#side').classList.toggle('closed',!S.side);$$('.rail .tab').forEach(b=>b.classList.toggle('sel',S.side&&b.dataset.tab===S.tab));
   $('#b-inspect').classList.toggle('on',S.inspect);
   if(!S.side)return;$('#sidetitle').textContent=TITLES[S.tab];const B=$('#sidebody');
-  B.innerHTML=({style:sideStyle,tokens:sideTokens,view:sideView,a11y:sideA11y,devices:sideDevices,browsers:sideBrowsers})[S.tab]();
-  bindSide(B);
+  B.innerHTML=({style:sideStyle,tokens:sideTokens,view:sideView,a11y:sideA11y,devices:sideDevices,browsers:sideBrowsers,project:sideProject})[S.tab]();
+  bindSide(B);if(S.tab==='project')bindProject(B);
 }
 const sel=(id,opts,cur)=>`<select class="in" id="${id}">${opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(l)}</option>`}).join('')}</select>`;
 function cur(prop){const e=S.edits[curKey()];return e&&e[prop]!=null?e[prop]:S.info&&S.info.style[prop]!=null?S.info.style[prop]:''}
@@ -1146,7 +1328,7 @@ function bpOpts(){const o=[['','All sizes']],seen=new Set(['']);S.bps.forEach(b=
 function sideStyle(){
   if(!S.info)return`<div class="grp"><p class="hint">Turn on <b>Pick</b> and click anything in any pane. Then drag its handles to resize it or change its padding and margin, use the visual controls, or write CSS. Every pane updates live.</p><div class="btns"><button class="btn pri" data-do="inspect">${ic('inspect')} Pick an element</button></div></div><div class="grp"><p class="hint">To change the whole look at once, open <b>Theme tokens</b>: colors and fonts defined as CSS variables on the page.</p><button class="btn" data-do="tab-tokens">${ic('tokens')} Theme tokens</button></div>${Object.keys(S.edits).length?`<div class="grp btns"><button class="btn sm" data-do="copycss">${ic('copy')} Copy CSS</button><button class="btn sm pri" data-do="export">${ic('export')} Export…</button></div>`:''}`;
   const I=S.info,edited=Object.keys(S.edits[curKey()]||{}).length,rp=panes.filter(p=>p.ready);
-  const head=`<div class="grp"><div class="selbox"><div class="seltag" id="selinfo">${esc(I.smart)} <span style="color:var(--mut)">${I.w}×${I.h}</span></div>${I.text?`<div class="hint" style="font-size:13px">“${esc(I.text)}”</div>`:''}
+  const head=`<div class="grp"><div class="selbox"><div class="seltag" id="selinfo">${esc(I.smart)} <span style="color:var(--mut)">${I.w}×${I.h}</span></div>${I.text?`<div class="hint" style="font-size:13px">“${esc(I.text)}”</div>`:''}${I.shadow&&I.shadow.length?`<div class="hint shloc">${ic('layers')} Inside the shadow root of ${esc(I.shadow.map(t=>'<'+t+'>').join(' › '))}</div>`:''}
   <div class="seg" style="width:100%"><button data-scope="all" class="${S.scope==='all'?'on':''}" style="flex:1">All like this (${I.count})</button><button data-scope="one" class="${S.scope==='one'?'on':''}" style="flex:1">Only this one</button></div>
   <input class="in mono" id="selector" value="${esc(S.selector)}" aria-label="CSS selector" spellcheck="false">
   <div class="row" style="margin-top:4px"><span>State</span><div class="chips">${['hover','focus','focus-visible','active'].map(s=>`<button data-state="${s}" class="${S.states.includes(s)?'on':''}">:${s}</button>`).join('')}</div></div>
@@ -1201,7 +1383,7 @@ function styleDesign(){const I=S.info,d=cur('display'),flex=/flex/.test(d),grid=
   ${rowc('Shadow',segFor('box-shadow',[['none','None'],['0 1px 2px rgb(0 0 0 / .08)','S'],['0 4px 12px rgb(0 0 0 / .1)','M'],['0 16px 40px rgb(0 0 0 / .14)','L']],cur('box-shadow')))}
   <div class="row"><label for="f-op">Opacity</label><div class="ctl"><input type="range" id="f-op" min="0" max="1" step=".05" value="${parseFloat(cur('opacity'))||(cur('opacity')==='0'?0:1)}"><input class="in mono num" id="f-opx" value="${parseFloat(cur('opacity'))||(cur('opacity')==='0'?0:1)}"></div></div></div>`;
   return h}
-function ruleKey(r){return r.inline?ekey(S.info.path,''):ekey(r.sel,r.media)}
+function ruleKey(r){const sc=S.info.shadow&&S.info.shadow.length?S.info.shadow.join(SH)+SH:'';return r.inline?ekey(S.info.one||S.info.path,''):ekey(sc+r.sel,r.media)}
 function styleCode(){const I=S.info,rules=I.rules||[],seen=new Set();
   const dl=(i,p,v,ed,ov)=>`<div class="dl${ed?' ed':''}${ov?' ov':''}"><span class="p">${esc(p)}</span><span class="v">${isColor(v)?`<input type="color" data-ri="${i}" data-rpc="${esc(p)}" value="${toHex(v)||'#000000'}" aria-label="${esc(p)} color">`:''}<input class="vv" data-ri="${i}" data-rp="${esc(p)}" value="${esc(v)}" aria-label="${esc(p)}" spellcheck="false"></span></div>`;
   const cards=rules.map((r,i)=>{const e=S.edits[ruleKey(r)]||{},decl=r.decl.map(([p,v,imp])=>{const ed=p in e,val=ed?e[p]:v+(imp?' !important':''),ov=r.active&&seen.has(p)&&!imp;if(r.active)seen.add(p);return dl(i,p,val,ed,ov)}).join('')+Object.keys(e).filter(p=>!r.decl.some(d=>d[0]===p)).map(p=>dl(i,p,e[p],true,false)).join('');
@@ -1265,7 +1447,7 @@ function bindSide(B){
   const on=(sel,ev,fn)=>{const e=B.querySelector(sel);if(e)e.addEventListener(ev,fn)};
   B.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>doCmd(b.dataset.do));
   // style
-  B.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{S.scope=b.dataset.scope;S.selector=S.scope==='all'?S.info.smart:S.info.path;renderSide()});
+  B.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{S.scope=b.dataset.scope;S.selector=S.scope==='all'?S.info.smart:(S.info.one||S.info.path);renderSide()});
   on('#selector','change',e=>{S.selector=e.target.value.trim();renderSide()});
   const pair=(a,fmt,prop,parse=v=>v)=>{const r=B.querySelector('#'+a),x=B.querySelector('#'+a+'x');if(!r)return;r.addEventListener('input',()=>{x.value=r.value;setEdit(prop,fmt(r.value))});x.addEventListener('change',()=>{const v=parse(x.value);if(v===null)return;r.value=v;setEdit(prop,fmt(v))})};
   pair('f-color',v=>v,'color',v=>toHex(v));pair('f-bg',v=>v,'background-color',v=>v==='none'?null:toHex(v));
@@ -1421,6 +1603,7 @@ function cmds(){const c=[];const A=(l,g,f)=>c.push({l,g,f});
   ['hover','focus','active'].forEach(x=>A((S.states.includes(x)?'Stop forcing :':'Force :')+x,'Edit',()=>{S.states=S.states.includes(x)?S.states.filter(y=>y!==x):S.states.concat(x);each({c:'states',list:S.states});S.wantRender=true;refreshInfo()}));
   LAYS.filter(l=>!l.desk||DESK).forEach(l=>A('Layout: '+l.name,'Layout',()=>applyLayout(l.id)));savedLays().forEach((l,i)=>A('Layout: '+l.name,'Saved layouts',()=>applyLayout('saved:'+i)));A('Save current layout','Layout',openSaveLay);
   A((S.frames?'Hide':'Show')+' device frames','Layout',()=>{S.frames=!S.frames;if(S.fit)fit();renderPanes();renderSide()});
+  A('Project','Panels',()=>openTab('project',true));if(PROJ){A('Open a project folder','Project',()=>projCmd('open'));if(PJ.info&&PJ.info.root){A('Save edits to project','Project',()=>openSaveProject());if(PJ.info.run)A('Stop '+PJ.info.run.cmd,'Project',()=>projCmd('stop'));else if(PJ.info.scripts&&PJ.info.scripts.length)A('Run '+PJ.info.pm+' run '+(PJ.script||defScript(PJ.info)),'Project',()=>projCmd('run'));if(PJ.saves.length)A('Undo last save to project','Project',()=>undoProjectSave())}}
   A('Other browsers','Panels',()=>openTab('browsers',true));A('Check compatibility in every engine','Other browsers',()=>{openTab('browsers',true);runCompat()});
   if(DESK){A('Add a Firefox pane','Other browsers',()=>{const b=panes.find(p=>p.key===S.active)||PRESETS[1];panes.push(mkPane({name:b.name,w:b.w,h:b.h,type:b.type,pid:b.pid,engine:'firefox'}));S.fit=true;fit();renderPanes()});A('Add a WebKit pane','Other browsers',()=>{const b=panes.find(p=>p.key===S.active)||PRESETS[1];panes.push(mkPane({name:b.name,w:b.w,h:b.h,type:b.type,pid:b.pid,engine:'webkit'}));S.fit=true;fit();renderPanes()});A('Compare Chromium, Firefox and WebKit','Other browsers',()=>applyLayout('eng'))}A('Undo','Edit',undo);A('Redo','Edit',redo);A('Reset all edits','Edit',resetAll);
   A('Show console','Panels',()=>{S.dock='console';S.dockOpen=true;renderDock()});A('Show CSS changes','Panels',()=>{S.dock='css';S.dockOpen=true;renderDock()});A('Social preview','Panels',()=>{S.dock='social';S.dockOpen=true;renderDock()});
@@ -1437,7 +1620,7 @@ $('#palovl').addEventListener('click',e=>{if(e.target.id==='palovl')closePal()})
 function doCmd(a){
   if(a==='inspect')toggleInspect(true);
   if(a==='tab-tokens')openTab('tokens',true);
-  if(a==='copycss'){const c=genCSS(false);if(!c)return toast('No edits yet');copy(c)}
+  if(a==='copycss'){const c=genCSS(false,false,true);if(!c)return toast('No edits yet');copy(c)}
   if(a==='undo')undo();if(a==='resetall')resetAll();
   if(a==='clearsel'){mutate(()=>delete S.edits[curKey()]);renderSide()}
   if(a==='export')openExport();

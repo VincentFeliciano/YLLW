@@ -1,0 +1,42 @@
+@use 'tokens' as *;
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: $ink;
+  background: #f7f7f2;
+}
+
+.hero {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 56px 24px 24px;
+
+  h1 {
+    font-size: 44px;
+    line-height: 1.1;
+    margin: 0 0 12px;
+  }
+
+  .lede {
+    font-size: 18px;
+    color: #5c6370;
+  }
+}
+
+.button {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 10px 18px;
+  border-radius: $radius;
+  background: $brand;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.site-footer {
+  padding: 24px;
+  text-align: center;
+  color: #5c6370;
+  font-size: 14px;
+}

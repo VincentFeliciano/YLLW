@@ -1,0 +1,14 @@
+{
+  "name": "web-components-sample",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small shop page built with web components and shadow DOM, for testing milk crate's Projects panel.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js --port 4321",
+    "lint": "node -e \"console.log('nothing to lint')\""
+  },
+  "devDependencies": {
+    "sass": "1.83.0"
+  }
+}

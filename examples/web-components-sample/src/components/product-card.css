@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+.card {
+  border: 1px solid #d8dde6;
+  border-radius: 12px;
+  padding: 16px;
+  background: #ffffff;
+}
+.title {
+  margin: 12px 0 4px;
+  font-size: 18px;
+  color: #14213d;
+}
+.price {
+  color: #2b59c3;
+  font-weight: 700;
+}
+.buy {
+  margin-top: 12px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #fca311;
+  color: #14213d;
+}

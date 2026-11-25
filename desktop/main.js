@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const engines = require('./engines');
 const updater = require('./updater');
+const projects = require('./projects');
 
 let win = null;
 const CDP_ALLOWED = new Set([
@@ -147,6 +148,25 @@ ipcMain.handle('mc:save', async (e, name, text) => {
   return r.filePath;
 });
 
+// ---------- local projects ----------
+projects.init((ch, payload) => { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); },
+  { get: () => prefs.projects || [], set: (l) => { prefs.projects = l; savePrefs(); } });
+const ph = (name, fn) => ipcMain.handle('mc:proj:' + name, async (e, ...a) => { fromHost(e); return fn(...a); });
+ph('info', () => projects.info());
+ph('open', async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Open a project folder', properties: ['openDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return projects.info();
+  return projects.setRoot(r.filePaths[0]);
+});
+ph('openRecent', (p) => projects.openRecent(String(p)));
+ph('close', () => projects.close());
+ph('run', (name) => projects.run(String(name)));
+ph('stop', () => projects.stop());
+ph('list', () => projects.list());
+ph('read', (rels) => projects.read(rels));
+ph('write', (items) => projects.write(items, path.join(app.getPath('userData'), 'project-backups')));
+ph('reveal', () => { const r = projects.root(); if (r) shell.openPath(r); return true; });
+
 app.on('web-contents-created', (_e, wc) => {
   // Every pane gets the same locked-down settings and the bridge preload.
   wc.on('will-attach-webview', (ev, prefs, params) => {
@@ -221,5 +241,5 @@ app.on('before-quit', (e) => {
   if (quitting) return;
   quitting = true;
   e.preventDefault();
-  Promise.race([engines.shutdown(), new Promise((r) => setTimeout(r, 3000))]).finally(() => app.quit());
+  Promise.race([Promise.all([engines.shutdown(), projects.stop()]), new Promise((r) => setTimeout(r, 4000))]).finally(() => app.quit());
 });

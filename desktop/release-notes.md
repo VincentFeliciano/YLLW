@@ -1,3 +1,2 @@
-YLLW 0.5.1
-- The app icon is now the yellow yL square, on the app, the installer, the taskbar and the window's title bar.
-- The logo in the toolbar is now the yellow-framed yllw wordmark.
+YLLW 0.5.2
+- Sharper app icon and toolbar logo, redrawn from the new artwork: the yL square on the app, installer, taskbar and title bar, and the yllw wordmark in the toolbar.

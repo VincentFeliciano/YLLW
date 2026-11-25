@@ -1,13 +1,16 @@
 // milk crate desktop shell: hosts the milk crate UI and gives its panes real
 // Chromium <webview>s, so live sites and localhost load with sync and editing.
-const { app, BrowserWindow, ipcMain, webContents, Menu, shell, session } = require('electron');
+const { app, BrowserWindow, ipcMain, webContents, Menu, shell, session, dialog, net } = require('electron');
 const path = require('path');
+const fs = require('fs');
+const engines = require('./engines');
 
 let win = null;
 const CDP_ALLOWED = new Set([
   'Emulation.setEmulatedMedia',
   'Emulation.setTouchEmulationEnabled',
   'Emulation.setDeviceMetricsOverride',
+  'Emulation.setPageScaleFactor',
 ]);
 const PERMS_ALLOWED = new Set(['fullscreen', 'clipboard-sanitized-write']);
 
@@ -38,6 +41,51 @@ ipcMain.handle('mc:capture', async (e, id) => {
 ipcMain.handle('mc:devtools', (e, id) => {
   fromHost(e);
   pane(id).openDevTools({ mode: 'detach' });
+});
+
+// ---------- other engines (Firefox, WebKit) ----------
+engines.init((ch, payload) => { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); });
+const okKey = (k) => typeof k === 'string' && /^p\d{1,6}$/.test(k);
+const xb = (name, fn) => ipcMain.handle('mc:xb:' + name, async (e, ...a) => {
+  fromHost(e);
+  if (name !== 'status' && name !== 'install' && !okKey(a[0])) throw new Error('Bad pane');
+  return fn(...a);
+});
+xb('status', () => engines.status());
+xb('install', (which) => engines.install(Array.isArray(which) ? which : null));
+xb('open', (k, o) => {
+  if (!o || !['firefox', 'webkit', 'chromium'].includes(o.engine)) throw new Error('Unknown engine');
+  if (o.engine === 'chromium' && !process.env.MC_TEST_CHROMIUM) throw new Error('Unknown engine');
+  return engines.open(k, {
+    engine: o.engine, w: Math.max(200, Math.min(3840, o.w | 0)), h: Math.max(200, Math.min(3000, o.h | 0)),
+    mobile: !!o.mobile, type: String(o.type || ''), scheme: o.scheme === 'dark' || o.scheme === 'light' ? o.scheme : null,
+    motion: !!o.motion, bridge: String(o.bridge || ''), url: o.url, html: o.html, path: o.path,
+  });
+});
+xb('goto', (k, o) => engines.goto(k, o || {}));
+xb('cmd', (k, m) => engines.cmd(k, m));
+xb('input', (k, ev) => engines.input(k, ev || {}));
+xb('emulate', (k, o) => engines.emulate(k, o || {}));
+xb('capture', (k) => engines.capture(k));
+xb('close', (k) => engines.close(k));
+
+// Reads a stylesheet or source map for export (no page CORS rules here). Web only, capped.
+ipcMain.handle('mc:fetchText', async (e, url) => {
+  fromHost(e);
+  if (!/^https?:\/\//i.test(String(url))) throw new Error('Only web addresses');
+  const res = await net.fetch(String(url), { session: session.fromPartition('persist:milkcrate') });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const t = await res.text();
+  return t.length > 6e6 ? t.slice(0, 6e6) : t;
+});
+// Saves exported CSS or SCSS where the user picks.
+ipcMain.handle('mc:save', async (e, name, text) => {
+  fromHost(e);
+  const safe = String(name || 'styles.css').replace(/[^\w.\- ]+/g, '_').slice(0, 120) || 'styles.css';
+  const r = await dialog.showSaveDialog(win, { defaultPath: safe, filters: [{ name: 'Stylesheets', extensions: ['css', 'scss', 'sass', 'txt'] }] });
+  if (r.canceled || !r.filePath) return null;
+  await fs.promises.writeFile(r.filePath, String(text), 'utf8');
+  return r.filePath;
 });
 
 app.on('web-contents-created', (_e, wc) => {
@@ -106,3 +154,10 @@ app.whenReady().then(() => {
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+let quitting = false;
+app.on('before-quit', (e) => {
+  if (quitting) return;
+  quitting = true;
+  e.preventDefault();
+  Promise.race([engines.shutdown(), new Promise((r) => setTimeout(r, 3000))]).finally(() => app.quit());
+});

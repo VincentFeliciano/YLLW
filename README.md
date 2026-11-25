@@ -6,8 +6,10 @@ A prototype dev browser for front-end design: device panes side by side, synced 
 
 ## What's in it
 
-- **Device panes:** phone, tablet and desktop presets, custom sizes, rotate, panes from a page's own CSS breakpoints, side-by-side, grid or focus layout, zoom to fit.
-- **Live editing:** pick any element and change color, font, size, weight, line height, tracking, alignment, fill, radius and padding in every pane at once. Edit `:root` CSS variables as theme tokens. Undo, and copy the result as clean CSS.
+- **Device panes:** opens on a phone, tablet, laptop and desktop side by side, scaled to fit and scrolling sideways when they overflow. Layout presets (mixed, phones, tablets, desktops, the page's own breakpoints, light and dark, other browsers) and your own saved layouts. Custom sizes, rotate, grid or focus layout, and line-drawn device frames you can turn on or off per pane.
+- **Style editor:** pick any element, then drag its handles to resize it or change padding and margin, or use the Design tab: flexbox and grid controls, size, spacing with linked sides, position, type, fill and border. The Code tab shows the matched rules with file and line, lets you click any value to edit it (arrow keys nudge), and has a CSS/SCSS editor that stays in sync with the visual controls both ways. Force `:hover`, `:focus` and other states, scope edits to a breakpoint, and pick which pane the values come from. Every pane updates live.
+- **Export:** a diff of what changed, your stylesheet with the changes merged in, and, when the page ships a source map with sources, the SCSS file patched in place.
+- **Theme tokens:** edit `:root` CSS variables. Undo, and copy the result as clean CSS.
 - **Emulation:** light or dark scheme (globally or per pane), reduced motion, touch cursor, device frames, and color-blindness and blur filters.
 - **Overlays:** element outlines, layout grid, baseline grid, rulers and a design-mockup overlay with difference blend.
 - **Accessibility:** WCAG contrast check, tab focus order, headings outline and quick page checks.
@@ -34,6 +36,7 @@ Desktop extras:
 - Clicking a link in one pane takes every pane there.
 - F12, or "Open DevTools" in the command palette, opens DevTools for a pane.
 - Panes share one session, so signing in to a site once signs in every pane.
+- **Other browsers:** Firefox and WebKit (the engine inside Safari) panes run the page in that engine and show it live, with clicks, scrolling and typing passed through and the same edits applied. The engines download once (about 150 MB) to the app's data folder. A compatibility check compares which of the page's CSS each engine supports. WebKit isn't Safari itself, and Firefox has no mobile mode.
 
 Build it:
 

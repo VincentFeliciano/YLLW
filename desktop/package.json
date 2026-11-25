@@ -1,7 +1,7 @@
 {
   "name": "milk-crate",
   "productName": "milk crate",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A design-focused dev browser: device panes side by side with live color and font editing.",
   "author": "V",
   "license": "UNLICENSED",
@@ -32,6 +32,7 @@
       "main.js",
       "preload.js",
       "wv-preload.js",
+      "engines.js",
       "app/index.html",
       "build/icon.png",
       "package.json"
@@ -68,6 +69,12 @@
     },
     "portable": {
       "artifactName": "milk-crate-portable-${version}.${ext}"
-    }
+    },
+    "asarUnpack": [
+      "node_modules/playwright-core/**"
+    ]
+  },
+  "dependencies": {
+    "playwright-core": "1.49.1"
   }
 }

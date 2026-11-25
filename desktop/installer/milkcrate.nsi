@@ -9,7 +9,7 @@ Unicode true
 ; Names from before the rename, so an update cleans them up.
 !define OLDNAME "milk crate"
 !define OLDEXE "milk crate.exe"
-!define VERSION "0.5.0"
+!define VERSION "0.5.1"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\app.milkcrate.desktop"
 !ifndef SRC
   !define SRC "..\dist\win-unpacked"

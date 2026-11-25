@@ -318,6 +318,25 @@ textarea.code-ed{width:100%;min-height:170px;height:auto;padding:9px 10px;resize
 [data-ui="dark"] .ovl{background:#0000006b}
 [data-ui="dark"] .bm .mo{background:#2b2218}
 [data-ui="dark"] .bm .co,[data-ui="dark"] .bm input:hover,[data-ui="dark"] .bm input:focus,[data-ui="dark"] .dl .v input.vv:focus{background:var(--bg1)}
+/* iPhone Duo: folded shut, the hinge (left) side has square corners and no buttons; volume on the top edge toward the right, side button and Camera Control on the right */
+.dvc.on.duo{border-radius:0 calc(var(--sr) + var(--bz)) calc(var(--sr) + var(--bz)) 0}
+.pane.framed .dvc.duo .pf{border-radius:0 var(--sr) var(--sr) 0}
+.dvc.on.duo.rot{border-radius:0 0 calc(var(--sr) + var(--bz)) calc(var(--sr) + var(--bz))}
+.pane.framed .dvc.duo.rot .pf{border-radius:0 0 var(--sr) var(--sr)}
+.dvc.on.duo .b4,.dvc.on.duoin .b1,.dvc.on.duoin .b2,.dvc.on.duoin .b3,.dvc.on.duoin .b4{display:block}
+.dvc.duoin .cam{display:none!important}
+.dvc.duo .b1,.dvc.duo .b2,.dvc.duo .b3,.dvc.duo .b4,.dvc.duoin .b1,.dvc.duoin .b2,.dvc.duoin .b3,.dvc.duoin .b4{background:#fff;border:1.5px solid #1c1c1f;border-radius:3px;width:auto;height:auto}
+.dvc.duo .b1,.dvc.duo .b2,.dvc.duoin .b1,.dvc.duoin .b2{top:-6px;height:4px}
+.dvc.duo .b1{left:auto;right:30%;width:13%}.dvc.duo .b2{left:auto;right:14%;width:13%}
+.dvc.duoin .b1{left:auto;right:17%;width:6.5%}.dvc.duoin .b2{left:auto;right:8%;width:6.5%}
+.dvc.duo .b3,.dvc.duo .b4,.dvc.duoin .b3,.dvc.duoin .b4{left:auto;right:-6px;width:4px}
+.dvc.duo .b3,.dvc.duoin .b3{top:20%;height:13%}.dvc.duo .b4,.dvc.duoin .b4{top:58%;height:10%}
+.dvc.duo.rot .b1,.dvc.duo.rot .b2,.dvc.duoin.rot .b1,.dvc.duoin.rot .b2{top:auto;right:auto;left:-6px;width:4px}
+.dvc.duo.rot .b1{bottom:30%;height:13%}.dvc.duo.rot .b2{bottom:14%;height:13%}
+.dvc.duoin.rot .b1{bottom:17%;height:6.5%}.dvc.duoin.rot .b2{bottom:8%;height:6.5%}
+.dvc.duo.rot .b3,.dvc.duo.rot .b4,.dvc.duoin.rot .b3,.dvc.duoin.rot .b4{right:auto;top:auto;bottom:-6px;height:4px}
+.dvc.duo.rot .b3,.dvc.duoin.rot .b3{left:20%;width:13%}.dvc.duo.rot .b4,.dvc.duoin.rot .b4{left:58%;width:10%}
+[data-ui="dark"] .dvc .b4{background:var(--bg2)}
 [data-ui="dark"] .dvc.on,[data-ui="dark"] .dvc .base,[data-ui="dark"] .dvc .foot,[data-ui="dark"] .dvc .b1,[data-ui="dark"] .dvc .b2,[data-ui="dark"] .dvc .b3,[data-ui="dark"] .dvc .cam{background:var(--bg2)}
 [data-ui="dark"] .dvc,[data-ui="dark"] .dvc *{border-color:#8f8d86}
 [data-ui="dark"] .eng.firefox{background:#2b2018;border-color:#5a3a22;color:#f0a46e}[data-ui="dark"] .eng.webkit{background:#1b2236;border-color:#2f4479;color:#8eaaff}[data-ui="dark"] .eng.chromium{background:#16271e;border-color:#245238;color:#6fd39d}
@@ -728,7 +747,7 @@ function renderPanes(){
   panes.forEach(p=>{
     if(!p.el){
       p.el=document.createElement('div');p.el.className='pane';p.el.dataset.k=p.key;
-      const FX='<i class="fx isl"></i><i class="fx b1"></i><i class="fx b2"></i><i class="fx b3"></i><i class="fx cam"></i><i class="fx base"></i><i class="fx notch"></i><i class="fx neck"></i><i class="fx foot"></i>';
+      const FX='<i class="fx isl"></i><i class="fx b1"></i><i class="fx b2"></i><i class="fx b3"></i><i class="fx b4"></i><i class="fx cam"></i><i class="fx base"></i><i class="fx notch"></i><i class="fx neck"></i><i class="fx foot"></i>';
       const wrap=inner=>`<div class="ph"></div><div class="dvc"><div class="pf"><div class="pfi">${inner}</div></div>${FX}</div>`;
       if(DESK&&p.engine){p.el.innerHTML=wrap(`<img class="xb" alt="${esc(ENG[p.engine])} pane"><div class="xbcap" tabindex="0" aria-label="${esc(ENG[p.engine]+' '+p.name)}"></div><img class="ovimg" alt=""><div class="xbmsg"></div>`);makeEngine(p)}
       else if(DESK){p.el.innerHTML=wrap(`<img class="ovimg" alt="">`);makeWebview(p)}else{
@@ -739,7 +758,7 @@ function renderPanes(){
     const [w,h]=dims(p),z=S.zoom;
     p.el.querySelector('.ph').innerHTML=`<i class="tag" style="background:${p.color}"></i><b title="${esc(p.name)}">${esc(p.name)}</b>${p.engine?`<span class="eng ${p.engine}" title="${esc(ENG[p.engine])}${p.ver?' '+esc(p.ver):''}">${esc(ENG[p.engine])}</span>`:''}<button class="dim" data-a="dim" title="Change size">${w} × ${h}</button><span class="sp"></span><button class="ib" data-a="scheme" title="Color scheme for this pane: ${p.scheme||'follow global'}">${ic(p.scheme==='dark'?'moon':p.scheme==='light'?'sun':'auto')}</button><button class="ib" data-a="frame" title="Device frame: ${framed(p)?'on':'off'}"${framed(p)?' style="color:var(--ink)"':''}>${ic('frame')}</button><button class="ib" data-a="rot" title="Rotate">${ic('rot')}</button><button class="ib" data-a="shot" title="Screenshot">${ic('cam')}</button><button class="ib" data-a="close" title="Remove pane">${ic('close')}</button>`;
     const pf=p.el.querySelector('.pf'),pfi=p.el.querySelector('.pfi'),dv=p.el.querySelector('.dvc'),{kind,fr,bz,sr}=geo(p,z);
-    dv.className='dvc '+kind+(fr?' on':'')+(p.rot?' rot':'');dv.style.setProperty('--z',z);dv.style.setProperty('--bz',bz+'px');dv.style.setProperty('--sr',sr+'px');pfi.style.setProperty('--z',z);
+    dv.className='dvc '+kind+(fr?' on':'')+(p.rot?' rot':'')+(p.pid==='duo'?' duo':p.pid==='duoin'?' duoin':'');dv.style.setProperty('--z',z);dv.style.setProperty('--bz',bz+'px');dv.style.setProperty('--sr',sr+'px');pfi.style.setProperty('--z',z);
     p.el.classList.toggle('hasbase',fr&&kind==='laptop');p.el.classList.toggle('hasstand',fr&&kind==='monitor');
     pf.style.width=Math.round(w*z)+'px';pf.style.height=Math.round(h*z)+'px';
     // Electron draws a webview's page outside CSS transforms, so desktop panes are sized at the zoomed size and the page itself is scaled through device emulation
@@ -1510,7 +1529,7 @@ async function openSettings(){
     <div class="btns" style="margin-top:6px"><button class="btn sm" data-set="upd-check">Check now</button></div></div>`:''}
   <div class="grp" style="border:0"><div class="gt">Help</div>
     <div class="btns"><button class="btn sm" data-set="tour">Take the tour again</button></div>
-    <p class="hint" style="margin:8px 0 0"><kbd>Ctrl T</kbd> new tab · <kbd>Ctrl W</kbd> close tab · <kbd>Ctrl Tab</kbd> next tab · <kbd>Ctrl 1</kbd> to <kbd>9</kbd> pick a tab · <kbd>Ctrl K</kbd> command palette · <kbd>Ctrl ,</kbd> settings · <kbd>Ctrl Z</kbd> undo${DESK?' · <kbd>F12</kbd> DevTools for a pane':''}</p></div>
+    <p class="hint" style="margin:8px 0 0">${pr?'milk crate '+esc(pr.version)+' · ':''}<kbd>Ctrl T</kbd> new tab · <kbd>Ctrl W</kbd> close tab · <kbd>Ctrl Tab</kbd> next tab · <kbd>Ctrl 1</kbd> to <kbd>9</kbd> pick a tab · <kbd>Ctrl K</kbd> command palette · <kbd>Ctrl ,</kbd> settings · <kbd>Ctrl Z</kbd> undo${DESK?' · <kbd>F12</kbd> DevTools for a pane':''}</p></div>
   </div>`);
   $('#modovl .modal').classList.add('narrow');renderUpd();
   const B=$('#modbody');
@@ -1649,6 +1668,8 @@ function initTabs(){const st0=$('#stage');panes=[];
 // ---------- start ----------
 const ro=new ResizeObserver(()=>{if(S.fit){const z=S.zoom;fit();if(z!==S.zoom)renderPanes()}});ro.observe($('#canvas'));
 initTabs();
+// after an update, say which version is now running
+if(DESK&&milkDesktop.prefs)milkDesktop.prefs().then(pr=>{const v=pr&&pr.version;if(!v)return;const was=CFG.lastVersion;if(was!==v){CFG.lastVersion=v;saveCfg();if(was||CFG.toured)setTimeout(()=>toast('Updated to milk crate '+v),1200)}}).catch(()=>{});
 if(!CFG.toured)setTimeout(()=>{if(!$('#tour'))startTour()},900);
 // the first width can be wrong while the window or frame is still being sized
 const W0=innerWidth;addEventListener('load',()=>setTimeout(()=>{if(innerWidth===W0)return;S.layout=!DESK&&innerWidth<700?'focus':'row';S.side=DESK||innerWidth>820;S.dockOpen=DESK||innerWidth>820;S.fit=true;fit();renderPanes();renderSide();renderDock();renderFloat()},60));

@@ -6,7 +6,7 @@ Unicode true
 
 !define APPNAME "milk crate"
 !define EXENAME "milk crate.exe"
-!define VERSION "0.3.0"
+!define VERSION "0.3.2"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\app.milkcrate.desktop"
 !ifndef SRC
   !define SRC "..\dist\win-unpacked"

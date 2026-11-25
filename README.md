@@ -21,8 +21,36 @@ It's one file. Open `index.html` in a browser, or serve the folder:
 npx serve .
 ```
 
-It loads a built-in sample site (Fieldkit, made up) or HTML you paste in. A web page can't load or script other live websites, so opening any live site would need a desktop (Electron/Chromium) build.
+In a browser it loads a built-in sample site (Fieldkit, made up) or HTML you paste in. A web page can't load or script other live websites, so live sites and localhost need the desktop app.
+
+## Desktop app (Windows)
+
+`desktop/` wraps the same `index.html` in Electron. Each pane is a real Chromium `<webview>`, so you can type any URL or a dev server like `localhost:5173` into the address bar and every pane loads it with sync, live editing, checks and screenshots.
+
+Desktop extras:
+
+- Dark scheme, reduced motion and touch are emulated by Chromium itself, so they work on any site.
+- Phone and tablet panes send mobile user agents and use mobile viewport rules.
+- Clicking a link in one pane takes every pane there.
+- F12, or "Open DevTools" in the command palette, opens DevTools for a pane.
+- Panes share one session, so signing in to a site once signs in every pane.
+
+Build it:
+
+```
+cd desktop
+npm install
+npm start                # run it
+npm run dist:win         # portable .exe in desktop/dist
+npm run installer:win    # setup .exe (needs makensis, run after dist:win)
+```
+
+The builds aren't code-signed, so Windows SmartScreen warns on first run: choose **More info**, then **Run anyway**.
+
+## Logo
+
+`tools/logo.cjs` draws the logo (`logo.svg`, `logo.png` and the app icons).
 
 ## How it works
 
-Each pane is a `srcdoc` iframe with a small bridge script injected into its head. The app and the panes talk only through `postMessage`, so it also works inside sandboxed hosts.
+Each pane is a `srcdoc` iframe with a small bridge script injected into its head. The app and the panes talk only through `postMessage`, so it also works inside sandboxed hosts. In the desktop app the same bridge runs in each `<webview>` and talks to the app over Electron IPC.

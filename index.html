@@ -55,6 +55,7 @@ kbd{font-family:var(--mono);font-size:12px;padding:1px 5px;border-radius:5px;bac
 .stage.grid{flex-wrap:wrap;width:100%}
 .stage.focus .pane:not(.act){display:none}
 .stage.focus{justify-content:center}
+.stage.row{display:flex;gap:26px;align-items:flex-start;min-height:0}
 .pane{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
 .pane.framed{gap:16px}
 .ph{display:flex;align-items:center;gap:4px;height:26px;color:var(--mut);white-space:nowrap;align-self:stretch;overflow:hidden}
@@ -468,7 +469,7 @@ const UA={ios:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKi
 const uaFor=p=>p.type==='desktop'?'':p.type==='tablet'?UA.ipad:(/px|pixel|galaxy|android/i.test((p.pid||'')+p.name)?UA.android:UA.ios);
 const isLive=r=>/^(https?|file):/i.test(r||'');
 let kseq=0;const mkPane=p=>({key:'p'+(++kseq),name:p.name,w:p.w,h:p.h,type:p.type||'desktop',pid:p.id||null,rot:false,scheme:null,ready:false,ifr:null,el:null,color:TAGC[(kseq-1)%TAGC.length]});
-const S={route:'/',custom:null,hist:['/'],hi:0,sync:{scroll:true,click:true,input:true},zoom:.5,fit:true,layout:innerWidth<700?'focus':'row',active:null,inspect:false,sel:null,selPane:null,selector:'',scope:'all',edits:{},tokens:{},info:null,meta:{},heads:[],bps:[],tokenList:[],ov:{outline:false,grid:false,base:false,rulers:false,baseSize:8},scheme:null,motion:false,vision:'none',touch:true,frames:true,overlay:{src:null,op:.5,diff:false},tab:'style',side:innerWidth>820,dock:'console',dockOpen:innerWidth>820,logs:[],scan:null,showFails:false,focus:false,undo:[],redo:[]};
+const S={route:'/',custom:null,hist:['/'],hi:0,sync:{scroll:true,click:true,input:true},zoom:.5,fit:true,layout:!DESK&&innerWidth<700?'focus':'row',active:null,inspect:false,sel:null,selPane:null,selector:'',scope:'all',edits:{},tokens:{},info:null,meta:{},heads:[],bps:[],tokenList:[],ov:{outline:false,grid:false,base:false,rulers:false,baseSize:8},scheme:null,motion:false,vision:'none',touch:true,frames:true,overlay:{src:null,op:.5,diff:false},tab:'style',side:DESK||innerWidth>820,dock:'console',dockOpen:DESK||innerWidth>820,logs:[],scan:null,showFails:false,focus:false,undo:[],redo:[]};
 let panes=['i15','mini','lap'].map(id=>mkPane(PRESETS.find(p=>p.id===id)));
 S.active=panes[0].key;
 const tpl=id=>document.getElementById(id).innerHTML;
@@ -526,11 +527,11 @@ function renderPanes(){
     const o=p.el.querySelector('.ovimg');if(S.overlay.src){o.src=S.overlay.src;o.style.display='block';o.style.opacity=S.overlay.op;o.style.mixBlendMode=S.overlay.diff?'difference':'normal'}else o.style.display='none';
     p.el.style.width=Math.max(Math.round(w*z),236)+'px';
     if(DESK&&p.attached&&p.dimKey!==w+'x'+h){p.dimKey=w+'x'+h;cdpEmu(p)}
-    st.appendChild(p.el);
+    // never move an existing pane in the DOM: browsers reload a frame that moves
+    if(p.el.parentNode!==st)st.insertBefore(p.el,st.querySelector(':scope>.add'));
   });
   [...st.children].forEach(c=>{if(!c.classList.contains('add')&&!panes.some(p=>p.el===c))c.remove()});
-  let add=st.querySelector('.add');if(!add){add=document.createElement('button');add.className='add';add.innerHTML=ic('plus')+'<span>Add device</span>';add.onclick=()=>openTab('devices');}
-  st.appendChild(add);
+  let add=st.querySelector('.add');if(!add){add=document.createElement('button');add.className='add';add.innerHTML=ic('plus')+'<span>Add device</span>';add.onclick=()=>openTab('devices');st.appendChild(add)}
   markActive();$('#zoomv').textContent=Math.round(S.zoom*100)+'%';if(typeof renderFloat==='function'&&$('#float').innerHTML)renderFloat();
   $$('[data-lay]').forEach(b=>b.classList.toggle('on',b.dataset.lay===S.layout));
 }
@@ -540,6 +541,8 @@ function fit(){
   const ds=(S.layout==='focus'?panes.filter(p=>p.key===S.active):panes).map(dims);
   const sumW=ds.reduce((a,d)=>a+d[0],0)+26*(ds.length-1)*0+0,maxH=Math.max(...ds.map(d=>d[1]));
   let z=S.layout==='grid'?H/maxH:Math.min((W-26*(ds.length-1))/sumW,H/maxH);
+  // panes never get narrower than their 236px header, so shrink until the row really fits
+  if(S.layout==='row'){const need=z=>ds.reduce((a,d)=>a+Math.max(d[0]*z,236),0)+26*(ds.length-1);while(z>.15&&need(z)>W)z-=.01}
   S.zoom=Math.max(.15,Math.min(1,Math.floor(z*100)/100));
 }
 function setZoom(z){S.fit=false;S.zoom=Math.max(.15,Math.min(1.5,Math.round(z*100)/100));renderPanes()}
@@ -592,7 +595,7 @@ function makeWebview(p){
   wv.addEventListener('dom-ready',()=>{p.attached=true;p.dimKey=null;cdpEmu(p);const [w,h]=dims(p);p.dimKey=w+'x'+h;
     if(!/^data:/.test(wv.getURL()))wv.executeJavaScript(raw('bridge')).catch(()=>{})});
   wv.addEventListener('ipc-message',e=>{if(e.channel==='dbx'&&e.args[0]&&e.args[0].dbx)onPaneMsg(p,e.args[0])});
-  wv.addEventListener('console-message',e=>{const lv=typeof e.level==='string'?e.level:['log','info','warn','error'][e.level]||'log';
+  wv.addEventListener('console-message',e=>{if(/Electron Security Warning/.test(e.message))return;const lv=typeof e.level==='string'?e.level:['log','log','warn','error'][e.level]||'log';
     onPaneMsg(p,{t:'log',level:lv==='warning'?'warn':lv==='verbose'?'log':lv,msg:String(e.message).slice(0,2000)})});
   wv.addEventListener('did-start-navigation',e=>{if(e.isMainFrame&&!e.isInPlace)p.ready=false});
   const onNav=url=>{p.url=url;if(/^data:/.test(url))return;
@@ -844,6 +847,8 @@ addEventListener('keydown',handleKey);
 // ---------- start ----------
 const ro=new ResizeObserver(()=>{if(S.fit){const z=S.zoom;fit();if(z!==S.zoom)renderPanes()}});ro.observe($('#canvas'));
 fit();renderPanes();renderUrl();renderFloat();renderSide();renderDock();
+// the first width can be wrong while the window or frame is still being sized
+const W0=innerWidth;addEventListener('load',()=>setTimeout(()=>{if(innerWidth===W0)return;S.layout=!DESK&&innerWidth<700?'focus':'row';S.side=DESK||innerWidth>820;S.dockOpen=DESK||innerWidth>820;S.fit=true;fit();renderPanes();renderSide();renderDock();renderFloat()},60));
 }
 </script>
 </body>

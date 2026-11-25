@@ -1,4 +1,4 @@
-// Exposes a few desktop-only calls to the milk crate UI.
+// Exposes a few desktop-only calls to the YLLW UI.
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('milkDesktop', {
   desktop: true,

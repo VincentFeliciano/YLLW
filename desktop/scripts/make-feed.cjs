@@ -21,8 +21,8 @@ const feed = {
   version: v,
   date: new Date().toISOString().slice(0, 10),
   notes: fs.existsSync(notesFile) ? fs.readFileSync(notesFile, 'utf8').trim() : '',
-  setup: entry(`milk-crate-setup-${v}.exe`),
-  portable: entry(`milk-crate-portable-${v}.exe`),
+  setup: entry(`yllw-setup-${v}.exe`),
+  portable: entry(`yllw-portable-${v}.exe`),
 };
 fs.writeFileSync(path.join(out, 'latest.json'), JSON.stringify(feed, null, 2) + '\n');
 console.log('wrote', path.join(out, 'latest.json'), JSON.stringify({ version: v, setup: !!feed.setup, portable: !!feed.portable }));

@@ -1,4 +1,4 @@
-// Sets the app icon and version info on milk crate.exe without wine,
+// Sets the app icon and version info on YLLW.exe without wine,
 // since electron-builder's own step for that needs wine on Linux.
 const fs = require('fs');
 const path = require('path');
@@ -22,12 +22,12 @@ exports.default = async function afterPack(ctx) {
     vi.setFileVersion(a, b, c, 0, 1033);
     vi.setProductVersion(a, b, c, 0, 1033);
     vi.setStringValues({ lang: 1033, codepage: 1200 }, {
-      FileDescription: 'milk crate',
-      ProductName: 'milk crate',
+      FileDescription: 'YLLW',
+      ProductName: 'YLLW',
       CompanyName: 'V',
       LegalCopyright: 'V',
-      OriginalFilename: 'milk crate.exe',
-      InternalName: 'milk crate',
+      OriginalFilename: 'YLLW.exe',
+      InternalName: 'YLLW',
     });
     vi.outputToResourceEntries(resources.entries);
   }

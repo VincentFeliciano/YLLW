@@ -1,4 +1,4 @@
-// Other browser engines for milk crate panes: Firefox (Gecko) and WebKit (the
+// Other browser engines for YLLW panes: Firefox (Gecko) and WebKit (the
 // engine inside Safari), driven by Playwright. Each engine pane is a real page in
 // that engine; the app shows it as a live picture and forwards mouse and keys.
 // The same bridge script as the Chromium panes runs inside, so sync, picking,

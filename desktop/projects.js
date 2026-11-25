@@ -175,11 +175,11 @@ async function write(items, backupDir) {
   for (const it of items) {
     if (!it || typeof it.text !== 'string' || it.text.length > 4 * MAX_SIZE) throw new Error('Bad file');
     const p = await realInside(it.rel);
-    if (!EXT.has(path.extname(p).toLowerCase())) throw new Error("milk crate only writes style and source files");
+    if (!EXT.has(path.extname(p).toLowerCase())) throw new Error("YLLW only writes style and source files");
     const st = await fs.promises.stat(p);
     if (!st.isFile()) throw new Error(it.rel + ' is not a file');
     if (typeof it.mtime === 'number' && Math.abs(st.mtimeMs - it.mtime) > 1) {
-      const e = new Error(it.rel + ' changed on disk since milk crate read it'); e.changed = it.rel; throw e;
+      const e = new Error(it.rel + ' changed on disk since YLLW read it'); e.changed = it.rel; throw e;
     }
     plan.push({ rel: it.rel, p, before: await fs.promises.readFile(p, 'utf8'), text: it.text });
   }

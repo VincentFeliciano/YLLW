@@ -1,4 +1,4 @@
-// Checks a small public feed (latest.json) for a newer milk crate, downloads the
+// Checks a small public feed (latest.json) for a newer YLLW, downloads the
 // matching Windows build, checks its SHA-512 and hands over to it.
 // The feed and the files live in a public repo that holds builds only, so no token
 // is needed and the source repo stays private.
@@ -110,7 +110,7 @@ async function download() {
 }
 
 // Installed copy: run the setup silently; it waits for us to close, updates in place
-// and opens milk crate again. Portable copy: put the new .exe next to the old one and open it.
+// and opens YLLW again. Portable copy: put the new .exe next to the old one and open it.
 function install() {
   if (!file || state.state !== 'ready') return state;
   if (process.platform !== 'win32') return set({ state: 'error', error: 'Updates install on Windows only' });

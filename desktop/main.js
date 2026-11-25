@@ -1,4 +1,4 @@
-// milk crate desktop shell: hosts the milk crate UI and gives its panes real
+// YLLW desktop shell: hosts the YLLW UI and gives its panes real
 // Chromium <webview>s, so live sites and localhost load with sync and editing.
 const { app, BrowserWindow, ipcMain, webContents, Menu, shell, session, dialog, net } = require('electron');
 const path = require('path');
@@ -6,6 +6,13 @@ const fs = require('fs');
 const engines = require('./engines');
 const updater = require('./updater');
 const projects = require('./projects');
+
+// The app was called milk crate before 0.5.0. Keep using that settings folder when it
+// exists, so tabs, layouts, settings and downloaded engines carry over to YLLW.
+if (!app.commandLine.hasSwitch('user-data-dir')) {
+  const before = path.join(app.getPath('appData'), 'milk crate');
+  if (fs.existsSync(before)) app.setPath('userData', before);
+}
 
 let win = null;
 const CDP_ALLOWED = new Set([
@@ -199,7 +206,7 @@ function createWindow() {
     height: 900,
     minWidth: 720,
     minHeight: 500,
-    title: 'milk crate',
+    title: 'YLLW',
     backgroundColor: '#f4f3ef',
     icon: path.join(__dirname, 'build', 'icon.png'),
     autoHideMenuBar: true,

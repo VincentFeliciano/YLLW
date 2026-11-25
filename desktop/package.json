@@ -1,7 +1,7 @@
 {
   "name": "milk-crate",
-  "productName": "milk crate",
-  "version": "0.4.2",
+  "productName": "YLLW",
+  "version": "0.5.0",
   "updateFeed": "https://raw.githubusercontent.com/VincentFeliciano/milk-crate-updates/main/latest.json",
   "description": "A design-focused dev browser: device panes side by side with live color and font editing.",
   "author": "V",
@@ -24,7 +24,7 @@
   },
   "build": {
     "appId": "app.milkcrate.desktop",
-    "productName": "milk crate",
+    "productName": "YLLW",
     "copyright": "V",
     "directories": {
       "output": "dist",
@@ -66,13 +66,13 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "milk crate",
+      "shortcutName": "YLLW",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
-      "artifactName": "milk-crate-setup-${version}.${ext}"
+      "artifactName": "yllw-setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "milk-crate-portable-${version}.${ext}"
+      "artifactName": "yllw-portable-${version}.${ext}"
     },
     "asarUnpack": [
       "node_modules/playwright-core/**"

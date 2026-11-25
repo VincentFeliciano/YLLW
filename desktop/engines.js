@@ -179,7 +179,8 @@ async function open(key, o) {
     page.on('load', () => touch(r));
     send('mc:xb:state', { key, state: 'ready', name: NAMES[o.engine], version: browser.version() });
     tick(r);
-    if (o.url || o.html) await goto(key, o);
+    // don't hold the pane back while a slow page (or its web fonts) loads; frames already stream
+    if (o.url || o.html) goto(key, o).catch(() => {});
     return { ok: true, version: browser.version() };
   } catch (e) {
     send('mc:xb:state', { key, state: 'error', error: String(e && e.message || e).split('\n')[0] });

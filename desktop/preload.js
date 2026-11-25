@@ -7,6 +7,17 @@ contextBridge.exposeInMainWorld('milkDesktop', {
   devtools: (id) => ipcRenderer.invoke('mc:devtools', id).catch(() => null),
   fetchText: (url) => ipcRenderer.invoke('mc:fetchText', url),
   save: (name, text) => ipcRenderer.invoke('mc:save', name, text),
+  prefs: () => ipcRenderer.invoke('mc:prefs').catch(() => null),
+  pickFolder: () => ipcRenderer.invoke('mc:pickFolder').catch(() => null),
+  resetFolder: () => ipcRenderer.invoke('mc:resetFolder').catch(() => null),
+  clearData: (o) => ipcRenderer.invoke('mc:clearData', o),
+  update: {
+    state: () => ipcRenderer.invoke('mc:upd:state').catch(() => null),
+    check: () => ipcRenderer.invoke('mc:upd:check'),
+    download: () => ipcRenderer.invoke('mc:upd:download'),
+    install: () => ipcRenderer.invoke('mc:upd:install'),
+    on: (fn) => ipcRenderer.on('mc:upd', (_e, d) => fn(d)),
+  },
   xb: {
     status: () => ipcRenderer.invoke('mc:xb:status'),
     install: (which) => ipcRenderer.invoke('mc:xb:install', which),

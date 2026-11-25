@@ -1,7 +1,8 @@
 {
   "name": "milk-crate",
   "productName": "milk crate",
-  "version": "0.2.0",
+  "version": "0.3.0",
+  "updateFeed": "https://raw.githubusercontent.com/VincentFeliciano/milk-crate-updates/main/latest.json",
   "description": "A design-focused dev browser: device panes side by side with live color and font editing.",
   "author": "V",
   "license": "UNLICENSED",
@@ -13,7 +14,8 @@
     "start": "electron .",
     "predist:win": "npm run copy-app",
     "dist:win": "electron-builder --win portable --x64",
-    "installer:win": "makensis installer/milkcrate.nsi"
+    "installer:win": "makensis installer/milkcrate.nsi",
+    "feed": "node scripts/make-feed.cjs"
   },
   "devDependencies": {
     "electron": "33.2.1",
@@ -33,6 +35,7 @@
       "preload.js",
       "wv-preload.js",
       "engines.js",
+      "updater.js",
       "app/index.html",
       "build/icon.png",
       "package.json"

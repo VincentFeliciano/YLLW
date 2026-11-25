@@ -13,7 +13,13 @@ A prototype dev browser for front-end design: device panes side by side, synced 
 - **Emulation:** light or dark scheme (globally or per pane), reduced motion, touch cursor, device frames, and color-blindness and blur filters.
 - **Overlays:** element outlines, layout grid, baseline grid, rulers and a design-mockup overlay with difference blend.
 - **Accessibility:** WCAG contrast check, tab focus order, headings outline and quick page checks.
-- **Tools:** per-pane and all-pane screenshots, a console with logs tagged by device, social card previews and a ⌘K command palette.
+- **Tabs:** each tab is its own workspace with its own address, layout preset, device panes and style edits. Ctrl+T opens a tab with your home page, Ctrl+W closes it, Ctrl+Tab and Ctrl+1 to 9 switch, and tabs can be dragged to reorder. Open tabs are restored on relaunch.
+- **Scroll to nudge:** in the style editor, click a number field and use the scroll wheel to change it, keeping its unit. Shift steps by 10, Alt by 0.1.
+- **Settings:** the gear in the top bar, or Ctrl+,. Search engine (Google by default), home page, theme (light, dark or match the system), the layout for new tabs, downloads folder, clearing browsing data, and updates. Panel sizes, settings and saved layouts are kept between launches.
+- **Resizable panels:** drag the left edge of the side panel or the top edge of the console. Double-click an edge to reset it.
+- **Tour:** a short walkthrough on first launch, replayable from Settings or the command palette.
+- **Devices:** iPhone SE, 16e, 16, 17 Pro, Air, 16 Plus, 17 Pro Max, iPhone Duo (front screen and opened inner screen), Pixel 8, iPads, laptops and desktops. The iPhone Duo sizes are Apple's published pixel sizes divided by 3, as on every recent iPhone.
+- **Tools:** per-pane and all-pane screenshots at the device's full size, a console with logs tagged by device, social card previews and a ⌘K command palette.
 
 ## Running it
 
@@ -47,6 +53,18 @@ npm start                # run it
 npm run dist:win         # portable .exe in desktop/dist
 npm run installer:win    # setup .exe (needs makensis, run after dist:win)
 ```
+
+### Updates
+
+The app checks `updateFeed` in `desktop/package.json` (now `https://raw.githubusercontent.com/VincentFeliciano/milk-crate-updates/main/latest.json`) at start and every 6 hours, or from Settings. When a newer version is there it offers to download it, checks its SHA-512, then the installed app runs the setup silently (`/S /RELAUNCH`), which waits for milk crate to close, updates it in place and opens it again. A portable copy downloads the new portable .exe next to itself and opens it.
+
+The feed lives in a separate public repo that holds only builds, so the app needs no token and this source repo stays private. To publish an update:
+
+1. Raise `version` in `desktop/package.json` and `VERSION` in `desktop/installer/milkcrate.nsi`, and write `desktop/release-notes.md`.
+2. Build: `npm run dist:win`, then `npm run installer:win`, then `npm run feed`. That writes `desktop/dist/update-feed/` with `latest.json` and both .exe files.
+3. Commit those three files to the main branch of the public `milk-crate-updates` repo. Each file must stay under GitHub's 100 MB limit.
+
+Apps on the old version find it at their next check.
 
 The builds aren't code-signed, so Windows SmartScreen warns on first run: choose **More info**, then **Run anyway**.
 

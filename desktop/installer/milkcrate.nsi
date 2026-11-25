@@ -2,10 +2,11 @@
 Unicode true
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
+!include "LogicLib.nsh"
 
 !define APPNAME "milk crate"
 !define EXENAME "milk crate.exe"
-!define VERSION "0.2.0"
+!define VERSION "0.3.0"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\app.milkcrate.desktop"
 !ifndef SRC
   !define SRC "..\dist\win-unpacked"
@@ -43,7 +44,42 @@ VIAddVersionKey "LegalCopyright" "V"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 
+; milk crate's updater runs this setup with /S /RELAUNCH: wait for the app to close,
+; update in place, then open it again.
+Var Relaunch
+Function .onInit
+  StrCpy $Relaunch "0"
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/RELAUNCH" $R1
+  ${IfNot} ${Errors}
+    StrCpy $Relaunch "1"
+  ${EndIf}
+FunctionEnd
+
+Function WaitForApp
+  StrCpy $R2 0
+  ${Do}
+    nsExec::ExecToStack '"$SYSDIR\cmd.exe" /c tasklist /FI "IMAGENAME eq ${EXENAME}" /NH | "$SYSDIR\find.exe" /I "${EXENAME}"'
+    Pop $R3
+    Pop $R4
+    ${If} $R3 != "0"
+      Return
+    ${EndIf}
+    IntOp $R2 $R2 + 1
+    ${If} $R2 > 20
+      nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM "${EXENAME}"'
+      Sleep 1000
+      Return
+    ${EndIf}
+    Sleep 500
+  ${Loop}
+FunctionEnd
+
 Section "Install"
+  ${If} $Relaunch == "1"
+    Call WaitForApp
+  ${EndIf}
   SetOutPath "$INSTDIR"
   File /r "${SRC}\*.*"
   WriteUninstaller "$INSTDIR\Uninstall ${APPNAME}.exe"
@@ -59,6 +95,9 @@ Section "Install"
   WriteRegDWORD HKCU "${UNKEY}" "NoRepair" 1
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
   WriteRegDWORD HKCU "${UNKEY}" "EstimatedSize" "$0"
+  ${If} $Relaunch == "1"
+    Exec '"$INSTDIR\${EXENAME}"'
+  ${EndIf}
 SectionEnd
 
 Section "Uninstall"

@@ -4,6 +4,7 @@ const { app, BrowserWindow, ipcMain, webContents, Menu, shell, session, dialog, 
 const path = require('path');
 const fs = require('fs');
 const engines = require('./engines');
+const updater = require('./updater');
 
 let win = null;
 const CDP_ALLOWED = new Set([
@@ -35,8 +36,17 @@ ipcMain.handle('mc:cdp', async (e, id, method, params) => {
 });
 ipcMain.handle('mc:capture', async (e, id) => {
   fromHost(e);
-  const img = await pane(id).capturePage();
-  return img.toDataURL();
+  // Panes are drawn scaled down to fit, so capturePage would return a thumbnail.
+  // Ask Chromium to render the visible area at the device's own CSS size instead.
+  const wc = pane(id);
+  try {
+    if (!wc.debugger.isAttached()) wc.debugger.attach('1.3');
+    const vv = (await wc.debugger.sendCommand('Page.getLayoutMetrics')).cssVisualViewport;
+    const shot = await wc.debugger.sendCommand('Page.captureScreenshot', { format: 'png', clip: { x: vv.pageX, y: vv.pageY, width: vv.clientWidth, height: vv.clientHeight, scale: vv.scale } });
+    return 'data:image/png;base64,' + shot.data;
+  } catch (err) {
+    return (await wc.capturePage()).toDataURL();
+  }
 });
 ipcMain.handle('mc:devtools', (e, id) => {
   fromHost(e);
@@ -69,6 +79,55 @@ xb('emulate', (k, o) => engines.emulate(k, o || {}));
 xb('capture', (k) => engines.capture(k));
 xb('close', (k) => engines.close(k));
 
+// ---------- updates ----------
+updater.init((st) => { if (win && !win.isDestroyed()) win.webContents.send('mc:upd', st); });
+ipcMain.handle('mc:upd:state', (e) => { fromHost(e); return updater.state(); });
+ipcMain.handle('mc:upd:check', (e) => { fromHost(e); return updater.check(); });
+ipcMain.handle('mc:upd:download', (e) => { fromHost(e); return updater.download(); });
+ipcMain.handle('mc:upd:install', (e) => { fromHost(e); return updater.install(); });
+
+// ---------- settings that need the main process ----------
+const prefs = { downloads: '' };
+const prefsFile = () => path.join(app.getPath('userData'), 'prefs.json');
+function loadPrefs() {
+  try { Object.assign(prefs, JSON.parse(fs.readFileSync(prefsFile(), 'utf8'))); } catch (e) {}
+  if (prefs.downloads && !fs.existsSync(prefs.downloads)) prefs.downloads = '';
+}
+function savePrefs() { try { fs.writeFileSync(prefsFile(), JSON.stringify(prefs)); } catch (e) {} }
+ipcMain.handle('mc:prefs', (e) => { fromHost(e); return { downloads: prefs.downloads, defaultDownloads: app.getPath('downloads'), version: app.getVersion() }; });
+ipcMain.handle('mc:pickFolder', async (e) => {
+  fromHost(e);
+  const r = await dialog.showOpenDialog(win, { title: 'Downloads folder', defaultPath: prefs.downloads || app.getPath('downloads'), properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  prefs.downloads = r.filePaths[0];
+  savePrefs();
+  return prefs.downloads;
+});
+ipcMain.handle('mc:resetFolder', (e) => { fromHost(e); prefs.downloads = ''; savePrefs(); return ''; });
+ipcMain.handle('mc:clearData', async (e, o) => {
+  fromHost(e);
+  o = o || {};
+  const ses = session.fromPartition('persist:milkcrate');
+  if (o.cookies) await ses.clearStorageData({ storages: ['cookies', 'localstorage', 'indexdb', 'serviceworkers', 'cachestorage', 'websql', 'filesystem', 'shadercache'] });
+  if (o.cache) { await ses.clearCache(); await ses.clearHostResolverCache(); }
+  return true;
+});
+const dlDir = () => prefs.downloads || app.getPath('downloads');
+function watchDownloads(ses, direct) {
+  ses.on('will-download', (_e, item) => {
+    const name = item.getFilename().replace(/[\\/:*?"<>|]+/g, '_') || 'download';
+    if (direct && prefs.downloads) {
+      // files a site downloads go straight to the chosen folder, without overwriting
+      let p = path.join(prefs.downloads, name), i = 1;
+      const ext = path.extname(name), base = name.slice(0, name.length - ext.length);
+      while (fs.existsSync(p)) p = path.join(prefs.downloads, `${base} (${i++})${ext}`);
+      item.setSavePath(p);
+    } else {
+      item.setSaveDialogOptions({ defaultPath: path.join(dlDir(), name) });
+    }
+  });
+}
+
 // Reads a stylesheet or source map for export (no page CORS rules here). Web only, capped.
 ipcMain.handle('mc:fetchText', async (e, url) => {
   fromHost(e);
@@ -82,7 +141,7 @@ ipcMain.handle('mc:fetchText', async (e, url) => {
 ipcMain.handle('mc:save', async (e, name, text) => {
   fromHost(e);
   const safe = String(name || 'styles.css').replace(/[^\w.\- ]+/g, '_').slice(0, 120) || 'styles.css';
-  const r = await dialog.showSaveDialog(win, { defaultPath: safe, filters: [{ name: 'Stylesheets', extensions: ['css', 'scss', 'sass', 'txt'] }] });
+  const r = await dialog.showSaveDialog(win, { defaultPath: path.join(dlDir(), safe), filters: [{ name: 'Stylesheets', extensions: ['css', 'scss', 'sass', 'txt'] }] });
   if (r.canceled || !r.filePath) return null;
   await fs.promises.writeFile(r.filePath, String(text), 'utf8');
   return r.filePath;
@@ -150,6 +209,9 @@ app.whenReady().then(() => {
   }
   lockSession(session.defaultSession);
   lockSession(session.fromPartition('persist:milkcrate'));
+  loadPrefs();
+  watchDownloads(session.defaultSession, false);
+  watchDownloads(session.fromPartition('persist:milkcrate'), true);
   createWindow();
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
 });

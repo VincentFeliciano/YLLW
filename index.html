@@ -25,7 +25,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .app{display:grid;grid-template-columns:48px minmax(0,1fr) auto;grid-template-rows:48px minmax(0,1fr) auto;height:100%}
 .top{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--bg1);border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-.01em;margin-right:6px;white-space:nowrap}
-.logo svg{width:24px;height:24px}
+.logo svg{width:34px;height:34px}
 .ib{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--mut)}
 .ib:hover{background:var(--bg3);color:var(--ink)}
 .ib.on{background:var(--acc2);color:#fff}
@@ -298,6 +298,7 @@ textarea.code-ed{width:100%;min-height:170px;height:auto;padding:9px 10px;resize
 .set .seg2{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:2px}
 .set .seg2 button{flex:1;height:26px;border-radius:7px;color:var(--mut)}
 .set .seg2 button.on{background:var(--bg4);color:var(--ink)}
+.set .about{margin:0;color:var(--mut);line-height:1.55}.set .about b{color:var(--ink);font-weight:600}
 .set .upd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:30px}
 .set kbd,.tour kbd{font-family:var(--mono);font-size:11px;padding:1px 5px;border-radius:5px;background:var(--bg3);border:1px solid var(--bg4)}
 #b-upd{color:var(--acc);border-color:var(--acc)}
@@ -809,8 +810,13 @@ function markActive(){if(!panes.some(p=>p.key===S.active)&&panes[0])S.active=pan
 // size of a pane with its device frame at zoom z
 function geo(p,z){const [w,h]=dims(p),kind=devKind(p),fr=framed(p),bz=fr?Math.max(5,Math.round({phone:14,tablet:22,laptop:16,monitor:18}[kind]*z)):0,sr=fr?Math.max(6,Math.round({phone:46,tablet:20,laptop:5,monitor:4}[kind]*z)):8;
   const W=Math.max(Math.round(w*z)+2*bz+(fr&&kind==='laptop'?Math.round(w*z*.18):0),262),H=Math.round(h*z)+2*bz+(fr?kind==='laptop'?Math.round(14*z+7+bz*.3):kind==='monitor'?Math.round(60*z+22):0:0);return{kind,fr,bz,sr,W,H}}
+// width of a classic scrollbar (0 where scrollbars overlay the page)
+let _sbw=null;function sbw(){if(_sbw==null){const d=document.createElement('div');d.style.cssText='position:absolute;top:-999px;left:-999px;width:100px;height:100px;overflow:scroll';document.body.appendChild(d);_sbw=d.offsetWidth-d.clientWidth;d.remove()}return _sbw}
+// Fit from the canvas's outer size with room kept for both scrollbars. Measuring the inside
+// (clientWidth) let a scrollbar that the new zoom added or removed change the answer, so some
+// window sizes flipped between two zooms forever.
 function fit(){
-  const c=$('#canvas'),W=c.clientWidth-56,H=c.clientHeight-56-34-60;if(!panes.length)return;
+  const c=$('#canvas'),sb=sbw(),W=c.offsetWidth-sb-56,H=c.offsetHeight-sb-56-34-60;if(!panes.length)return;
   const list=S.layout==='focus'?panes.filter(p=>p.key===S.active):panes,gap=26;
   const fitsH=z=>Math.max(...list.map(p=>geo(p,z).H))<=H,rowW=z=>list.reduce((a,p)=>a+geo(p,z).W,0)+gap*(list.length-1);
   let z=1;while(z>.15&&!fitsH(z))z-=.01;
@@ -1710,9 +1716,11 @@ async function openSettings(){
     ${chk('set-upd-auto',CFG.updates,'Check for updates automatically','at start and every 6 hours')}
     <div class="upd" id="set-upd"></div><pre class="hint" id="set-notes" style="white-space:pre-wrap;font:inherit;margin:4px 0 0;max-height:120px;overflow:auto"></pre>
     <div class="btns" style="margin-top:6px"><button class="btn sm" data-set="upd-check">Check now</button></div></div>`:''}
-  <div class="grp" style="border:0"><div class="gt">Help</div>
+  <div class="grp"><div class="gt">Help</div>
     <div class="btns"><button class="btn sm" data-set="tour">Take the tour again</button></div>
     <p class="hint" style="margin:8px 0 0">${pr?'milk crate '+esc(pr.version)+' · ':''}<kbd>Ctrl T</kbd> new tab · <kbd>Ctrl W</kbd> close tab · <kbd>Ctrl Tab</kbd> next tab · <kbd>Ctrl 1</kbd> to <kbd>9</kbd> pick a tab · <kbd>Ctrl K</kbd> command palette · <kbd>Ctrl ,</kbd> settings · <kbd>Ctrl Z</kbd> undo${DESK?' · <kbd>F12</kbd> DevTools for a pane':''}</p></div>
+  <div class="grp" style="border:0"><div class="gt">About</div>
+    <p class="about"><b>milk crate${pr?' '+esc(pr.version):''}</b><br>Made by Vincent Feliciano with Claude, an AI. Vincent called the shots, Claude wrote a lot of the code. A little vibe code never hurt anybody.</p></div>
   </div>`);
   $('#modovl .modal').classList.add('narrow');renderUpd();
   const B=$('#modbody');
@@ -1849,7 +1857,7 @@ function initTabs(){const st0=$('#stage');panes=[];
   setInterval(saveTabs,4000);addEventListener('beforeunload',saveTabs);addEventListener('pagehide',saveTabs)}
 
 // ---------- start ----------
-const ro=new ResizeObserver(()=>{if(S.fit){const z=S.zoom;fit();if(z!==S.zoom)renderPanes()}});ro.observe($('#canvas'));
+let roSz='';const ro=new ResizeObserver(()=>{const c=$('#canvas'),k=c.offsetWidth+'x'+c.offsetHeight;if(k===roSz)return;roSz=k;if(S.fit){const z=S.zoom;fit();if(z!==S.zoom)renderPanes()}});ro.observe($('#canvas'),{box:'border-box'});
 initTabs();
 // after an update, say which version is now running
 if(DESK&&milkDesktop.prefs)milkDesktop.prefs().then(pr=>{const v=pr&&pr.version;if(!v)return;const was=CFG.lastVersion;if(was!==v){CFG.lastVersion=v;saveCfg();if(was||CFG.toured)setTimeout(()=>toast('Updated to milk crate '+v),1200)}}).catch(()=>{});

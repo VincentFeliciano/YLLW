@@ -1,6 +1,7 @@
-YLLW 0.5.6
-- Browser mode: a new toolbar button, or Ctrl+Shift+F, turns YLLW into a regular browser. One page fills the window and the tools, console and device controls step aside. Press it again to get your devices and panels back as they were.
-- Easier resize handles: on a picked element, the whole right and bottom edges resize it and the corner does both. Handles and the selection border stay the same size on screen at any zoom, and the resize cursor shows even with Touch on.
-- Free layout zooms to fit your panes as tightly as it can each time you drop one, and panes no longer pile on each other when zoomed far out.
-- The sync bar now stays in front of every pane in every layout.
-- The tour covers Browser mode, the handles and the Free auto-zoom.
+YLLW 0.5.7
+- New built-in demo site: a playful YLLW product site (home, pricing and contact) replaces FieldKit. It sizes fluidly and switches to phone, tablet, desktop and wide desktop layouts, with a tag showing which layout each pane is on.
+- Code editor: open a site's folder, preview it in every pane, and edit its HTML and CSS side by side. CSS shows in every pane as you type; Ctrl+S saves the real files, keeps a backup of the first save, and won't overwrite a file that changed on disk without asking.
+- One button on the floating bar switches every pane to dark, light or the system setting. The sun or moon on a pane's header still sets one pane apart, and the bar shows Mixed when panes differ.
+- Fit in Free layout zooms so your panes fill the width of the screen, with Add a device close to the scroll bar. Tall arrangements scroll down, and closing a pane refits.
+- A width dragged on an element can no longer push the page wider than a phone screen.
+- The tour covers the Code editor, the all-panes light/dark button and the new Fit.

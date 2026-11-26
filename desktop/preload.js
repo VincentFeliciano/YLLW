@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('milkDesktop', {
     cmd: (k, m) => ipcRenderer.invoke('mc:xb:cmd', k, m).catch(() => null),
     input: (k, ev) => ipcRenderer.invoke('mc:xb:input', k, ev).catch(() => null),
     emulate: (k, o) => ipcRenderer.invoke('mc:xb:emulate', k, o).catch(() => null),
+    net: (k, o) => ipcRenderer.invoke('mc:xb:net', k, o).catch(() => null),
     capture: (k) => ipcRenderer.invoke('mc:xb:capture', k),
     close: (k) => ipcRenderer.invoke('mc:xb:close', k).catch(() => null),
     on: (fn) => {

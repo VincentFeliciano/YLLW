@@ -162,6 +162,7 @@ async function open(key, o) {
       if (body == null) return route.fulfill({ status: 404, contentType: 'text/plain', body: 'Not in the sample' });
       return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body });
     });
+    if (o.net) await net(key, o.net);
     const page = await ctx.newPage();
     r.page = page;
     page.on('console', (msg) => {
@@ -251,6 +252,22 @@ async function emulate(key, o) {
   touch(r);
 }
 
+// Throttling for Firefox and WebKit: Playwright can take a page offline and we can hold each
+// request back, but neither engine lets us cap the download speed.
+async function net(key, o) {
+  const r = panes.get(key);
+  if (!r || !r.ctx) return;
+  r.net = { offline: !!o.offline, latency: o.latency | 0 };
+  try { await r.ctx.setOffline(r.net.offline); } catch (e) { /* ignore */ }
+  if (r.net.latency && !r.delay) {
+    r.delay = (route) => new Promise((ok) => setTimeout(ok, (r.net && r.net.latency) || 0)).then(() => route.fallback()).catch(() => {});
+    try { await r.ctx.route('**/*', r.delay); } catch (e) { r.delay = null; }
+  } else if (!r.net.latency && r.delay) {
+    const d = r.delay; r.delay = null;
+    try { await r.ctx.unroute('**/*', d); } catch (e) { /* ignore */ }
+  }
+}
+
 async function capture(key) {
   const r = rec(key);
   const buf = await r.page.screenshot({ type: 'png', timeout: 15000 });
@@ -275,5 +292,5 @@ async function shutdown() {
 
 module.exports = {
   init(fn) { send = fn; },
-  status, install, open, goto, cmd, input, emulate, capture, close, shutdown,
+  status, install, open, goto, cmd, input, emulate, net, capture, close, shutdown,
 };

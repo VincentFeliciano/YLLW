@@ -156,6 +156,29 @@ input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px;margin:0}
 .code .k{color:#2f63e6}.code .p{color:#b4531f}.code .c{color:var(--dim)}
 .dockbar{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg1)}
 .cards{display:flex;flex-wrap:wrap;gap:16px;padding:14px}
+.dcols{display:flex;gap:10px;padding:10px 12px;overflow-x:auto;align-items:flex-start}
+.dcol{flex:0 0 310px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:10px 12px}
+.dcol h4{margin:0 0 8px;font-size:12.5px;display:flex;align-items:center;gap:6px;font-weight:600}.dcol h4 i{width:8px;height:8px;border-radius:50%;flex:none}.dcol h4 small{color:var(--mut);font-weight:400;margin-left:auto;font-size:11px}
+.scores{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 10px}
+.sc{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mut);text-align:center;line-height:1.2}
+.sc b{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:600 14px var(--mono);border:3px solid currentColor}
+.sc.ok b{color:var(--ok)}.sc.mid b{color:var(--warn)}.sc.bad b{color:var(--bad)}.sc.na b{color:var(--dim)}
+.mets{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:11.5px;margin:0 0 8px}.mets span{display:flex;justify-content:space-between;gap:6px}.mets em{font-style:normal;font-family:var(--mono)}
+.mets .ok{color:var(--ok)}.mets .mid{color:var(--warn)}.mets .bad{color:var(--bad)}
+.fnd{margin:0;padding:0;list-style:none;font-size:11.5px}.fnd li{padding:4px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:6px}.fnd li span{color:var(--mut)}.fnd .x{color:var(--bad);font-weight:700}.fnd .cat{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim)}
+.sarea{margin:8px 0 0}.sarea>div:first-child{display:flex;align-items:center;gap:6px;font-weight:600;font-size:11.5px;margin-bottom:4px}.sarea>div:first-child span{color:var(--mut);font-weight:400}.sarea>div:first-child .sp{flex:1}
+.srow{display:grid;grid-template-columns:minmax(0,92px) minmax(0,1fr) 24px;gap:4px;align-items:center;margin:2px 0}.srow .sk{font:11.5px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow .in{height:24px;font:11.5px var(--mono)}.srow .ib{width:24px;height:24px}
+.ktag{font-size:9.5px;border:1px solid var(--line);border-radius:4px;padding:0 3px;color:var(--mut);margin-left:3px}
+.dna{padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;align-items:start}
+.dna section{border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:10px 12px}.dna h5{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600}
+.dsws{display:flex;flex-wrap:wrap;gap:6px}.dsw{width:56px;font:10.5px var(--mono);color:var(--mut);text-align:center;cursor:pointer;background:none;border:0;padding:0}.dsw i{display:block;height:32px;border-radius:7px;border:1px solid var(--line);margin-bottom:3px;background-image:linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,#fff 25%,#fff 75%,#ccc 75%);background-size:8px 8px;background-position:0 0,4px 4px;position:relative;overflow:hidden}.dsw i b{position:absolute;inset:0}
+.dli{margin:0;padding:0;list-style:none;font-size:12px}.dli li{display:flex;align-items:baseline;gap:8px;padding:3px 0;border-top:1px solid var(--line)}.dli li:first-child{border-top:0}.dli li em{font-style:normal;color:var(--dim);font:11px var(--mono);margin-left:auto}.dli code{font:11.5px var(--mono)}
+.spb{height:8px;background:var(--acc);border-radius:2px;opacity:.7}
+.cl{margin:0;padding:0 12px 10px;list-style:none}.cl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 8px;border-bottom:1px solid var(--line);border-radius:8px}.cl li.on{background:var(--bg3)}.cl .nm{font-weight:600}.cl code{font:11px var(--mono);color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnts{display:flex;gap:8px;flex-wrap:wrap;font:11px var(--mono);color:var(--mut)}.cnts span{display:inline-flex;align-items:center;gap:3px}.cnts i{width:7px;height:7px;border-radius:50%}
+.cl .acts{display:flex;gap:4px;grid-row:1/3;grid-column:2}
+.play{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 12px}.play label{font-size:11px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}.play textarea.in{height:clamp(90px,calc(var(--dockH,210px) - 110px),400px);font-size:12px}
+.bml{margin:0;padding:0 12px 10px;list-style:none}.bml li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}.bml .ty{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:1px 5px;width:76px;text-align:center}.bml input.in{height:24px;border-color:transparent;background:transparent;font-weight:600;padding:0 4px}.bml input.in:hover,.bml input.in:focus{border-color:var(--line);background:var(--bg2)}.bml small{display:block;color:var(--mut);font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bml .acts{display:flex;gap:4px}
 .card{width:300px;border-radius:12px;overflow:hidden;background:#fff;color:#111;box-shadow:0 0 0 1px #e1ded7}
 .card .im{height:150px;background-size:cover;background-position:center;background-color:#ddd}
 .card .bd{padding:10px 12px}
@@ -605,6 +628,11 @@ var D=document,H=D.documentElement;
 var LIVE=!!window.__dbxSend,SAMPLE=/^(about|data):/.test(location.protocol)||location.hostname==='fieldkit.demo';
 function P(m){m.dbx=1;try{if(window.__dbxSend)window.__dbxSend(m);else parent.postMessage(m,'*')}catch(e){}}
 function now(){return performance.now()}
+var PERF={lcp:0,cls:0,lt:[]},PT=[];try{PT=PerformanceObserver.supportedEntryTypes||[]}catch(e){}
+function pobs(t,f){try{new PerformanceObserver(function(l){l.getEntries().forEach(f)}).observe({type:t,buffered:true})}catch(e){}}
+pobs('largest-contentful-paint',function(e){PERF.lcp=e.renderTime||e.loadTime||e.startTime});
+pobs('layout-shift',function(e){if(!e.hadRecentInput)PERF.cls+=e.value});
+pobs('longtask',function(e){PERF.lt.push([e.startTime,e.duration])});
 function fmt(v){if(typeof v==='string')return v;try{return JSON.stringify(v)}catch(e){return String(v)}}
 if(!LIVE)['log','info','warn','error'].forEach(function(l){var o=console[l].bind(console);console[l]=function(){var a=[].slice.call(arguments);P({t:'log',level:l,msg:a.map(fmt).join(' ')});o.apply(null,a)}});
 addEventListener('error',function(e){if(e.message)P({t:'log',level:'error',msg:e.message+(e.lineno?' (line '+e.lineno+')':'')})});
@@ -674,7 +702,7 @@ function mk(css){var d=D.createElement('div');d.setAttribute('data-dbx','');d.st
 var hb=mk('position:fixed;display:none;background:rgba(77,124,255,.18);outline:1px solid #4d7cff;'),sb=mk('position:fixed;display:none;outline:2px solid #4d7cff;box-shadow:0 0 0 9999px rgba(8,8,10,.0);'),lab=mk('position:fixed;display:none;font:600 11px/1 ui-monospace,Menlo,monospace;color:#fff;background:#4d7cff;padding:4px 6px;border-radius:4px;white-space:nowrap;');
 var inspect=false,hoverPath=null,selPath=null,lastRemote=0,remoteClick=false,remoteInput=false,ov={};
 function place(b,el){var r=el.getBoundingClientRect();b.style.display='block';b.style.left=r.left+'px';b.style.top=r.top+'px';b.style.width=r.width+'px';b.style.height=r.height+'px';return r}
-function redraw(){var h=hoverPath&&qs(hoverPath),s=selPath&&qs(selPath);hb.style.display='none';sb.style.display='none';lab.style.display='none';if(s)place(sb,s);if(h&&inspect){var r=place(hb,h);lab.textContent=smart(h)+'  '+Math.round(r.width)+'×'+Math.round(r.height);lab.style.display='block';lab.style.left=Math.max(2,Math.min(r.left,innerWidth-lab.offsetWidth-2))+'px';lab.style.top=(r.top>22?r.top-20:Math.min(r.bottom+4,innerHeight-20))+'px'}if(ov.rulers)rulers();if(focusOn)focusOrder(true);if(hEls||selPath)drawHandles()}
+function redraw(){var h=hoverPath&&qs(hoverPath),s=selPath&&qs(selPath);hb.style.display='none';sb.style.display='none';lab.style.display='none';if(s)place(sb,s);if(h&&inspect){var r=place(hb,h);lab.textContent=smart(h)+'  '+Math.round(r.width)+'×'+Math.round(r.height);lab.style.display='block';lab.style.left=Math.max(2,Math.min(r.left,innerWidth-lab.offsetWidth-2))+'px';lab.style.top=(r.top>22?r.top-20:Math.min(r.bottom+4,innerHeight-20))+'px'}if(ov.rulers){rulers();guidesDraw()}gfSoon();compSoon();if(focusOn)focusOrder(true);if(hEls||selPath)drawHandles()}
 addEventListener('resize',redraw);
 addEventListener('scroll',function(){redraw();if(now()-lastRemote<150)return;var max=Math.max(1,H.scrollHeight-innerHeight);P({t:'scroll',y:scrollY/max})},{passive:true});
 addEventListener('mousemove',function(e){if(!inspect)return;var el=deepAt(e.clientX,e.clientY);if(!el||own(el))return;var p=path(el);if(p===hoverPath)return;hoverPath=p;redraw();P({t:'hover',path:p})},true);
@@ -691,8 +719,108 @@ function rulers(){var t=ovEl('rt','position:fixed;left:0;top:0;right:0;height:18
 function overlays(o){ov=o||{};var css='';if(ov.outline)css+='body *:not([data-dbx]){outline:1px solid rgba(255,64,129,.55)!important;outline-offset:-1px}';style('dbx-ov',css);
 var g=ovEl('grid','position:fixed;inset:0;display:none;');if(ov.grid){var cols=innerWidth<600?4:innerWidth<960?8:12,gut=innerWidth<600?16:24;g.style.display='block';g.innerHTML='<div style="display:grid;grid-template-columns:repeat('+cols+',1fr);gap:'+gut+'px;max-width:'+(ov.gridMax||1120)+'px;margin:0 auto;padding:0 '+gut+'px;height:100%">'+Array(cols+1).join('<div style="background:rgba(255,64,129,.1);border-left:1px solid rgba(255,64,129,.35);border-right:1px solid rgba(255,64,129,.35)"></div>')+'</div>'}else g.style.display='none';
 var b=ovEl('base','position:fixed;inset:0;display:none;');b.style.display=ov.base?'block':'none';b.style.backgroundImage='repeating-linear-gradient(to bottom,rgba(0,170,255,.28) 0 1px,transparent 1px '+(ov.baseSize||8)+'px)';
-['rt','rl'].forEach(function(n){ovEl(n,'').style.display=ov.rulers?'block':'none'});if(ov.rulers)rulers();
+if(ov.rulers)rulers();['rt','rl'].forEach(function(n){var e=ovEls[n];if(!e)return;e.style.display=ov.rulers?'block':'none';e.style.pointerEvents=ov.rulers?'auto':'none';e.style.cursor=n==='rt'?'ns-resize':'ew-resize'});
+if(!gdrag&&ov.guides)G={v:(ov.guides.v||[]).slice(),h:(ov.guides.h||[]).slice()};guidesDraw();gfAt=-1e9;gridFlex();
 style('dbx-touch',ov.touch?'html,html *{cursor:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27rgba(120,120,130,.35)%27 stroke=%27white%27 stroke-width=%272%27/%3E%3C/svg%3E") 16 16,auto!important}':'')}
+function audit(){var nav=null,t=performance.timing||{};try{nav=performance.getEntriesByType('navigation')[0]}catch(e){}
+var fe=null;try{fe=performance.getEntriesByName('first-contentful-paint')[0]}catch(e){}var fcp=fe?fe.startTime:null;
+var load=nav?(nav.loadEventEnd||nav.domContentLoadedEventEnd):(t.loadEventEnd&&t.navigationStart?t.loadEventEnd-t.navigationStart:null);
+var lt=PERF.lt.slice();try{if(window.__dbxPerf){var x=window.__dbxPerf();if(x&&x.lt)lt=x.lt.concat(lt)}}catch(e){}
+var seen={},tbt=0;lt.forEach(function(a){var k=Math.round(a[0]);if(seen[k])return;seen[k]=1;var st=a[0],en=a[0]+a[1];if(fcp!=null&&en<=fcp)return;tbt+=Math.max(0,a[1]-50)});
+var res=[];try{res=performance.getEntriesByType('resource')}catch(e){}var bytes=nav&&nav.transferSize||0,blk=0;res.forEach(function(r){bytes+=r.transferSize||0;if(r.renderBlockingStatus==='blocking')blk++});
+var perf={fcp:fcp,lcp:PT.indexOf('largest-contentful-paint')>=0?(PERF.lcp||fcp):null,cls:PT.indexOf('layout-shift')>=0?Math.round(PERF.cls*1000)/1000:null,tbt:PT.indexOf('longtask')>=0?Math.round(tbt):null,load:load?Math.round(load):null,requests:res.length+1,bytes:bytes,blocking:blk};
+var q=function(sel){return D.querySelector(sel)},qa=function(sel){return[].slice.call(D.querySelectorAll(sel))},vis=function(e){return e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&!own(e)};
+var A=[],S2=[],B=[];function c(list,id,ok,t,d,w){list.push({id:id,ok:!!ok,t:t,d:d||'',w:w||1})}
+var title=(D.title||'').trim(),desc=q('meta[name="description" i]'),vp=q('meta[name="viewport" i]'),h1=qa('h1').filter(vis).length,noalt=qa('img:not([alt])').filter(vis).length,robots=q('meta[name="robots" i]');
+var gen=qa('a[href]').filter(function(a){return/^(click here|here|read more|more|learn more|link|this|go)$/i.test((a.innerText||'').trim())}).length;
+c(S2,'title',title,'Page has a title',title?'':'Add a <title> to the head.');
+c(S2,'desc',desc&&desc.content.trim(),'Page has a meta description',desc&&desc.content.trim()?'':'Add <meta name="description"> with a one-line summary.');
+c(S2,'vp',vp&&/width\s*=\s*device-width/i.test(vp.content),'Page has a mobile viewport tag',vp?'':'Add <meta name="viewport" content="width=device-width, initial-scale=1">.');
+c(S2,'lang',H.lang,'Page language is set',H.lang?'':'Add lang="en" (or your language) to <html>.');
+c(S2,'h1',h1>=1,'Page has a main heading (h1)',h1?'':'Add one h1 that says what the page is.');
+c(S2,'links',!gen,'Links have descriptive text',gen?gen+' links say only "click here", "more" or similar.':'');
+c(S2,'index',!(robots&&/noindex/i.test(robots.content)),'Search engines may index the page',robots&&/noindex/i.test(robots.content)?'A robots meta tag says noindex.':'');
+c(S2,'alt',!noalt,'Images have alt text',noalt?noalt+' images have no alt attribute.':'');
+if(innerWidth<768){var tot=0,small=0,w=D.createTreeWalker(D.body||H,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){var el=n.parentElement,len=n.nodeValue.trim().length;if(!len||!el||own(el)||el.closest('script,style,noscript')||!el.getClientRects().length)continue;tot+=len;if(parseFloat(getComputedStyle(el).fontSize)<12)small+=len}var pct=tot?Math.round(100*small/tot):0;c(S2,'font',pct<=40,'Text is legible on small screens',pct>40?pct+'% of the text is smaller than 12px.':'')}
+var sc=scan(),unnamed=qa('button,a[href]').filter(function(b){return vis(b)&&!(b.innerText||'').trim()&&!b.getAttribute('aria-label')&&!b.getAttribute('aria-labelledby')&&!b.getAttribute('title')&&!b.querySelector('img[alt]:not([alt=""]),svg[aria-label],[aria-label]')}).length,unl=qa('input:not([type=hidden]):not([type=submit]):not([type=button]),select,textarea').filter(function(i){return vis(i)&&!i.closest('label')&&!(i.id&&D.querySelector('label[for="'+i.id+'"]'))&&!i.getAttribute('aria-label')&&!i.getAttribute('aria-labelledby')}).length;
+var lv=qa('h1,h2,h3,h4,h5,h6').filter(vis).map(function(h){return+h.tagName[1]}),skip=0;for(var i=1;i<lv.length;i++)if(lv[i]>lv[i-1]+1)skip++;
+c(A,'contrast',!sc.res.length,'Text has enough contrast',sc.res.length?sc.res.length+' pieces of text are below WCAG AA contrast.':'',3);
+c(A,'names',!unnamed,'Buttons and links have names',unnamed?unnamed+' buttons or links have no text or label.':'',3);
+c(A,'labels',!unl,'Form fields have labels',unl?unl+' form fields have no label.':'',3);
+c(A,'alt',!noalt,'Images have alt text',noalt?noalt+' images have no alt attribute.':'',3);
+c(A,'lang',H.lang,'Page language is set',H.lang?'':'Add a lang attribute to <html>.',1);
+c(A,'title',title,'Page has a title',title?'':'Screen readers announce the title first.',1);
+c(A,'heads',!skip,'Headings go in order',skip?'Headings skip a level '+skip+' times.':'',1);
+var local=SAMPLE||/^(localhost|127\.|\[::1\])/.test(location.hostname)||location.protocol==='file:',dpr=devicePixelRatio||1,asp=0,low=0;
+qa('img').forEach(function(im){if(!vis(im)||!im.naturalWidth)return;var r=im.getBoundingClientRect();if(r.width<8||r.height<8)return;var fit=getComputedStyle(im).objectFit;if(fit!=='cover'&&fit!=='contain'&&fit!=='scale-down'&&Math.abs(im.naturalWidth/im.naturalHeight-r.width/r.height)/(im.naturalWidth/im.naturalHeight)>.05)asp++;if(im.naturalWidth<r.width*dpr*.75&&!/\.svg(\?|$)/i.test(im.currentSrc||''))low++});
+c(B,'https',location.protocol==='https:'||local,'Uses HTTPS',location.protocol==='https:'||local?(local&&location.protocol!=='https:'?'Local page, so this is skipped.':''):'The page is served over plain HTTP.');
+c(B,'doctype',D.doctype&&/^html$/i.test(D.doctype.name),'Has an HTML doctype',D.doctype?'':'Add <!doctype html> as the first line.');
+c(B,'charset',q('meta[charset]')||q('meta[http-equiv="content-type" i]'),'Declares a character set',q('meta[charset]')||q('meta[http-equiv="content-type" i]')?'':'Add <meta charset="utf-8"> near the top of the head.');
+c(B,'aspect',!asp,'Images keep their aspect ratio',asp?asp+' images are stretched or squashed.':'');
+c(B,'res',!low,'Images are sharp at this screen density',low?low+' images are smaller than they are shown at '+dpr+'x.':'');
+return{perf:perf,seo:S2,a11y:A,bp:B,url:location.href,w:innerWidth}}
+function stor(){var o={origin:location.origin,href:location.href,local:[],session:[],cookies:[],err:{}};['local','session'].forEach(function(k){try{var st=window[k+'Storage'];for(var i=0;i<st.length;i++){var key=st.key(i);o[k].push([key,st.getItem(key)])}}catch(e){o.err[k]=1}});
+try{o.cookies=D.cookie?D.cookie.split(/;\s*/).filter(Boolean).map(function(x){var i=x.indexOf('=');return i<0?['',x]:[x.slice(0,i),x.slice(i+1)]}):[]}catch(e){o.err.cookies=1}return o}
+function delCookie(k){var ex='=;expires=Thu, 01 Jan 1970 00:00:00 GMT',ps=['/',location.pathname],h=location.hostname,ds=['',h,'.'+h.split('.').slice(-2).join('.')];ps.forEach(function(pa){ds.forEach(function(d){try{D.cookie=k+ex+';path='+pa+(d?';domain='+d:'')}catch(e){}})})}
+function storSet(m){try{if(m.area==='cookies'){if(m.clear)stor().cookies.forEach(function(x){delCookie(x[0])});else if(m.del)delCookie(m.key);else D.cookie=m.key+'='+m.value+';path=/'}else{var st=window[m.area+'Storage'];if(m.clear)st.clear();else if(m.del)st.removeItem(m.key);else st.setItem(m.key,m.value)}}catch(e){}return stor()}
+var gfList=[],gfAt=-1e9,gfTimer=0,gfRaf=0;
+function gfScan(){gfList=[];gfAt=now();var all=D.body?D.body.getElementsByTagName('*'):[];for(var i=0;i<all.length&&gfList.length<300;i++){var el=all[i];if(own(el))continue;var d=getComputedStyle(el).display;if(d==='grid'||d==='inline-grid')gfList.push([el,1]);else if(d==='flex'||d==='inline-flex')gfList.push([el,0])}}
+function gfPx(v){return String(v||'').replace(/\[[^\]]*\]/g,' ').trim().split(/\s+/).map(parseFloat).filter(function(x){return!isNaN(x)})}
+function gridFlex(){var c=ovEl('gf','position:fixed;inset:0;overflow:hidden;');if(!ov.gridflex){c.innerHTML='';c.style.display='none';clearInterval(gfTimer);gfTimer=0;return}c.style.display='block';if(!gfTimer)gfTimer=setInterval(function(){gfAt=-1e9;gridFlex()},1500);if(now()-gfAt>1000)gfScan();
+var s='',R=function(x,y,w,h,st){return'<div style="position:fixed;left:'+x+'px;top:'+y+'px;width:'+Math.max(0,w)+'px;height:'+Math.max(0,h)+'px;'+st+'"></div>'};
+gfList.forEach(function(it){var el=it[0],g=it[1];if(!el.isConnected)return;var r=el.getBoundingClientRect();if(!r.width||!r.height||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return;var cs=getComputedStyle(el),col=g?'168,85,247':'6,182,212';
+var bl=parseFloat(cs.borderLeftWidth)||0,bt=parseFloat(cs.borderTopWidth)||0,cx=r.left+bl+(parseFloat(cs.paddingLeft)||0),cy=r.top+bt+(parseFloat(cs.paddingTop)||0),cw=el.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0),ch=el.clientHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0);
+s+=R(r.left,r.top,r.width,r.height,'outline:1.5px dashed rgb('+col+');outline-offset:-1px;');
+if(g){var cols=gfPx(cs.gridTemplateColumns),rows=gfPx(cs.gridTemplateRows),cg=parseFloat(cs.columnGap)||0,rg=parseFloat(cs.rowGap)||0,x=cx,y=cy;
+cols.forEach(function(w,j){s+=R(x,cy,1,ch,'background:rgba('+col+',.55)');x+=w;s+=R(x-1,cy,1,ch,'background:rgba('+col+',.55)');if(j<cols.length-1&&cg){s+=R(x,cy,cg,ch,'background:repeating-linear-gradient(45deg,rgba('+col+',.22) 0 2px,transparent 2px 6px)');x+=cg}});
+rows.forEach(function(h,j){s+=R(cx,y,cw,1,'background:rgba('+col+',.55)');y+=h;s+=R(cx,y-1,cw,1,'background:rgba('+col+',.55)');if(j<rows.length-1&&rg){s+=R(cx,y,cw,rg,'background:repeating-linear-gradient(45deg,rgba('+col+',.22) 0 2px,transparent 2px 6px)');y+=rg}})}
+else[].forEach.call(el.children,function(k){if(own(k))return;var q=k.getBoundingClientRect();if(q.width&&q.height)s+=R(q.left,q.top,q.width,q.height,'outline:1px dotted rgb('+col+');outline-offset:-1px;background:rgba('+col+',.07)')});
+var dir=cs.flexDirection,lb=g?'grid '+cols.length+'×'+rows.length:'flex '+(dir==='column'?'↓':dir==='column-reverse'?'↑':dir==='row-reverse'?'←':'→');
+s+='<div style="position:fixed;left:'+Math.max(0,r.left)+'px;top:'+Math.max(0,r.top-15)+'px;font:600 10px/15px ui-monospace,monospace;color:#fff;background:rgb('+col+');padding:0 4px;border-radius:3px;white-space:nowrap">'+lb+'</div>'});
+c.innerHTML=s}
+function gfSoon(){if(!ov.gridflex||gfRaf)return;gfRaf=setTimeout(function(){gfRaf=0;gridFlex()},16)}
+var G={v:[],h:[]},gdrag=null;
+function guidesDraw(){var c=ovEl('gd','position:fixed;inset:0;');if(!ov.rulers){c.innerHTML='';return}var s='',L='background:#ff3d7f;position:absolute;';
+G.v.forEach(function(x,i){s+='<div data-g="v'+i+'" style="position:fixed;top:0;bottom:0;left:'+(x-3)+'px;width:7px;cursor:ew-resize;pointer-events:auto"><div style="'+L+'left:3px;top:0;bottom:0;width:1px"></div></div>'});
+G.h.forEach(function(y,i){var t=y-scrollY;if(t<-5||t>innerHeight+5)return;s+='<div data-g="h'+i+'" style="position:fixed;left:0;right:0;top:'+(t-3)+'px;height:7px;cursor:ns-resize;pointer-events:auto"><div style="'+L+'top:3px;left:0;right:0;height:1px"></div></div>'});
+if(gdrag){var v=G[gdrag.a][gdrag.i];if(v!=null)s+='<div style="position:fixed;left:'+(gdrag.a==='v'?v+6:24)+'px;top:'+(gdrag.a==='h'?v-scrollY+6:24)+'px;font:600 11px/1 ui-monospace,monospace;color:#fff;background:#ff3d7f;padding:3px 5px;border-radius:3px">'+(gdrag.a==='v'?'x ':'y ')+v+'</div>'}c.innerHTML=s}
+function onRuler(t,n){return ovEls[n]&&(t===ovEls[n]||ovEls[n].contains(t))}
+addEventListener('mousedown',function(e){if(!ov.rulers||inspect)return;var t=e.target,g=t.closest&&t.closest('[data-g]'),top=onRuler(t,'rt'),left=onRuler(t,'rl');if(!g&&!top&&!left)return;e.preventDefault();e.stopPropagation();
+if(g){var k=g.getAttribute('data-g');gdrag={a:k[0],i:+k.slice(1)}}else if(top){G.h.push(Math.round(e.clientY+scrollY));gdrag={a:'h',i:G.h.length-1}}else{G.v.push(Math.round(e.clientX));gdrag={a:'v',i:G.v.length-1}}guidesDraw()},true);
+addEventListener('mousemove',function(e){if(!gdrag)return;e.preventDefault();e.stopPropagation();G[gdrag.a][gdrag.i]=Math.round(gdrag.a==='v'?e.clientX:e.clientY+scrollY);guidesDraw()},true);
+addEventListener('mouseup',function(e){if(!gdrag)return;e.preventDefault();e.stopPropagation();if(gdrag.a==='v'?e.clientX<18:e.clientY<18)G[gdrag.a].splice(gdrag.i,1);gdrag=null;guidesDraw();P({t:'guides',g:{v:G.v.slice(),h:G.h.slice()}})},true);
+addEventListener('click',function(e){if(!ov.rulers)return;var t=e.target;if((t.closest&&t.closest('[data-g]'))||onRuler(t,'rt')||onRuler(t,'rl')){e.preventDefault();e.stopPropagation()}},true);
+function visEls(max){var out=[],all=D.body?D.body.getElementsByTagName('*'):[];for(var i=0;i<all.length&&out.length<(max||4000);i++){var el=all[i];if(own(el)||/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|META|LINK|BR)$/.test(el.tagName))continue;var r=el.getBoundingClientRect();if(!r.width&&!r.height)continue;out.push(el)}return out}
+function dna(){var C={},F={},Z={},SP={},R={},SD={},LH={},W={},bump=function(o,k,n){if(k==null||k==='')return;o[k]=(o[k]||0)+(n||1)};
+var hasText=function(el){for(var n=el.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim())return true;return false};
+visEls().forEach(function(el){var cs=getComputedStyle(el),t=hasText(el);if(cs.visibility==='hidden'||+cs.opacity===0)return;
+ var col=function(v,role){var c=parse(v);if(!c||c[3]<.05)return;bump(C,hex(c)+(c[3]<1?('0'+Math.round(c[3]*255).toString(16)).slice(-2):''),1);if(!C['_'+hex(c)])C['_'+hex(c)]={};C['_'+hex(c)][role]=1};
+ if(t)col(cs.color,'text');col(cs.backgroundColor,'background');if(parseFloat(cs.borderTopWidth))col(cs.borderTopColor,'border');
+ if(t){bump(F,cs.fontFamily.split(',')[0].replace(/["']/g,'').trim());bump(Z,Math.round(parseFloat(cs.fontSize)*10)/10);bump(W,cs.fontWeight);var lh=cs.lineHeight;if(lh!=='normal')bump(LH,Math.round(parseFloat(lh)/parseFloat(cs.fontSize)*100)/100)}
+ ['marginTop','marginRight','marginBottom','marginLeft','paddingTop','paddingRight','paddingBottom','paddingLeft','rowGap','columnGap'].forEach(function(k){var v=parseFloat(cs[k]);if(v>0&&v<400)bump(SP,Math.round(v))});
+ var rad=parseFloat(cs.borderTopLeftRadius);if(rad>0)bump(R,rad>=999?'9999':Math.round(rad));if(cs.boxShadow&&cs.boxShadow!=='none')bump(SD,cs.boxShadow)});
+var list=function(o,num){return Object.keys(o).filter(function(k){return k[0]!=='_'}).map(function(k){return{v:num?+k:k,n:o[k]}})};
+var cols=list(C).map(function(x){var h=x.v.slice(0,7);x.roles=Object.keys(C['_'+h]||{});return x}).sort(function(a,b){return b.n-a.n}).slice(0,40);
+var vars=[];try{forRules(function(r){if(r.style&&r.selectorText&&/^(:root|html)$/.test(r.selectorText.trim()))for(var i=0;i<r.style.length;i++){var k=r.style[i];if(k.indexOf('--')===0)vars.push([k,r.style.getPropertyValue(k).trim()])}})}catch(e){}
+return{url:location.href,title:D.title,w:innerWidth,colors:cols,fonts:list(F).sort(function(a,b){return b.n-a.n}).slice(0,12),sizes:list(Z,1).sort(function(a,b){return a.v-b.v}),weights:list(W,1).sort(function(a,b){return a.v-b.v}),lines:list(LH,1).sort(function(a,b){return a.v-b.v}).slice(0,12),
+space:list(SP,1).sort(function(a,b){return a.v-b.v}).filter(function(x){return x.n>1}).slice(0,24),radii:list(R,1).sort(function(a,b){return a.v-b.v}),shadows:list(SD).sort(function(a,b){return b.n-a.n}).slice(0,10),vars:vars.slice(0,120)}}
+function csig(el){var cl=[].slice.call(el.classList).filter(function(c){return!/^(is-|has-|js-)|^(on|active|open|selected|current|show|hidden|visible|focus|hover|disabled)$/.test(c)}).sort();return el.tagName.toLowerCase()+(cl.length?'.'+cl.join('.'):'')+'['+[].slice.call(el.children).filter(function(k){return!own(k)}).map(function(k){return k.tagName.toLowerCase()+(k.classList[0]?'.'+k.classList[0]:'')}).join(',')+']'}
+function cname(el){var cls=(el.className&&typeof el.className==='string'?el.className:'')+' '+(el.getAttribute('role')||''),t=el.tagName;
+ var m=cls.match(/\b(card|btn|button|chip|tag|badge|pill|tile|item|link|nav|menu|tab|avatar|price|plan|post|product|feature|testimonial|quote|stat|step|faq|logo|model|profile|thumb|gallery|row|col)\w*/i);
+ if(m)return m[0].replace(/[-_]+/g,' ');if(t==='BUTTON'||el.getAttribute('role')==='button')return'button';if(t==='A')return'link';if(t==='LI')return'list item';if(t==='ARTICLE')return'article';if(t==='FIGURE')return'figure';if(t==='TR')return'table row';if(t==='SECTION')return'section';if(el.querySelector('img')&&el.querySelector('h1,h2,h3,h4,h5,h6,p'))return'card';return t.toLowerCase()}
+function comps(){var G={};visEls(6000).forEach(function(el){if(el===D.body)return;var k=el.children.length,isBtn=/^(A|BUTTON)$/.test(el.tagName)||el.getAttribute('role')==='button';if(!k&&!isBtn)return;var r=el.getBoundingClientRect();if(r.width<16||r.height<12)return;var sg=csig(el);(G[sg]||(G[sg]=[])).push(el)});
+var out=[];Object.keys(G).forEach(function(sg){var l=G[sg];if(l.length<2)return;if(l.every(function(e){return!e.classList.length})&&l[0].children.length<2&&!/^(A|BUTTON|LI)$/.test(l[0].tagName))return;var d=l[0].getElementsByTagName('*').length;
+ var cl=[].slice.call(l[0].classList).filter(function(c){return l.every(function(e){return e.classList.contains(c)})}),sel=l[0].tagName.toLowerCase()+(cl.length?'.'+cl.map(function(c){try{return CSS.escape(c)}catch(e){return c}}).join('.'):'');
+ out.push({sig:sg,name:cname(l[0]),n:l.length,sel:sel,depth:d,html:l[0].outerHTML.slice(0,6000),score:l.length*Math.min(30,1+d)})});
+out.sort(function(a,b){return b.score-a.score});return out.slice(0,40)}
+var compSig=null;
+function compDraw(){var c=ovEl('cf','position:fixed;inset:0;');if(!compSig){c.innerHTML='';return}var s='',i=0;visEls(6000).forEach(function(el){if(csig(el)!==compSig)return;i++;var r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+ s+='<div style="position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;outline:2px solid #FFCE1B;outline-offset:-1px;background:rgba(255,206,27,.12)"></div><div style="position:fixed;left:'+Math.max(0,r.left)+'px;top:'+Math.max(0,r.top)+'px;font:700 10px/16px ui-monospace,monospace;color:#16181d;background:#FFCE1B;padding:0 5px;border-radius:0 0 4px 0">'+i+'</div>'});c.innerHTML=s}
+var compRaf=0;function compSoon(){if(!compSig||compRaf)return;compRaf=setTimeout(function(){compRaf=0;compDraw()},16)}
+var playJS='';
+function play(m){var o=m.o||{};var st=D.getElementById('yllw-play-css');if(o.css){if(!st){st=D.createElement('style');st.id='yllw-play-css';(D.head||H).appendChild(st)}st.textContent=o.css}else if(st)st.remove();
+ var box=D.querySelector('[data-yllw-play]');if(o.html){if(!box){box=D.createElement('div');box.setAttribute('data-yllw-play','');(D.body||H).appendChild(box)}if(box.innerHTML!==o.html)box.innerHTML=o.html}else if(box)box.remove();
+ if(m.run&&o.js){try{(0,eval)(o.js)}catch(e){P({t:'log',level:'error',msg:'Playground: '+(e&&e.message||e)})}}}
 var focusOn=false;
 function focusOrder(on){focusOn=on;var c=ovEl('focus','position:fixed;inset:0;');c.innerHTML='';if(!on)return;var els=[].filter.call(D.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]'),function(e){return e.tabIndex>=0&&!e.disabled&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&!own(e)});els.sort(function(a,b){var x=a.tabIndex||1e9,y=b.tabIndex||1e9;return x-y});var s='',prev=null;els.forEach(function(e,i){var r=e.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;s+='<span style="position:fixed;left:'+(r.left-6)+'px;top:'+(r.top-8)+'px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#f2b34a;color:#111;font:700 11px/20px ui-monospace,monospace;text-align:center;box-shadow:0 0 0 2px #fff">'+(i+1)+'</span><span style="position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;outline:2px dashed #f2b34a"></span>'});c.innerHTML=s}
 function scan(){var out=[],seen=[],w=D.createTreeWalker(D.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){if(!n.nodeValue.trim())continue;var el=n.parentElement;if(!el||seen.indexOf(el)>=0||own(el)||el.closest('script,style,noscript'))continue;seen.push(el);var cs=getComputedStyle(el);if(cs.visibility==='hidden'||!el.getClientRects().length)continue;var bg=effBg(el),fg=blend(parse(cs.color)||[0,0,0,1],bg),r=ratio(fg,bg),size=parseFloat(cs.fontSize),large=size>=24||(+cs.fontWeight>=700&&size>=18.66),need=large?3:4.5;if(r<need)out.push({path:path(el),text:n.nodeValue.trim().slice(0,50),ratio:Math.round(r*100)/100,need:need,fg:hex(fg),bg:hex(bg)})}
@@ -765,6 +893,13 @@ case'rescan':P(Object.assign({t:'ready'},sheetInfo()));break;
 case'states':setStates(m.list);break;
 case'handles':handlesOn=!!m.on;redraw();break;
 case'sources':P({t:'sources',req:m.req,list:sources()});break;
+case'audit':var aud=function(){setTimeout(function(){var a=null;try{a=audit()}catch(e){a={err:String(e&&e.message||e)}}P({t:'audit',req:m.req,a:a})},1200)};if(D.readyState==='complete')aud();else addEventListener('load',aud);break;
+case'storage':P({t:'storage',req:m.req,s:stor()});break;
+case'dna':var dn=null;try{dn=dna()}catch(e){dn={err:String(e&&e.message||e)}}P({t:'dna',req:m.req,d:dn});break;
+case'comps':var cp=null;try{cp=comps()}catch(e){cp=[]}P({t:'comps',req:m.req,list:cp});break;
+case'compHi':compSig=m.sig||null;compDraw();if(compSig&&m.scroll){var fe=visEls(6000).filter(function(e){return csig(e)===compSig})[0];if(fe&&fe.scrollIntoView){var fr=fe.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+fr.top-Math.max(40,(innerHeight-fr.height)/2)),behavior:'instant'});compDraw()}}break;
+case'play':play(m);break;
+case'storSet':P({t:'storage',req:m.req,s:storSet(m)});break;
 case'supports':P({t:'supports',req:m.req,res:supports(m.list||[]),ua:navigator.userAgent});break;
 }}
 function boot(){H=D.documentElement;H.appendChild(layer);P(Object.assign({t:'ready'},sheetInfo()))}
@@ -851,7 +986,7 @@ const uaFor=p=>p.type==='desktop'?'':p.type==='tablet'?UA.ipad:(/px|pixel|galaxy
 const isLive=r=>/^(https?|file):/i.test(r||'');
 let kseq=0;const mkPane=p=>({key:'p'+(++kseq),name:p.name,w:p.w,h:p.h,type:p.type||'desktop',pid:p.id||p.pid||null,rot:!!p.rot,scheme:p.scheme||null,engine:DESK&&ENG[p.engine]?p.engine:null,frame:p.frame==null?null:!!p.frame,fin:typeof p.fin==='string'?p.fin.slice(0,40):null,ready:false,ifr:null,el:null,color:TAGC[(kseq-1)%TAGC.length]});
 const ENG={firefox:'Firefox',webkit:'WebKit',chromium:'Chromium'};
-const S={route:'/',custom:null,hist:['/'],hi:0,sync:{scroll:true,click:true,input:true},zoom:.5,fit:true,layout:!DESK&&innerWidth<700?'focus':'row',active:null,inspect:false,sel:null,selPane:null,selector:'',scope:'all',edits:{},tokens:{},info:null,meta:{},heads:[],bps:[],tokenList:[],colors:[],ov:{outline:false,grid:false,base:false,rulers:false,baseSize:8},scheme:null,motion:false,vision:'none',touch:true,frames:true,stab:'design',lay:'mix',cfilter:'',states:[],bp:'',handles:true,linkPad:false,linkMar:false,lastSpace:null,xb:{st:null,prog:null,busy:false},compat:null,codeOwn:null,loadAt:Date.now(),overlay:{src:null,op:.5,diff:false},tab:'style',side:DESK||innerWidth>820,dock:'console',dockOpen:DESK||innerWidth>820,logs:[],scan:null,showFails:false,focus:false,undo:[],redo:[]};
+const S={route:'/',custom:null,hist:['/'],hi:0,sync:{scroll:true,click:true,input:true},zoom:.5,fit:true,layout:!DESK&&innerWidth<700?'focus':'row',active:null,inspect:false,sel:null,selPane:null,selector:'',scope:'all',edits:{},tokens:{},info:null,meta:{},heads:[],bps:[],tokenList:[],colors:[],ov:{outline:false,grid:false,base:false,rulers:false,gridflex:false,guides:{v:[],h:[]},baseSize:8},net:{mode:'none',down:1600,up:750,lat:300},aud:null,audBusy:false,stor:null,dna:null,comps:null,compSel:null,bmFilter:'',bmProj:false,scheme:null,motion:false,vision:'none',touch:true,frames:true,stab:'design',lay:'mix',cfilter:'',states:[],bp:'',handles:true,linkPad:false,linkMar:false,lastSpace:null,xb:{st:null,prog:null,busy:false},compat:null,codeOwn:null,loadAt:Date.now(),overlay:{src:null,op:.5,diff:false},tab:'style',side:DESK||innerWidth>820,dock:'console',dockOpen:DESK||innerWidth>820,logs:[],scan:null,showFails:false,focus:false,undo:[],redo:[]};
 let panes=['i15','mini','lap','hd'].map(id=>mkPane(PRESETS.find(p=>p.id===id)));
 S.active=panes[0].key;
 const tpl=id=>document.getElementById(id).innerHTML;
@@ -872,7 +1007,7 @@ let firstReady=false;
 const docURL=()=>isLive(S.route)?S.route:'data:text/html;charset=utf-8;base64,'+btoa(unescape(encodeURIComponent(buildDoc())));
 const xbDoc=u=>isLive(u)?{url:u}:{html:buildDoc(),path:S.route==='custom'?'/':S.route};
 function loadPane(p,u){p.ready=false;p.url=u;if(p.engine){if(p.xbOpen)milkDesktop.xb.goto(p.key,xbDoc(u));return}if(!p.ifr)return;if(p.attached){try{p.ifr.loadURL(u).catch(()=>{})}catch(e){p.ifr.src=u}}else p.ifr.setAttribute('src',u)}
-function loadAll(){firstReady=false;S.loadAt=Date.now();S.sel=null;S.info=null;S.scan=null;S.meta={};if(DESK){const u=docURL();panes.forEach(p=>loadPane(p,u))}else{const d=buildDoc();panes.forEach(p=>{p.ready=false;if(p.ifr)p.ifr.srcdoc=d})}renderUrl();renderSide()}
+function loadAll(){firstReady=false;S.loadAt=Date.now();S.sel=null;S.info=null;S.scan=null;S.meta={};S.dna=null;S.comps=null;S.stor=null;if(DESK){const u=docURL();panes.forEach(p=>loadPane(p,u))}else{const d=buildDoc();panes.forEach(p=>{p.ready=false;if(p.ifr)p.ifr.srcdoc=d})}renderUrl();renderSide()}
 function go(path,push=true){
   if(path!=='custom'&&!ROUTES[path]&&!(DESK&&isLive(path))){path='/'}
   S.route=path;if(push){S.hist=S.hist.slice(0,S.hi+1);S.hist.push(path);S.hi=S.hist.length-1}
@@ -888,7 +1023,7 @@ function initPane(p){
   send(p,{c:'emulate',o:emuFor(p)});send(p,{c:'inspect',on:S.inspect});
   if(S.sel)send(p,{c:'select',path:S.sel});
   if(S.showFails&&S.scan)send(p,{c:'fails',paths:S.scan.res.map(r=>r.path)});
-  if(S.focus)send(p,{c:'focus',on:true});
+  if(S.focus)send(p,{c:'focus',on:true});if(S.compSel)send(p,{c:'compHi',sig:S.compSel});if(PLAY.on)playTo(p,PLAY.ran);
   send(p,{c:'handles',on:S.handles});if(S.states.length)send(p,{c:'states',list:S.states});
 }
 function renderPanes(){
@@ -970,7 +1105,7 @@ function onPaneMsg(p,m){
   if(!panes.includes(p)){bgPaneMsg(p,m);return}
   if(m.t==='click'||m.t==='input')p.lastInput=Date.now();
   switch(m.t){
-  case'ready':p.ready=true;initPane(p);if(!firstReady){firstReady=true;S.tokenList=m.tokens;S.colors=m.colors||[];S.bps=m.bps;S.meta=m.meta;S.heads=m.heads;renderSide();renderTabs();renderDock()}break;
+  case'ready':p.ready=true;initPane(p);dockSoon();if(!firstReady){firstReady=true;S.tokenList=m.tokens;S.colors=m.colors||[];S.bps=m.bps;S.meta=m.meta;S.heads=m.heads;renderSide();renderTabs();renderDock()}break;
   case'log':S.logs.push({p:p.name,c:p.color,e:p.engine||'chromium',l:m.level,msg:m.msg,t:new Date()});if(S.logs.length>300)S.logs.shift();if(S.dock==='console')renderDock();else renderDockTabs();break;
   case'scroll':if(S.sync.scroll)each({c:'scrollTo',y:m.y},p);break;
   case'click':if(S.sync.click)each({c:'click',path:m.path},p);break;
@@ -980,7 +1115,8 @@ function onPaneMsg(p,m){
   case'select':if(S.states.length){S.states=[];each({c:'states',list:[]})}S.sel=m.info.path;S.info=m.info;S.selPane=p.key;S.selector=S.scope==='all'?m.info.smart:(m.info.one||m.info.path);each({c:'select',path:S.sel});openTab('style',true);break;
   case'info':if(asks[m.req]){const r=asks[m.req];delete asks[m.req];r(m);break}if(m.req===infoReq&&m.info){S.info=m.info;if(S.wantRender){S.wantRender=false;renderSide()}else updateReadouts()}break;
   case'drag':{const k=curKey();if(!k||!m.props)break;if(Date.now()-lastSnap>700)snapshot();lastSnap=Date.now();const o=S.edits[k]||(S.edits[k]={});Object.assign(o,m.props);apply();if(m.end)setTimeout(renderSide,60);break}
-  case'sources':case'supports':{const r=asks[m.req];if(r){delete asks[m.req];r(m)}break}
+  case'guides':S.ov.guides=m.g;sendOverlays();if(S.tab==='view')renderSide();break;
+  case'sources':case'supports':case'audit':case'storage':case'dna':case'comps':{const r=asks[m.req];if(r){delete asks[m.req];r(m)}break}
   case'scan':S.scan={res:m.res,checks:m.checks,pane:p.name};if(S.showFails)each({c:'fails',paths:m.res.map(r=>r.path)});renderSide();break;
   case'shot':gotShot(p,m);break;
   case'key':if(m.key==='F12'){devtools(p);break}handleKey({key:m.key,metaKey:m.meta,ctrlKey:false,shiftKey:m.shift,preventDefault(){},fromPane:true});break;
@@ -1011,7 +1147,7 @@ function dropPane(p){if(p.el)p.el.remove();if(p.engine&&DESK)milkDesktop.xb.clos
 function setXbMsg(p,html){const m=p.el&&p.el.querySelector('.xbmsg');if(!m)return;m.innerHTML=html||'';m.classList.toggle('show',!!html)}
 function xbFail(p,err){p.xbOpen=false;const n=ENG[p.engine];if(/Executable doesn't exist|playwright install|browserType\.launch: .*not found/i.test(err||''))setXbMsg(p,`<div><b>${n} isn't installed yet</b>It downloads once into YLLW's app data.<br><button class="btn" data-a="xbinstall">Install ${n}</button></div>`);else setXbMsg(p,`<div><b>${n} couldn't start</b>${esc(String(err||'Unknown error').slice(0,220))}</div>`)}
 function xbOpen(p){const [w,h]=dims(p),e=emuFor(p);p.gotFrame=0;setXbMsg(p,`<div>Starting ${ENG[p.engine]}…</div>`);p.dimKey=dimKey(p);
-  milkDesktop.xb.open(p.key,Object.assign({engine:p.engine,w,h,mobile:p.type!=='desktop',type:p.type,scheme:e.scheme,motion:e.motion,bridge:raw('bridge')},xbDoc(docURL()))).then(r=>{if(!panes.includes(p))return;if(r&&r.ok){p.xbOpen=true;p.ver=r.version;renderPanes()}else xbFail(p,r&&r.error)},er=>xbFail(p,String(er&&er.message||er)))}
+  milkDesktop.xb.open(p.key,Object.assign({engine:p.engine,w,h,mobile:p.type!=='desktop',type:p.type,scheme:e.scheme,motion:e.motion,bridge:raw('bridge'),net:netXb()},xbDoc(docURL()))).then(r=>{if(!panes.includes(p))return;if(r&&r.ok){p.xbOpen=true;p.ver=r.version;renderPanes()}else xbFail(p,r&&r.error)},er=>xbFail(p,String(er&&er.message||er)))}
 function makeEngine(p){p.xbOpen=false;p.ready=false;const cap=p.el.querySelector('.xbcap');
   const pt=e=>{const r=cap.getBoundingClientRect(),[w,h]=dims(p);return{x:Math.max(0,Math.min(w-1,Math.round((e.clientX-r.left)/r.width*w))),y:Math.max(0,Math.min(h-1,Math.round((e.clientY-r.top)/r.height*h)))}};
   const go=ev=>{if(p.xbOpen)milkDesktop.xb.input(p.key,ev)};let mvT=0,pend=null;const btn=e=>e.button===2?'right':e.button===1?'middle':'left';
@@ -1036,7 +1172,7 @@ async function installEngines(which){if(S.xb.busy)return;S.xb.busy=true;S.xb.pro
 
 function toURL(v){if(/^(https?|file):\/\//i.test(v))return v;if(/\s/.test(v)||!/[.:]/.test(v)&&!/^localhost/i.test(v))return (SEARCH[CFG.search]||SEARCH.google)[1]+encodeURIComponent(v);if(/^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|\[)/i.test(v))return 'http://'+v;return 'https://'+v}
 function devtools(p){if(p.engine)return toast("DevTools only open for Chromium panes");if(DESK&&p.attached)milkDesktop.devtools(p.ifr.getWebContentsId())}
-function cdpEmu(p){if(DESK&&p.engine){if(p.xbOpen){const e=emuFor(p),[w,h]=dims(p);milkDesktop.xb.emulate(p.key,{w,h,scheme:e.scheme,motion:e.motion})}return}if(!DESK||!p.attached)return;const id=p.ifr.getWebContentsId(),e=emuFor(p),[w,h]=dims(p),mob=p.type!=='desktop';
+function cdpEmu(p){netEmu(p);if(DESK&&p.engine){if(p.xbOpen){const e=emuFor(p),[w,h]=dims(p);milkDesktop.xb.emulate(p.key,{w,h,scheme:e.scheme,motion:e.motion})}return}if(!DESK||!p.attached)return;const id=p.ifr.getWebContentsId(),e=emuFor(p),[w,h]=dims(p),mob=p.type!=='desktop';
   milkDesktop.cdp(id,'Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:e.scheme||''},{name:'prefers-reduced-motion',value:e.motion?'reduce':''}]});
   milkDesktop.cdp(id,'Emulation.setTouchEmulationEnabled',{enabled:mob&&S.touch,maxTouchPoints:mob&&S.touch?5:1});
   milkDesktop.cdp(id,'Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:0,mobile:mob,scale:Math.round(w*S.zoom)/w}).then(()=>{if(mob)fixScale(p)}).catch(()=>{})}
@@ -1047,7 +1183,7 @@ function makeWebview(p){
   wv.setAttribute('partition','persist:milkcrate');wv.setAttribute('title',p.name);
   const ua=uaFor(p);if(ua)wv.setAttribute('useragent',ua);
   p.url=docURL();wv.setAttribute('src',p.url);
-  wv.addEventListener('dom-ready',()=>{p.attached=true;
+  wv.addEventListener('dom-ready',()=>{p.attached=true;p.netKey=null;
     // a new pane's page can say it's ready before the webview can take messages: send what waited
     if(p.q){const q=p.q;p.q=null;q.forEach(m=>{try{wv.send('dbxc',m)}catch(e){}})}
     p.dimKey=null;cdpEmu(p);p.dimKey=dimKey(p);
@@ -1575,8 +1711,9 @@ function sideTokens(){
 }
 const chk=(id,on,label,small='')=>`<label class="chk"><input type="checkbox" id="${id}" ${on?'checked':''}>${label}${small?`<small>${small}</small>`:''}</label>`;
 function sideView(){
-  return`<div class="grp"><div class="gt">Overlays</div>${chk('o-outline',S.ov.outline,'Outline every element')}${chk('o-grid',S.ov.grid,'Layout grid','12 / 8 / 4 cols')}${chk('o-base',S.ov.base,'Baseline grid',S.ov.baseSize+'px')}${chk('o-rulers',S.ov.rulers,'Rulers')}</div>
-  <div class="grp"><div class="gt">Emulate</div><div class="row"><span>Scheme</span><div class="seg">${[[null,'System'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button data-scheme="${v}" class="${S.scheme===v?'on':''}">${l}</button>`).join('')}</div></div>
+  return`<div class="grp" data-tour="overlays"><div class="gt">Overlays</div>${chk('o-outline',S.ov.outline,'Outline every element')}${chk('o-grid',S.ov.grid,'Layout grid','12 / 8 / 4 cols')}${chk('o-base',S.ov.base,'Baseline grid',S.ov.baseSize+'px')}${chk('o-gridflex',S.ov.gridflex,'Grid and flex outlines','tracks and gaps')}${chk('o-rulers',S.ov.rulers,'Rulers and guides','drag from a ruler')}${S.ov.rulers?`<p class="hint" style="margin:4px 0 0">Drag from the top or left ruler to add a guide. Drag a guide back onto a ruler to remove it. Guides show in every pane.</p>`:''}${S.ov.guides.v.length+S.ov.guides.h.length?`<button class="btn sm" data-do="guidesclear" style="margin-top:6px">Clear ${S.ov.guides.v.length+S.ov.guides.h.length} guides</button>`:''}</div>
+  ${sideNet()}
+  <div class="grp" data-tour="emu"><div class="gt">Emulate</div><div class="row"><span>Scheme</span><div class="seg">${[[null,'System'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button data-scheme="${v}" class="${S.scheme===v?'on':''}">${l}</button>`).join('')}</div></div>
   ${chk('e-motion',S.motion,'Reduced motion')}${chk('e-touch',S.touch,'Touch cursor on phones and tablets')}${chk('e-frames',S.frames,'Device frames')}
   <div class="row"><label for="e-vision">Vision</label>${sel('e-vision',[['none','Normal'],['protan','Protanopia (no red)'],['deutan','Deuteranopia (no green)'],['tritan','Tritanopia (no blue)'],['achro','Achromatopsia (no color)'],['blur','Blurred vision']],S.vision)}</div>
   <p class="hint" style="margin:8px 0 0">Set a scheme per pane with the sun or moon button on its header, to see light and dark side by side.</p></div>
@@ -1669,7 +1806,8 @@ function bindSide(B){
   B.querySelectorAll('[data-pcx]').forEach(i=>i.addEventListener('change',()=>{const h=toHex(i.value.trim());if(h)setPageColor(i.dataset.pcx,h);else toast("That isn't a color");renderSide()}));
   B.querySelectorAll('[data-pcr]').forEach(i=>i.onclick=()=>{setPageColor(i.dataset.pcr,null);renderSide()});
   // view
-  [['o-outline','outline'],['o-grid','grid'],['o-base','base'],['o-rulers','rulers']].forEach(([id,k])=>on('#'+id,'change',e=>{S.ov[k]=e.target.checked;sendOverlays()}));
+  [['o-outline','outline'],['o-grid','grid'],['o-base','base'],['o-rulers','rulers'],['o-gridflex','gridflex']].forEach(([id,k])=>on('#'+id,'change',e=>{S.ov[k]=e.target.checked;sendOverlays()}));
+  on('#o-rulers','change',()=>renderSide());on('#n-mode','change',e=>setNet(e.target.value));['down','up','lat'].forEach(k=>on('#n-'+k,'change',e=>{const v=Math.max(0,Math.min(k==='lat'?10000:100000,Math.round(+e.target.value||0)));S.net[k]=v;setNet('custom')}));
   B.querySelectorAll('[data-scheme]').forEach(b=>b.onclick=()=>{S.scheme=b.dataset.scheme==='null'?null:b.dataset.scheme;sendEmu();renderSide();renderFloat()});
   on('#e-motion','change',e=>{S.motion=e.target.checked;sendEmu()});on('#e-touch','change',e=>{S.touch=e.target.checked;sendOverlays()});
   on('#e-frames','change',e=>{S.frames=e.target.checked;if(S.fit)fit();renderPanes()});on('#e-vision','change',e=>{S.vision=e.target.value;renderPanes();renderFloat()});
@@ -1687,26 +1825,168 @@ function bindSide(B){
 function sendOverlays(){panes.forEach(p=>{p.ready&&send(p,{c:'overlays',o:Object.assign({},S.ov,{touch:S.touch&&p.type!=='desktop'})});if(DESK)cdpEmu(p)})}
 function sendEmu(){panes.forEach(p=>{p.ready&&send(p,{c:'emulate',o:emuFor(p)});if(DESK)cdpEmu(p)})}
 
+// ---------- network throttling ----------
+// Chrome DevTools' presets. Speeds are kilobits per second, latency is milliseconds.
+const NET={none:{n:'No throttling'},f4g:{n:'Fast 4G',down:9000,up:1500,lat:60},f3g:{n:'Fast 3G',down:1600,up:750,lat:562},s3g:{n:'Slow 3G',down:500,up:500,lat:2000},off:{n:'Offline',off:true},custom:{n:'Custom'}};
+function netCfg(){const m=S.net.mode;if(m==='none'||!NET[m])return null;if(m==='off')return{off:true};const c=m==='custom'?S.net:NET[m];return{down:c.down,up:c.up,lat:c.lat}}
+function netXb(){const c=netCfg();return{offline:!!(c&&c.off),latency:c&&!c.off?c.lat:0}}
+function netEmu(p){if(!DESK)return;const c=netCfg(),k=JSON.stringify(c);if(p.engine){if(p.xbOpen&&p.netKey!==k){p.netKey=k;milkDesktop.xb.net(p.key,netXb())}return}if(!p.attached||p.netKey===k)return;p.netKey=k;const id=p.ifr.getWebContentsId();
+  const prm=c?{offline:!!c.off,latency:c.off?0:c.lat,downloadThroughput:c.off?0:c.down*125,uploadThroughput:c.off?0:c.up*125}:{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1};
+  milkDesktop.cdp(id,'Network.enable',{}).then(()=>milkDesktop.cdp(id,'Network.emulateNetworkConditions',prm)).catch(()=>{p.netKey=null})}
+function setNet(m){if(!NET[m])return;S.net.mode=m;panes.forEach(netEmu);renderFloat();if(S.tab==='view')renderSide();toast(m==='none'?'Network throttling off':`Every pane now loads on ${NET[m].n}${m==='off'?'':'. Reload to see it from the start.'}`)}
+function sideNet(){const m=S.net.mode,xb=panes.some(p=>p.engine);return`<div class="grp" data-tour="net"><div class="gt">Network</div><div class="row"><label for="n-mode">Speed</label>${sel('n-mode',Object.keys(NET).map(k=>[k,NET[k].n+(NET[k].lat&&k!=='custom'?` (${NET[k].lat} ms)`:'')]),m)}</div>
+  ${m==='custom'?`<div class="row"><label for="n-down">Down kbps</label><input class="in" id="n-down" type="number" min="0" value="${S.net.down}"></div><div class="row"><label for="n-up">Up kbps</label><input class="in" id="n-up" type="number" min="0" value="${S.net.up}"></div><div class="row"><label for="n-lat">Latency ms</label><input class="in" id="n-lat" type="number" min="0" value="${S.net.lat}"></div>`:''}
+  <p class="hint" style="margin:8px 0 0">${DESK?`Applies to every pane at once. Chrome panes get the full speed limit.${xb?' Firefox and WebKit panes get the delay and offline mode, but their download speed can’t be capped.':''}`:'Throttling needs the desktop app. A browser page can’t slow down its own network.'}</p></div>`}
+
+// ---------- audits ----------
+// YLLW's own checks, modelled on Lighthouse's four categories. Speed scores use Lighthouse's
+// mobile thresholds: a value at the first number scores 90, at the second it scores 50.
+const AUD_M=[['fcp','First paint',10,1800,3000,'ms'],['lcp','Largest paint',25,2500,4000,'ms'],['tbt','Blocking time',30,200,600,'ms'],['cls','Layout shift',25,.1,.25,''],['load','Fully loaded',10,3400,5800,'ms']];
+function erfc(x){const t=1/(1+.5*Math.abs(x)),r=t*Math.exp(-x*x-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r}
+function mScore(v,good,poor){if(v==null)return null;if(v<=0)return 1;const sig=(Math.log(poor)-Math.log(good))/1.2816,z=(Math.log(v)-Math.log(poor))/sig;return Math.max(0,Math.min(1,.5*erfc(z/Math.SQRT2)))}
+function scoreAudit(a){if(!a||a.err)return null;let w=0,t=0;AUD_M.forEach(([k,,wt,g,po])=>{const sc=mScore(a.perf[k],g,po);if(sc!=null){w+=wt;t+=wt*sc}});const cat=l=>{const W=l.reduce((x,c)=>x+c.w,0);return W?Math.round(100*l.reduce((x,c)=>x+(c.ok?c.w:0),0)/W):null};
+  return{perf:w?Math.round(100*t/w):null,a11y:cat(a.a11y),bp:cat(a.bp),seo:cat(a.seo)}}
+function scCls(v){return v==null?'na':v>=90?'ok':v>=50?'mid':'bad'}
+let audRun=0;
+async function runAudit(){if(S.audBusy)return;const run=++audRun,ps=panes.slice();S.audBusy=true;S.aud=null;S.dock='audit';S.dockOpen=true;renderDock();const t0=new Date();loadAll();
+  await new Promise(res=>{const st=Date.now(),iv=setInterval(()=>{if(ps.every(p=>p.ready||!panes.includes(p))||Date.now()-st>25000){clearInterval(iv);res()}},150)});
+  const out=await Promise.all(ps.filter(p=>panes.includes(p)).map(async p=>{const r=p.ready?await ask(p,{c:'audit'},30000):null,a=r&&r.a;
+    return{key:p.key,name:p.name,color:p.color,engine:p.engine||'chromium',w:dims(p)[0],a,sc:scoreAudit(a),errs:S.logs.filter(l=>l.p===p.name&&l.t>=t0&&l.l==='error').length}}));
+  if(run!==audRun)return;out.forEach(o=>{if(o.a&&!o.a.err&&o.errs)o.a.bp.push({id:'errors',ok:false,t:'No errors in the console',d:o.errs+' errors were logged while the page loaded.',w:1});if(o.a&&!o.a.err)o.sc=scoreAudit(o.a)});
+  S.aud={at:new Date(),net:S.net.mode,panes:out};S.audBusy=false;renderDock();const bad=out.filter(o=>!o.sc).length;toast(bad?`Audited ${out.length-bad} of ${out.length} panes`:`Audited ${out.length} pane${out.length>1?'s':''}`)}
+function fmtM(k,v){if(v==null)return'n/a';if(k==='cls')return v.toFixed(3);return v>=1000?(v/1000).toFixed(1)+' s':Math.round(v)+' ms'}
+function dockAudit(){const bar=`<div class="dockbar"><button class="btn sm pri" data-dd="audit" ${S.audBusy?'disabled':''}>${S.audBusy?'Auditing…':S.aud?'Run again':'Run audit'}</button><span class="hint" style="align-self:center">Reloads every pane, then scores performance, accessibility, best practices and SEO at each size. YLLW’s own checks, modelled on Lighthouse.</span></div>`;
+  if(S.audBusy)return bar+'<p class="hint" style="padding:12px 14px;margin:0">Loading every pane and measuring…</p>';
+  if(!S.aud)return bar+'<p class="hint" style="padding:12px 14px;margin:0">Run an audit to score this page in every pane at once.</p>';
+  const cats=[['perf','Performance'],['a11y','Accessibility'],['bp','Best practices'],['seo','SEO']],cn={a11y:'Accessibility',bp:'Best practices',seo:'SEO'};
+  return bar+`<div class="dcols">${S.aud.panes.map(o=>{const h=`<h4><i style="background:${o.color}"></i>${esc(o.name)}<small>${o.w}px · ${o.engine==='chromium'?'Chrome':o.engine==='firefox'?'Firefox':'WebKit'}</small></h4>`;
+    if(!o.a||o.a.err)return`<div class="dcol">${h}<p class="hint" style="margin:0">${o.a&&o.a.err?'The audit failed here: '+esc(o.a.err):'This pane didn’t finish loading in time.'}</p></div>`;
+    const sc=o.sc,mets=AUD_M.map(([k,l,,g,po])=>{const v=o.a.perf[k];return`<span>${l}<em class="${v==null?'':v<=g?'ok':v<=po?'mid':'bad'}">${fmtM(k,v)}</em></span>`}).join('')+`<span>Requests<em>${o.a.perf.requests}</em></span><span>Transferred<em>${o.a.perf.bytes>=1048576?(o.a.perf.bytes/1048576).toFixed(1)+' MB':Math.round(o.a.perf.bytes/1024)+' KB'}</em></span>`;
+    const f=[].concat(...['a11y','bp','seo'].map(c=>o.a[c].filter(x=>!x.ok).map(x=>Object.assign({c},x))));
+    return`<div class="dcol">${h}<div class="scores">${cats.map(([k,l])=>`<div class="sc ${scCls(sc[k])}"><b>${sc[k]==null?'–':sc[k]}</b>${l}</div>`).join('')}</div><div class="mets">${mets}</div>${f.length?`<ul class="fnd">${f.map(x=>`<li><span class="x">✕</span><div><div class="cat">${cn[x.c]}</div>${esc(x.t)}<br><span>${esc(x.d)}</span></div></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Every check passed.</p>'}</div>`}).join('')}</div><p class="hint" style="padding:0 14px 10px;margin:0">${S.aud.net!=='none'?'Measured on '+esc(NET[S.aud.net].n)+'. ':''}Speed numbers come from the page’s own timing in each pane, so they vary run to run. Missing numbers mean that engine doesn’t report them.</p>`}
+
+// ---------- storage ----------
+const cdpOk=p=>DESK&&!p.engine&&p.attached&&p.ifr&&p.ifr.getWebContentsId;
+let storSeq=0;
+async function loadStor(){const run=++storSeq,ps=panes.filter(p=>p.ready),out={};
+  await Promise.all(ps.map(async p=>{const r=await ask(p,{c:'storage'},5000);let st=r&&r.s;if(st&&cdpOk(p)&&/^https?:/.test(st.href)){try{const id=p.ifr.getWebContentsId(),c=await milkDesktop.cdp(id,'Network.getCookies',{urls:[st.href]});st.cookies=c.cookies.map(x=>[x.name,x.value,{domain:x.domain,path:x.path,httpOnly:x.httpOnly,secure:x.secure,sameSite:x.sameSite,expires:x.expires,session:x.session}]);delete st.err.cookies}catch(e){}}out[p.key]=st||null}));
+  if(run!==storSeq)return;S.stor=out;if(S.dock==='storage'&&S.dockOpen)renderDock()}
+async function storEdit(p,o){const st=S.stor&&S.stor[p.key];
+  if(o.area==='cookies'&&cdpOk(p)&&st&&/^https?:/.test(st.href)){const id=p.ifr.getWebContentsId(),del=c=>milkDesktop.cdp(id,'Network.deleteCookies',{name:c[0],domain:c[2]&&c[2].domain,path:c[2]&&c[2].path});
+    try{if(o.clear){for(const c of st.cookies)await del(c)}else if(o.del)await del([o.key,'',o.c]);else{const c=o.c||{},prm={name:o.key,value:o.value,url:st.href};if(c.domain){prm.domain=c.domain;prm.path=c.path;prm.secure=c.secure;prm.httpOnly=c.httpOnly;if(c.sameSite)prm.sameSite=c.sameSite;if(!c.session&&c.expires>0)prm.expires=c.expires;delete prm.url}await milkDesktop.cdp(id,'Network.setCookie',prm)}}catch(e){toast('That cookie couldn’t be changed')}}
+  else await ask(p,{c:'storSet',area:o.area,key:o.key,value:o.value,del:o.del,clear:o.clear},5000);
+  await loadStor()}
+async function storClearAll(){const ps=panes.filter(p=>p.ready);for(const p of ps)for(const ar of['local','session','cookies'])await storEdit(p,{area:ar,clear:1});toast('Cleared storage in every pane')}
+function dockStor(){const bar=`<div class="dockbar"><button class="btn sm" data-dd="storref">Refresh</button><button class="btn sm" data-dd="storall">Clear all storage</button><span class="hint" style="align-self:center">${DESK?'Chrome panes share cookies and local storage for a site, so a change shows in all of them. Session storage is per pane. Firefox and WebKit panes each keep their own.':'Cookies and storage of each pane.'}</span></div>`;
+  if(!S.stor)return bar+'<p class="hint" style="padding:12px 14px;margin:0">Reading storage…</p>';
+  const ar=[['cookies','Cookies'],['local','Local storage'],['session','Session storage']];
+  return bar+`<div class="dcols">${panes.filter(p=>p.key in S.stor).map(p=>{const st=S.stor[p.key],h=`<h4><i style="background:${p.color}"></i>${esc(p.name)}<small>${esc(st&&st.origin&&st.origin!=='null'?st.origin.replace(/^https?:\/\//,''):'')}</small></h4>`;
+    if(!st)return`<div class="dcol">${h}<p class="hint" style="margin:0">This pane didn’t answer.</p></div>`;
+    return`<div class="dcol">${h}${ar.map(([k,l])=>`<div class="sarea"><div>${l} <span>${st.err[k]?'':st[k].length}</span><span class="sp"></span>${!st.err[k]&&st[k].length?`<button class="btn sm" data-sc="${p.key}|${k}" style="height:22px">Clear</button>`:''}</div>${st.err[k]?`<p class="hint" style="margin:0">Not available on this page${st.origin==='null'?' (the built-in sample has no site address)':''}.</p>`:
+      st[k].map((it,i)=>`<div class="srow"><span class="sk" title="${esc(it[0])}">${esc(it[0])}${it[2]&&it[2].httpOnly?'<span class="ktag">HttpOnly</span>':''}</span><input class="in" data-se="${p.key}|${k}|${i}" value="${esc(it[1])}" aria-label="${esc(l+' '+it[0])}"><button class="ib" data-sx="${p.key}|${k}|${i}" aria-label="Delete ${esc(it[0])}" title="Delete">✕</button></div>`).join('')+
+      `<div class="srow"><input class="in" data-nk placeholder="name" aria-label="New ${l} name"><input class="in" data-nv placeholder="value" aria-label="New ${l} value"><button class="ib" data-sa="${p.key}|${k}" aria-label="Add to ${l}" title="Add">+</button></div>`}</div>`).join('')}</div>`}).join('')}</div>`}
+
+let dockT;function dockSoon(){clearTimeout(dockT);dockT=setTimeout(()=>{if(!S.dockOpen||!panes.every(p=>p.ready))return;if(S.dock==='storage')loadStor();if(S.dock==='dna')loadDNA();if(S.dock==='comps')loadComps()},700)}
+// ---------- design DNA ----------
+const hostOf=u=>{try{return new URL(u).host||'this page'}catch(e){return'this page'}};
+const curURL=()=>isLive(S.route)?S.route:HOST+S.route;
+async function loadDNA(){const ps=panes.filter(p=>p.ready);if(!ps.length){S.dna=null;renderDock();return}const rs=(await Promise.all(ps.map(p=>ask(p,{c:'dna'},8000)))).map(r=>r&&r.d).filter(d=>d&&!d.err);
+  if(!rs.length){toast('Couldn’t read this page’s design');return}const mg=(k,num)=>{const m={};rs.forEach(d=>d[k].forEach(x=>{const o=m[x.v]||(m[x.v]={v:x.v,n:0,roles:[]});o.n+=x.n;(x.roles||[]).forEach(r=>{if(!o.roles.includes(r))o.roles.push(r)})}));const l=Object.values(m);return num?l.sort((a,b)=>a.v-b.v):l.sort((a,b)=>b.n-a.n)};
+  S.dna={url:rs[0].url,title:rs[0].title,widths:rs.map(d=>d.w),colors:mg('colors').slice(0,40),fonts:mg('fonts'),sizes:mg('sizes',1),weights:mg('weights',1),lines:mg('lines',1),space:mg('space',1).slice(0,24),radii:mg('radii',1),shadows:mg('shadows').slice(0,10),vars:rs[0].vars};if(S.dock==='dna')renderDock()}
+function dnaJSON(d){if(!d)return{};const v=l=>l.map(x=>x.v);return{source:d.url,colors:d.colors.map(c=>({value:c.v,uses:c.n,roles:c.roles})),fonts:v(d.fonts),fontSizes:v(d.sizes).map(x=>x+'px'),fontWeights:v(d.weights),lineHeights:v(d.lines),spacing:v(d.space).map(x=>x+'px'),radii:v(d.radii).map(x=>x+'px'),shadows:v(d.shadows),cssVariables:Object.fromEntries(d.vars||[])}}
+function dnaCSS(d){if(!d)return'';const L=[`/* Design DNA from ${d.url}, read by YLLW */`,':root {','  /* colors, most used first */'];d.colors.forEach((c,i)=>L.push(`  --color-${i+1}: ${c.v};${c.roles.length?' /* '+c.roles.join(', ')+' */':''}`));
+  L.push('  /* fonts */');d.fonts.forEach((f,i)=>L.push(`  --font-${i+1}: "${f.v}";`));L.push('  /* type scale */');d.sizes.forEach((z,i)=>L.push(`  --text-${i+1}: ${z.v}px;`));d.weights.length&&L.push('  /* weights */');d.weights.forEach((w,i)=>L.push(`  --weight-${i+1}: ${w.v};`));
+  L.push('  /* spacing */');d.space.forEach((x,i)=>L.push(`  --space-${i+1}: ${x.v}px;`));d.radii.length&&L.push('  /* radii */');d.radii.forEach((x,i)=>L.push(`  --radius-${i+1}: ${x.v}px;`));d.shadows.length&&L.push('  /* shadows */');d.shadows.forEach((x,i)=>L.push(`  --shadow-${i+1}: ${x.v};`));L.push('}');return L.join('\n')+'\n'}
+const cssOK=v=>/^[#\w\s(),.%-]{1,200}$/.test(String(v));
+const dnaOK=d=>d&&['colors','fonts','sizes','weights','lines','space','radii','shadows'].every(k=>Array.isArray(d[k])&&d[k].every(x=>x&&typeof x==='object'&&cssOK(x.v)));
+function dockDNA(){const d=dnaOK(S.dna)?S.dna:null,bar=`<div class="dockbar"><button class="btn sm" data-dd="dnaref">${d?'Read again':'Read this page'}</button>${d?`<button class="btn sm pri" data-dd="dnacss">${ic('copy')} Copy as CSS</button><button class="btn sm" data-dd="dnajson">Copy JSON</button><button class="btn sm" data-dd="dnafile">Save CSS file…</button><button class="btn sm" data-dd="dnasave">Bookmark</button>`:''}<span class="hint" style="align-self:center">${d?`From ${esc(hostOf(d.url))} at ${d.widths.join(', ')}px.`:'The colors, fonts, type scale, spacing, radii and shadows this page actually uses.'}</span></div>`;
+  if(!d)return bar+'<p class="hint" style="padding:12px 14px;margin:0">Reading the page…</p>';
+  const sec=(t,b)=>b?`<section><h5>${t}</h5>${b}</section>`:'',mx=Math.max(1,...d.space.map(x=>x.v));
+  return bar+`<div class="dna">${sec('Colors',`<div class="dsws">${d.colors.map(c=>`<button class="dsw" data-cpy="${esc(c.v)}" title="${esc(c.v)}: ${c.n} uses${c.roles.length?', '+c.roles.join(', '):''}. Click to copy."><i><b style="background:${esc(c.v)}"></b></i>${esc(c.v)}</button>`).join('')}</div>`)}
+  ${sec('Fonts',d.fonts.length&&`<ul class="dli">${d.fonts.map(f=>`<li><span style="font-family:'${esc(f.v)}',system-ui;font-size:14px">${esc(f.v)}</span><em>${f.n}</em></li>`).join('')}</ul>`)}
+  ${sec('Type scale',d.sizes.length&&`<ul class="dli">${d.sizes.slice().reverse().map(z=>`<li><span style="font-size:${Math.min(z.v,40)}px;line-height:1.1;font-family:'${esc(d.fonts[0]&&d.fonts[0].v||'')}',system-ui">Aa</span><code>${z.v}px</code><em>${z.n}</em></li>`).join('')}</ul>`)}
+  ${sec('Weights and line heights',(d.weights.length||d.lines.length)&&`<ul class="dli">${d.weights.map(w=>`<li><span style="font-weight:${w.v}">Weight ${w.v}</span><em>${w.n}</em></li>`).join('')}${d.lines.map(l=>`<li><code>line-height ${l.v}</code><em>${l.n}</em></li>`).join('')}</ul>`)}
+  ${sec('Spacing',d.space.length&&`<ul class="dli">${d.space.map(x=>`<li><code style="width:44px">${x.v}px</code><span class="spb" style="width:${Math.max(2,Math.round(140*x.v/mx))}px"></span><em>${x.n}</em></li>`).join('')}</ul>`)}
+  ${sec('Radii',d.radii.length&&`<div class="dsws">${d.radii.map(r=>`<div class="dsw" title="${r.n} uses"><i style="background:var(--bg4);border-radius:${Math.min(r.v,28)}px"></i>${r.v>=9999?'pill':r.v+'px'}</div>`).join('')}</div>`)}
+  ${sec('Shadows',d.shadows.length&&`<div class="dsws" style="gap:12px;padding:4px">${d.shadows.map(x=>`<button class="dsw" data-cpy="${esc(x.v)}" title="${esc(x.v)}. Click to copy." style="width:64px"><i style="background:var(--bg1);box-shadow:${esc(x.v)}"></i>${x.n} uses</button>`).join('')}</div>`)}
+  ${sec('CSS variables on :root',d.vars&&d.vars.length&&`<ul class="dli">${d.vars.slice(0,40).map(([k,v])=>`<li><code>${esc(k)}</code><em style="font-family:var(--mono)">${esc(v.slice(0,40))}</em></li>`).join('')}</ul>`)}</div>`}
+
+// ---------- component finder ----------
+async function loadComps(){const ps=panes.filter(p=>p.ready);if(!ps.length){S.comps=null;renderDock();return}const rs=await Promise.all(ps.map(async p=>({p,r:await ask(p,{c:'comps'},8000)})));const m={};
+  rs.forEach(({p,r})=>(r&&r.list||[]).forEach(g=>{const o=m[g.sig]||(m[g.sig]=Object.assign({},g,{counts:{},score:0}));o.counts[p.key]=g.n;o.score=Math.max(o.score,g.score)}));
+  S.comps=Object.values(m).sort((a,b)=>b.score-a.score).slice(0,40);if(S.compSel&&!m[S.compSel])compPick(null);if(S.dock==='comps')renderDock();else renderDockTabs()}
+function compPick(sig){S.compSel=sig;each({c:'compHi',sig,scroll:!!sig});if(S.dock==='comps')renderDock()}
+function dockComps(){const bar=`<div class="dockbar"><button class="btn sm" data-dd="compref">${S.comps?'Look again':'Find components'}</button>${S.compSel?'<button class="btn sm" data-dd="compoff">Clear outline</button>':''}<span class="hint" style="align-self:center">Repeated patterns on this page. Pick one to outline every copy in every pane.</span></div>`;
+  if(!S.comps)return bar+'<p class="hint" style="padding:12px 14px;margin:0">Looking for repeated patterns…</p>';if(!S.comps.length)return bar+'<p class="hint" style="padding:12px 14px;margin:0">No repeated patterns found on this page.</p>';
+  return bar+`<ul class="cl">${S.comps.map((g,i)=>`<li class="${S.compSel===g.sig?'on':''}"><div><span class="nm">${esc(g.name[0].toUpperCase()+g.name.slice(1))}</span><code title="${esc(g.sel)}">${esc(g.sel)}</code></div><div class="acts"><button class="btn sm ${S.compSel===g.sig?'pri':''}" data-cp="${i}">${S.compSel===g.sig?'Outlined':'Outline'}</button><button class="btn sm" data-cc="${i}">Copy HTML</button><button class="btn sm" data-cs="${i}">Bookmark</button></div><div class="cnts">${panes.filter(p=>p.key in g.counts).map(p=>`<span title="${esc(p.name)}"><i style="background:${p.color}"></i>${g.counts[p.key]}</span>`).join('')}</div></li>`).join('')}</ul>`}
+
+// ---------- live playground ----------
+const PLAY=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('yllw.play')||'{}')}catch(e){}return{html:o.html||'',css:o.css||'',js:o.js||'',live:o.live!==false,on:false,ran:false,name:''}})();
+function playKeep(){try{localStorage.setItem('yllw.play',JSON.stringify({html:PLAY.html,css:PLAY.css,js:PLAY.js,live:PLAY.live}))}catch(e){}}
+function playTo(p,run){if(!p.ready)return;const wv=DESK&&!p.engine&&p.attached&&p.ifr&&p.ifr.executeJavaScript;send(p,{c:'play',o:{html:PLAY.html,css:PLAY.css,js:PLAY.js},run:run&&!wv});
+  if(run&&wv&&PLAY.js.trim())p.ifr.executeJavaScript(PLAY.js).catch(e=>onPaneMsg(p,{t:'log',level:'error',msg:'Playground: '+String(e&&e.message||e).split('\n')[0]}))}
+function playRun(){PLAY.on=true;PLAY.ran=PLAY.ran||!!PLAY.js.trim();panes.forEach(p=>playTo(p,true));renderDockTabs();toast(PLAY.js.trim()?'Ran in every pane':'Applied to every pane')}
+function playReset(){const had=PLAY.ran;PLAY.on=false;PLAY.ran=false;panes.forEach(p=>p.ready&&send(p,{c:'play',o:{}}));if(had){loadAll();toast('Reloaded every pane to undo the script')}else toast('Removed the playground from every pane');renderDockTabs()}
+let playT;function wirePlay(B){B.querySelectorAll('[data-pl]').forEach(t=>t.addEventListener('input',()=>{PLAY[t.dataset.pl]=t.value;playKeep();if(PLAY.live&&t.dataset.pl!=='js'){clearTimeout(playT);playT=setTimeout(()=>{PLAY.on=true;panes.forEach(p=>playTo(p,false));renderDockTabs()},250)}}));
+  const lv=B.querySelector('#pl-live');if(lv)lv.onchange=()=>{PLAY.live=lv.checked;playKeep()};B.querySelectorAll('[data-pl]').forEach(t=>t.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();playRun()}if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const s=t.selectionStart;t.setRangeText('  ',s,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))}}))}
+function dockPlay(){return`<div class="dockbar"><button class="btn sm pri" data-dd="play" title="Ctrl or Cmd + Enter">▶ Run in every pane</button><button class="btn sm" data-dd="playreset" ${PLAY.on?'':'disabled'}>Reset</button><button class="btn sm" data-dd="playsave">Bookmark</button><label class="chk" style="margin:0 0 0 6px"><input type="checkbox" id="pl-live" ${PLAY.live?'checked':''}>Live HTML and CSS</label><span class="hint" style="align-self:center">HTML is added at the end of the page. Script runs only when you press Run.</span></div>
+  <div class="play">${[['html','HTML','<div class="note">Hello</div>'],['css','CSS','.note { padding: 12px; }'],['js','JavaScript',"document.title = 'Testing'"]].map(([k,l,ph])=>`<div><label for="pl-${k}">${l}</label><textarea class="in" id="pl-${k}" data-pl="${k}" spellcheck="false" placeholder="${esc(ph)}">${esc(PLAY[k])}</textarea></div>`).join('')}</div>`}
+
+// ---------- developer bookmarks ----------
+let BM=(()=>{try{const l=JSON.parse(localStorage.getItem('yllw.bookmarks')||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}})();
+function bmSave(){try{localStorage.setItem('yllw.bookmarks',JSON.stringify(BM))}catch(e){toast('Bookmarks are too big to keep. Delete a few.')}renderDockTabs()}
+const projName=()=>PROJ&&PJ.info&&PJ.info.root?PJ.info.name:'';
+function addBM(b){BM.unshift(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),proj:projName()},b));bmSave();if(S.dock==='bm')renderDock();toast('Bookmarked')}
+const BMT={snippet:'Snippet',component:'Component',design:'Design',link:'Page'};
+function bmList(){const q=S.bmFilter.trim().toLowerCase(),pn=projName();return BM.filter(b=>(!S.bmProj||!pn||b.proj===pn)&&(!q||(b.name+' '+(b.url||'')+' '+b.type).toLowerCase().includes(q)))}
+function bmRows(){const l=bmList();if(!l.length)return`<li style="display:block"><p class="hint" style="margin:6px 0">${BM.length?'Nothing matches.':'Nothing saved yet. Bookmark this page, or use Bookmark in Design DNA, Components and Playground.'}</p></li>`;
+  return l.map(b=>`<li><span class="ty">${BMT[b.type]||b.type}</span><div><input class="in" data-br="${b.id}" value="${esc(b.name)}" aria-label="Bookmark name"><small>${esc(b.url?hostOf(b.url):'')}${b.proj?' · '+esc(b.proj):''} · ${new Date(b.at).toLocaleDateString()}</small></div><div class="acts"><button class="btn sm" data-bo="${b.id}">Open</button><button class="btn sm" data-bc="${b.id}">Copy</button><button class="ib" data-bx="${b.id}" aria-label="Delete ${esc(b.name)}" title="Delete" style="width:26px;height:26px">✕</button></div></li>`).join('')}
+function dockBM(){const pn=projName();return`<div class="dockbar"><button class="btn sm pri" data-dd="bmpage">Bookmark this page</button><input class="in" id="bm-q" placeholder="Search bookmarks" value="${esc(S.bmFilter)}" style="width:180px;height:26px" aria-label="Search bookmarks">${pn?`<button class="btn sm ${S.bmProj?'pri':''}" data-dd="bmproj">Only ${esc(pn)}</button>`:''}<span class="sp" style="flex:1"></span><button class="btn sm" data-dd="bmexport" ${BM.length?'':'disabled'}>Export…</button><button class="btn sm" data-dd="bmimport">Import…</button><input type="file" id="bm-file" accept=".json,application/json" hidden></div><ul class="bml" id="bm-list">${bmRows()}</ul>`}
+function bmText(b){const d=b.data||{};if(b.type==='snippet')return[d.html&&'<!-- HTML -->\n'+d.html,d.css&&'/* CSS */\n'+d.css,d.js&&'// JavaScript\n'+d.js].filter(Boolean).join('\n\n');if(b.type==='component')return d.html||'';if(b.type==='design')return dnaOK(d)?dnaCSS(d):'';return b.url||''}
+function bmCopy(id){const b=BM.find(x=>x.id===id);if(b)copy(bmText(b))}
+function bmDel(id){const i=BM.findIndex(x=>x.id===id);if(i<0)return;const b=BM.splice(i,1)[0];bmSave();renderDock();toast('Deleted '+b.name)}
+function bmOpen(id){const b=BM.find(x=>x.id===id);if(!b)return;const d=b.data||{};
+  if(b.type==='snippet'){PLAY.html=d.html||'';PLAY.css=d.css||'';PLAY.js=d.js||'';playKeep();S.dock='play';renderDock();toast('Loaded into the playground. Press Run to try it.');return}
+  if(b.type==='design'){if(!dnaOK(d))return toast('That bookmark has no design sheet');d.colors.forEach(c=>{if(!Array.isArray(c.roles))c.roles=[]});if(!Array.isArray(d.widths))d.widths=[];S.dna=d;S.dock='dna';renderDock();return}
+  if(b.type==='component'){S.dock='comps';renderDock();loadComps().then(()=>{if(S.comps&&S.comps.some(g=>g.sig===d.sig))compPick(d.sig);else toast('That component isn’t on this page')});return}
+  if(b.url){if(b.url.startsWith(HOST))go(b.url.slice(HOST.length)||'/');else if(DESK||!isLive(b.url))go(b.url);else toast('Live pages open in the desktop app')}}
+function bmImport(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const l=JSON.parse(r.result);if(!Array.isArray(l))throw 0;let n=0;l.forEach(b=>{if(b&&typeof b.name==='string'&&BMT[b.type]&&!BM.some(x=>x.id===b.id)){BM.push({id:String(b.id||Date.now().toString(36)+n),type:b.type,name:b.name.slice(0,200),url:typeof b.url==='string'?b.url:'',at:+b.at||Date.now(),proj:typeof b.proj==='string'?b.proj:'',data:b.data&&typeof b.data==='object'?b.data:undefined});n++}});bmSave();renderDock();toast(`Imported ${n} bookmark${n===1?'':'s'}`)}catch(e){toast('That file isn’t a YLLW bookmarks file')}};r.readAsText(f)}
+
 // ---------- dock ----------
 function renderDockTabs(){const errs=S.logs.filter(l=>l.l==='error'||l.l==='warn').length,css=Object.keys(S.edits).length+(Object.keys(S.tokens).length?1:0);
-  $('#docktabs').innerHTML=[['console','Console',S.logs.length?`<span class="cnt" style="${errs?'color:var(--warn)':''}">${S.logs.length}</span>`:''],['css','CSS changes',css?`<span class="cnt">${css}</span>`:''],['social','Social preview','']].map(([k,l,c])=>`<button class="t ${S.dock===k&&S.dockOpen?'on':''}" data-dt="${k}">${l}${c}</button>`).join('')+'<span class="sp"></span>'+`<button class="ib" data-dt="toggle" aria-label="${S.dockOpen?'Collapse':'Expand'} panel" style="width:28px;height:28px">${S.dockOpen?'⌄':'⌃'}</button>`;
+  $('#docktabs').innerHTML=[['console','Console',S.logs.length?`<span class="cnt" style="${errs?'color:var(--warn)':''}">${S.logs.length}</span>`:''],['css','CSS changes',css?`<span class="cnt">${css}</span>`:''],['social','Social preview',''],['audit','Audits',S.audBusy?'<span class="cnt">…</span>':''],['storage','Storage',''],['dna','Design DNA',''],['comps','Components',S.comps?`<span class="cnt">${S.comps.length}</span>`:''],['play','Playground',PLAY.on?'<span class="cnt" style="color:var(--ok)">●</span>':''],['bm','Bookmarks',BM.length?`<span class="cnt">${BM.length}</span>`:'']].map(([k,l,c])=>`<button class="t ${S.dock===k&&S.dockOpen?'on':''}" data-dt="${k}">${l}${c}</button>`).join('')+'<span class="sp"></span>'+`<button class="ib" data-dt="toggle" aria-label="${S.dockOpen?'Collapse':'Expand'} panel" style="width:28px;height:28px">${S.dockOpen?'⌄':'⌃'}</button>`;
   $('#dock').classList.toggle('closed',!S.dockOpen);$('#b-dock').classList.toggle('on',S.dockOpen)}
-$('#docktabs').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(!b)return;if(b.dataset.dt==='toggle')S.dockOpen=!S.dockOpen;else{if(S.dock===b.dataset.dt&&S.dockOpen)S.dockOpen=false;else{S.dock=b.dataset.dt;S.dockOpen=true}}renderDock()});
+$('#docktabs').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(!b)return;if(b.dataset.dt==='toggle')S.dockOpen=!S.dockOpen;else{if(S.dock===b.dataset.dt&&S.dockOpen)S.dockOpen=false;else{S.dock=b.dataset.dt;S.dockOpen=true}}renderDock();if(S.dockOpen){if(S.dock==='storage')loadStor();if(S.dock==='dna'&&!S.dna)loadDNA();if(S.dock==='comps'&&!S.comps)loadComps()}});
 function hl(css){return esc(css).replace(/^([^\s{}][^{\n]*)\{/gm,'<span class="k">$1</span>{').replace(/^(\s+)([\w-]+):/gm,'$1<span class="p">$2</span>:')}
 function renderDock(){renderDockTabs();if(!S.dockOpen)return;const B=$('#dockbody');
   if(S.dock==='console'){B.innerHTML=`<div class="dockbar"><button class="btn sm" data-dd="clear">Clear</button><span class="hint" style="align-self:center">Logs from every pane, tagged by device.</span></div>`+(S.logs.length?S.logs.slice().reverse().map(l=>`<div class="log ${l.l}"><span class="tm">${l.t.toTimeString().slice(0,8)}</span><span class="who"><i style="background:${l.c}"></i>${esc(l.p)}</span><span class="msg">${esc(l.msg)}</span></div>`).join(''):'<p class="hint" style="padding:12px 14px;margin:0">No logs yet.</p>')}
   if(S.dock==='css'){const c=genCSS(false);B.innerHTML=`<div class="dockbar"><button class="btn sm pri" data-dd="copy">${ic('copy')} Copy CSS</button><button class="btn sm" data-dd="undo">${ic('undo')} Undo</button><button class="btn sm" data-dd="reset">Reset all</button></div><pre class="code">${c?hl(c):'<span class="c">/* Your live edits show up here as clean CSS, ready to paste into your stylesheet. */</span>'}</pre>`}
   if(S.dock==='social'){const m=S.meta,t=m['og:title']||m.title||'Untitled',d=m['og:description']||m.description||'',img=m['og:image']&&/^data:image\//.test(m['og:image'])?m['og:image']:'',site=m['og:site_name']||(S.route==='custom'?'your page':HOST);const im=`<div class="im" style="${img?`background-image:url(&quot;${esc(img)}&quot;)`:''}"></div>`;
     B.innerHTML=`<div class="cards"><div class="card">${im}<div class="bd"><div class="dm">${esc(site)}</div><b>${esc(t)}</b><p>${esc(d)}</p></div></div><div class="card x">${im}<div class="bd"><div class="dm">From ${esc(site)}</div><b>${esc(t)}</b></div></div><div class="card sl"><b style="color:#1d1c1d">${esc(site)}</b><div style="color:#1d9bd1;font-weight:700">${esc(t)}</div><p>${esc(d)}</p>${im}</div></div>`}
+  if(S.dock==='audit')B.innerHTML=dockAudit();
+  if(S.dock==='storage')B.innerHTML=dockStor();
+  if(S.dock==='dna')B.innerHTML=dockDNA();
+  if(S.dock==='comps')B.innerHTML=dockComps();
+  if(S.dock==='play'){B.innerHTML=dockPlay();wirePlay(B)}
+  if(S.dock==='bm')B.innerHTML=dockBM();
 }
-$('#dockbody').addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(!b)return;const a=b.dataset.dd;if(a==='clear'){S.logs=[];renderDock()}if(a==='copy')doCmd('copycss');if(a==='undo')undo();if(a==='reset')resetAll()});
+$('#dockbody').addEventListener('click',e=>{const cp=e.target.closest('[data-cpy]');if(cp){copy(cp.dataset.cpy);return}const b=e.target.closest('[data-dd],[data-sx],[data-sc],[data-sa],[data-cp],[data-cs],[data-cc],[data-bo],[data-bc],[data-bx]');if(!b)return;const a=b.dataset.dd;if(a==='clear'){S.logs=[];renderDock()}if(a==='copy')doCmd('copycss');if(a==='undo')undo();if(a==='reset')resetAll();if(a==='audit')runAudit();if(a==='storref')loadStor();if(a==='storall')storClearAll();if(a==='dnaref')loadDNA();if(a==='dnacss')copy(dnaCSS(S.dna));if(a==='dnajson')copy(JSON.stringify(dnaJSON(S.dna),null,2));if(a==='dnasave'&&S.dna)addBM({type:'design',name:'Design DNA: '+(S.dna.title||hostOf(S.dna.url)),url:S.dna.url,data:S.dna});if(a==='dnafile'&&S.dna)saveFile('design-tokens.css',dnaCSS(S.dna));
+  if(a==='compref')loadComps();if(a==='compoff')compPick(null);if(a==='play')playRun();if(a==='playreset')playReset();if(a==='playsave')addBM({type:'snippet',name:PLAY.name||'Snippet '+(BM.filter(b=>b.type==='snippet').length+1),url:curURL(),data:{html:PLAY.html,css:PLAY.css,js:PLAY.js}});if(a==='bmpage')addBM({type:'link',name:S.meta&&S.meta.title||hostOf(curURL()),url:curURL()});if(a==='bmexport')saveFile('yllw-bookmarks.json',JSON.stringify(BM,null,2));if(a==='bmimport')$('#bm-file').click();if(a==='bmproj'){S.bmProj=!S.bmProj;renderDock()}
+  if(b.dataset.cp){const g=S.comps&&S.comps[+b.dataset.cp];if(g)compPick(S.compSel===g.sig?null:g.sig)}if(b.dataset.cs){const g=S.comps[+b.dataset.cs];addBM({type:'component',name:g.name[0].toUpperCase()+g.name.slice(1)+' ('+g.sel+')',url:curURL(),data:{sel:g.sel,sig:g.sig,html:g.html}})}if(b.dataset.cc){copy(S.comps[+b.dataset.cc].html)}
+  if(b.dataset.bo)bmOpen(b.dataset.bo);if(b.dataset.bc)bmCopy(b.dataset.bc);if(b.dataset.bx)bmDel(b.dataset.bx);
+  if(b.dataset.sx){const[k,ar,i]=b.dataset.sx.split('|'),p=panes.find(x=>x.key===k),st=S.stor&&S.stor[k],it=st&&st[ar][+i];if(p&&it)storEdit(p,{area:ar,key:it[0],del:1,c:it[2]})}
+  if(b.dataset.sc){const[k,ar]=b.dataset.sc.split('|'),p=panes.find(x=>x.key===k);if(p)storEdit(p,{area:ar,clear:1})}
+  if(b.dataset.sa){const[k,ar]=b.dataset.sa.split('|'),p=panes.find(x=>x.key===k),r=b.closest('.srow'),key=r.querySelector('[data-nk]').value.trim(),val=r.querySelector('[data-nv]').value;if(!key)return toast('Give it a name first');if(p)storEdit(p,{area:ar,key,value:val})}});
+$('#dockbody').addEventListener('change',e=>{if(e.target.id==='bm-file'){bmImport(e.target.files[0]);return}const rn=e.target.closest('[data-br]');if(rn){const b=BM.find(x=>x.id===rn.dataset.br);if(b&&rn.value.trim()){b.name=rn.value.trim();bmSave()}return}const i=e.target.closest('[data-se]');if(!i)return;const[k,ar,n]=i.dataset.se.split('|'),p=panes.find(x=>x.key===k),st=S.stor&&S.stor[k],it=st&&st[ar][+n];if(p&&it)storEdit(p,{area:ar,key:it[0],value:i.value,c:it[2]})});
+$('#dockbody').addEventListener('input',e=>{if(e.target.id==='bm-q'){S.bmFilter=e.target.value;const L=$('#bm-list');if(L)L.innerHTML=bmRows()}});
+$('#dockbody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-nk],[data-nv]')){const b=e.target.closest('.srow').querySelector('[data-sa]');if(b)b.click()}});
 
 // ---------- floating bar, url, toolbar ----------
 function renderFloat(){const f=$('#float');const ch=(k,l)=>`<button class="ch ${S.sync[k]?'on':''}" data-sync="${k}">${l}</button>`;
-  f.innerHTML=`<span class="lbl">Sync</span>${ch('scroll','Scroll')}${ch('click','Clicks')}${ch('input','Typing')}<span class="sep"></span><button class="ch" data-fl="scheme" title="Cycle color scheme">${ic(S.scheme==='dark'?'moon':S.scheme==='light'?'sun':'auto','style="width:16px;height:16px"')}${S.scheme?S.scheme[0].toUpperCase()+S.scheme.slice(1):'System'}</button><button class="ch ${S.inspect?'on':''}" data-fl="inspect">${ic('inspect','style="width:16px;height:16px"')}Pick</button>${S.vision!=='none'?`<button class="ch on" data-fl="vision">${esc(S.vision)} ✕</button>`:''}${S.layout==='focus'&&panes.length>1?`<span class="sep"></span><select class="in" id="focussel" aria-label="Pane to show" style="width:auto;height:28px">${panes.map(p=>`<option value="${p.key}"${p.key===S.active?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`:''}`;
+  f.innerHTML=`<span class="lbl">Sync</span>${ch('scroll','Scroll')}${ch('click','Clicks')}${ch('input','Typing')}<span class="sep"></span><button class="ch" data-fl="scheme" title="Cycle color scheme">${ic(S.scheme==='dark'?'moon':S.scheme==='light'?'sun':'auto','style="width:16px;height:16px"')}${S.scheme?S.scheme[0].toUpperCase()+S.scheme.slice(1):'System'}</button><button class="ch ${S.inspect?'on':''}" data-fl="inspect">${ic('inspect','style="width:16px;height:16px"')}Pick</button>${S.vision!=='none'?`<button class="ch on" data-fl="vision">${esc(S.vision)} ✕</button>`:''}${S.net.mode!=='none'?`<button class="ch on" data-fl="net" title="Stop throttling">${esc(NET[S.net.mode].n)} ✕</button>`:''}${S.layout==='focus'&&panes.length>1?`<span class="sep"></span><select class="in" id="focussel" aria-label="Pane to show" style="width:auto;height:28px">${panes.map(p=>`<option value="${p.key}"${p.key===S.active?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`:''}`;
   const fs=$('#focussel');if(fs)fs.onchange=()=>{S.active=fs.value;markActive();S.fit=true;fit();renderPanes()};
   const all=S.sync.scroll&&S.sync.click&&S.sync.input,any=S.sync.scroll||S.sync.click||S.sync.input;const b=$('#b-sync');b.classList.toggle('on',any);b.querySelector('.hide-m').textContent=all?'Synced':any?'Partly synced':'Not synced'}
-$('#float').addEventListener('click',e=>{const s=e.target.closest('[data-sync]');if(s){S.sync[s.dataset.sync]=!S.sync[s.dataset.sync];renderFloat();return}const f=e.target.closest('[data-fl]');if(!f)return;if(f.dataset.fl==='scheme'){S.scheme=S.scheme===null?'dark':S.scheme==='dark'?'light':null;sendEmu();renderFloat();if(S.tab==='view')renderSide()}if(f.dataset.fl==='inspect')toggleInspect();if(f.dataset.fl==='vision'){S.vision='none';renderPanes();renderFloat();if(S.tab==='view')renderSide()}});
+$('#float').addEventListener('click',e=>{const s=e.target.closest('[data-sync]');if(s){S.sync[s.dataset.sync]=!S.sync[s.dataset.sync];renderFloat();return}const f=e.target.closest('[data-fl]');if(!f)return;if(f.dataset.fl==='scheme'){S.scheme=S.scheme===null?'dark':S.scheme==='dark'?'light':null;sendEmu();renderFloat();if(S.tab==='view')renderSide()}if(f.dataset.fl==='inspect')toggleInspect();if(f.dataset.fl==='net')setNet('none');if(f.dataset.fl==='vision'){S.vision='none';renderPanes();renderFloat();if(S.tab==='view')renderSide()}});
 function renderUrl(){$('#url').value=S.route==='custom'?'local://your-page.html':isLive(S.route)?S.route:HOST+S.route;$('#b-back').disabled=S.hi<=0;$('#b-fwd').disabled=S.hi>=S.hist.length-1;renderTabs()}
 $('#urlform').addEventListener('submit',e=>{e.preventDefault();let v=$('#url').value.trim();$('#url').blur();
   if(DESK&&v&&!v.startsWith(HOST)&&!v.startsWith('/')){go(toURL(v));return}
@@ -1750,7 +2030,7 @@ function cmds(){const c=[];const A=(l,g,f)=>c.push({l,g,f});
   A('New tab','Tabs',()=>newTab());A('Close tab','Tabs',()=>closeTab(CUR));if(TABS.length>1)A('Next tab','Tabs',()=>switchTab((CUR+1)%TABS.length));A('Settings','YLLW',()=>openSettings());A('Take the tour','YLLW',()=>startTour());if(UPD)A('Check for updates','YLLW',()=>{UPD.check();openSettings()});if(DESK&&CFG.home)A('Go to home page','Navigate',()=>go(toURL(CFG.home)));
   A('Theme tokens','Panels',()=>openTab('tokens',true));A('View and emulation','Panels',()=>openTab('view',true));A('Accessibility checks','Panels',()=>openTab('a11y',true));A('Devices','Panels',()=>openTab('devices',true));
   A('Check contrast','Accessibility',()=>{openTab('a11y',true);doCmd('scan')});A((S.focus?'Hide':'Show')+' focus order','Accessibility',()=>{S.focus=!S.focus;each({c:'focus',on:S.focus});renderSide()});
-  [['outline','Outline every element'],['grid','Layout grid'],['base','Baseline grid'],['rulers','Rulers']].forEach(([k,l])=>A((S.ov[k]?'Hide ':'Show ')+l.toLowerCase(),'Overlays',()=>{S.ov[k]=!S.ov[k];sendOverlays();renderSide()}));
+  [['outline','Outline every element'],['grid','Layout grid'],['base','Baseline grid'],['rulers','Rulers and guides']].forEach(([k,l])=>A((S.ov[k]?'Hide ':'Show ')+l.toLowerCase(),'Overlays',()=>{S.ov[k]=!S.ov[k];sendOverlays();renderSide()}));
   [[null,'System'],['light','Light'],['dark','Dark']].forEach(([v,l])=>A('Color scheme: '+l,'Emulate',()=>{S.scheme=v;sendEmu();renderFloat();renderSide()}));
   A((S.motion?'Allow':'Reduce')+' motion','Emulate',()=>{S.motion=!S.motion;sendEmu();renderSide()});
   [['none','Normal vision'],['protan','Protanopia'],['deutan','Deuteranopia'],['tritan','Tritanopia'],['achro','Achromatopsia'],['blur','Blurred vision']].forEach(([v,l])=>A('Vision: '+l,'Emulate',()=>{S.vision=v;renderPanes();renderFloat();renderSide()}));
@@ -1758,6 +2038,9 @@ function cmds(){const c=[];const A=(l,g,f)=>c.push({l,g,f});
   PRESETS.forEach(p=>A('Add '+p.name+' ('+p.w+'×'+p.h+')','Devices',()=>{panes.push(mkPane(p));S.fit=true;fit();renderPanes();renderSide()}));
   [['row','Layout: side by side'],['grid','Layout: grid'],['focus','Layout: focus one pane']].forEach(([v,l])=>A(l,'Layout',()=>{S.layout=v;S.fit=true;fit();renderPanes()}));
   A('Zoom to fit','Layout',()=>{S.fit=true;fit();renderPanes()});
+  A('Run audit','Tools',()=>runAudit());A('Show storage','Tools',()=>doCmd('storage'));A('Design DNA','Tools',()=>{S.dock='dna';S.dockOpen=true;renderDock();loadDNA()});A('Find components','Tools',()=>{S.dock='comps';S.dockOpen=true;renderDock();loadComps()});A('Playground','Tools',()=>{S.dock='play';S.dockOpen=true;renderDock()});A('Bookmarks','Tools',()=>{S.dock='bm';S.dockOpen=true;renderDock()});A('Bookmark this page','Tools',()=>addBM({type:'link',name:S.meta&&S.meta.title||hostOf(curURL()),url:curURL()}));
+  Object.keys(NET).filter(k=>k!=='custom').forEach(k=>A('Network: '+NET[k].n,'Network',()=>setNet(k)));
+  A((S.ov.gridflex?'Hide':'Show')+' grid and flex outlines','Overlays',()=>{S.ov.gridflex=!S.ov.gridflex;sendOverlays();renderSide()});if(S.ov.guides.v.length+S.ov.guides.h.length)A('Clear guides','Overlays',()=>doCmd('guidesclear'));
   A('Capture all panes','Capture',()=>capture(panes));
   if(DESK)panes.filter(p=>!p.engine).forEach(p=>A('Open DevTools for '+p.name,'Inspect',()=>devtools(p)));
   Object.keys(ROUTES).forEach(r=>A('Open '+HOST+r,'Navigate',()=>go(r)));A('Load your own HTML','Navigate',openPaste);
@@ -1795,6 +2078,9 @@ function doCmd(a){
   if(a==='xbtwins'){const base=panes.filter(p=>!p.engine);base.forEach(p=>['firefox','webkit'].forEach(e=>panes.push(mkPane({name:p.name,w:p.w,h:p.h,type:p.type,pid:p.pid,rot:p.rot,fin:p.fin,engine:e}))));S.fit=true;fit();renderPanes();toast('Added '+base.length*2+' engine panes')}
   if(a==='scan'){const p=panes.find(x=>x.key===S.active&&x.ready)||panes.find(x=>x.ready);if(p){send(p,{c:'scan'});toast('Checking '+p.name)}}
   if(a==='ovclear'){S.overlay.src=null;renderPanes();renderSide()}
+  if(a==='guidesclear'){S.ov.guides={v:[],h:[]};sendOverlays();renderSide()}
+  if(a==='audit')runAudit();
+  if(a==='storage'){S.dock='storage';S.dockOpen=true;renderDock();loadStor()}
 }
 function handleKey(e){const meta=e.metaKey||e.ctrlKey,k=(e.key||'').toLowerCase();
   if(DESK&&e.key==='F12'){e.preventDefault();const p=panes.find(x=>x.key===S.active);if(p)devtools(p);return}
@@ -1910,27 +2196,43 @@ async function openSettings(){
 $('#b-set').onclick=()=>openSettings();$('#b-theme').onclick=toggleTheme;
 
 // ---------- first-run tour ----------
+function tourDock(k){S.dock=k;S.dockOpen=true;renderDock();if(k==='storage')loadStor();if(k==='dna'&&!S.dna)loadDNA();if(k==='comps'&&!S.comps)loadComps()}
 const TOUR=[
-  {t:'Welcome to YLLW',b:'Your page runs on several devices side by side, and you can restyle it right in the browser. This quick tour shows the main parts.'},
+  {t:'Welcome to YLLW',b:'Your page runs on several devices side by side, and you can restyle and test it right in the browser. This tour walks through every tool. Use the arrow keys to move, or skip and replay it any time from Settings.'},
   {s:'#canvas',t:'Every screen at once',b:'Each pane is a real device size. Scroll, click or type in one and the others follow while <b>Synced</b> is on. Zoom with − and +, or Fit to see them all.'},
   {s:'#tabs',t:'Tabs',b:'Each tab is its own workspace with its own address, layout, devices and style edits. <kbd>Ctrl T</kbd> opens one with your home page, <kbd>Ctrl W</kbd> closes it, and you can drag tabs to reorder them. They come back when you reopen YLLW.'},
   {s:'#layouts',t:'Layout presets',b:'Switch to phones, tablets, desktops, the page’s own breakpoints, light and dark, or the iPhone Duo folded and open. Save your own set from here too.'},
-  {s:'.rail [data-tab="devices"]',t:'Devices',b:'Add or remove devices, from iPhone SE to iPhone 17 Pro Max and the Duo, and turn device frames on or off. Rotate or resize one pane from its header.'},
+  {s:'.rail [data-tab="devices"]',go:()=>openTab('devices',true),t:'Devices',b:'Add or remove devices, from iPhone SE to iPhone 17 Pro Max and the Duo, and turn device frames on or off. Rotate or resize one pane from its header.'},
   {s:'#b-inspect',t:'Pick an element',b:'Click this, then click anything in a pane. The Style panel opens with its font, colors, spacing, flexbox and every other property. Drag the handles on the page to resize it.'},
-  {s:'#side',t:'Style panel',b:'<b>Design</b> and <b>Code</b> stay in sync. Force <b>:hover</b> or <b>:focus</b> to style those states. <b>Export</b> saves your changes as CSS, merged into your own stylesheet.'},
-  {s:'.rail [data-tab="browsers"]',t:'Other browsers',b:DESK?'Open Firefox and WebKit (Safari’s engine) next to Chromium, and run the compatibility check to see what each engine doesn’t support.':'In the desktop app you can open Firefox and WebKit panes and run a compatibility check across engines.'},
-  {s:'#b-dock',t:'Console and dev panel',b:'Logs from every pane, tagged by device, plus your live CSS. Drag the top edge of the console or the left edge of the side panel to resize them.'+(DESK?' <kbd>F12</kbd> opens DevTools for a pane.':'')},
-  {s:'#b-set',t:'Settings',b:'Search engine, home page, theme, downloads, browsing data and updates live here. You can replay this tour from Settings. <kbd>Ctrl K</kbd> opens the command palette.'}];
-let tourI=0;
-function startTour(){endTour(true);tourI=0;if(!S.side){S.side=true;renderSide()}const t=document.createElement('div');t.className='tour';t.id='tour';t.setAttribute('role','dialog');t.setAttribute('aria-modal','true');t.setAttribute('aria-labelledby','tour-h');
+  {s:'.rail [data-tab="style"]',go:()=>openTab('style',true),t:'Style panel',b:'<b>Design</b> and <b>Code</b> stay in sync. Force <b>:hover</b> or <b>:focus</b> to style those states. <b>Export</b> saves your changes as CSS, merged into your own stylesheet.'},
+  {s:'.rail [data-tab="tokens"]',go:()=>openTab('tokens',true),t:'Theme tokens',b:'The colors, fonts and other CSS variables the page defines. Change one and every pane restyles at once, and your edits stay when you switch layouts.'},
+  {s:'[data-tour="emu"]',go:()=>openTab('view',true),t:'Emulation',b:'Force light or dark, reduced motion or a touch cursor, and see the page through color blindness or blurred vision. <b>Design overlay</b> lays a mockup image over every pane.'},
+  {s:'[data-tour="net"]',go:()=>openTab('view',true),t:'Network throttling',b:'Load every pane on Fast 4G, Fast 3G, Slow 3G or offline, or set your own speed.'+(DESK?' Firefox and WebKit panes get the delay and offline mode but no speed cap.':' Throttling works in the desktop app.')},
+  {s:'[data-tour="overlays"]',go:()=>openTab('view',true),t:'Overlays',b:'Outline every element, show a layout or baseline grid, or outline grid and flex containers with their tracks and gaps. Turn on rulers and drag guides out of them, and the guides show in every pane.'},
+  {s:'.rail [data-tab="a11y"]',go:()=>openTab('a11y',true),t:'Accessibility',b:'Checks text contrast against WCAG AA and runs quick page checks, then shows the focus order and heading outline. Click a contrast issue to select it and fix it in the Style panel.'},
+  {s:'.rail [data-tab="browsers"]',go:()=>openTab('browsers',true),t:'Other browsers',b:DESK?'Open Firefox and WebKit (Safari’s engine) next to Chromium, and run the compatibility check to see what each engine doesn’t support.':'In the desktop app you can open Firefox and WebKit panes and run a compatibility check across engines.'},
+  {s:'.rail [data-tab="project"]',go:()=>openTab('project',true),t:'Projects',b:DESK?'Open a project folder to run its dev command, load it in every pane and save your style edits back into its CSS, SCSS and component files.':'In the desktop app you can open a project folder, run its dev command and save style edits back into its files.'},
+  {s:'#dock',go:()=>tourDock('console'),t:'Console, CSS and social preview',b:'Logs from every pane, tagged by device, your live CSS changes, and how the page looks when shared. Drag the top edge to resize this panel.'+(DESK?' <kbd>F12</kbd> opens DevTools for a pane.':'')},
+  {s:'#dock',go:()=>tourDock('audit'),t:'Audits',b:'Scores each pane for performance, accessibility, best practices and SEO, with the findings behind each score. These are YLLW’s own checks modelled on Lighthouse. Running one reloads every pane.'},
+  {s:'#dock',go:()=>tourDock('storage'),t:'Storage',b:'Cookies, localStorage and sessionStorage for every pane, side by side. Edit a value, add one, delete one or clear it all.'},
+  {s:'#dock',go:()=>tourDock('dna'),t:'Design DNA',b:'The page’s colors, fonts, type scale, spacing, radii and shadows on one sheet. Click a swatch to copy it, or export everything as CSS tokens or JSON.'},
+  {s:'#dock',go:()=>tourDock('comps'),t:'Components',b:'Finds patterns the page repeats, like cards or list items. Pick one to outline every copy in every pane, or copy its HTML.'},
+  {s:'#dock',go:()=>tourDock('play'),t:'Playground',b:'Write HTML and CSS and they appear in every pane as you type. JavaScript runs when you press Run or <kbd>Ctrl Enter</kbd>. Reset takes it all back out.'},
+  {s:'#dock',go:()=>tourDock('bm'),t:'Bookmarks',b:'Keep snippets, components, design sheets and pages. They stay after a restart, get tagged with the open project, and export or import as a file.'},
+  {s:'#b-shotall',t:'Capture',b:'Save a screenshot of every pane at once. Each pane’s header has its own camera too.'},
+  {s:'#b-theme',t:'Light and dark',b:'Switch YLLW between light and dark. In Settings you can also have it match your system.'},
+  {s:'#canvas',t:'Canvas color',b:'Pick the color behind the panes in Settings, under <b>Look</b>. <b>Auto</b> follows light or dark mode, or choose a preset or any color.'},
+  {s:'#b-set',t:'Settings',b:'Search engine, home page, theme, canvas color, downloads, browsing data and updates live here, and so does this tour. <kbd>Ctrl K</kbd> opens the command palette, where every tool is a few keystrokes away.'}];
+let tourI=0,tourWas=null;
+function startTour(){endTour(true);tourI=0;tourWas={tab:S.tab,side:S.side,dock:S.dock,dockOpen:S.dockOpen};if(!S.side){S.side=true;renderSide()}const t=document.createElement('div');t.className='tour';t.id='tour';t.setAttribute('role','dialog');t.setAttribute('aria-modal','true');t.setAttribute('aria-labelledby','tour-h');
   t.innerHTML='<div class="spot none"></div><div class="tc"><h3 id="tour-h"></h3><p></p><div class="tf"><span class="n"></span><button class="btn sm" data-t="skip">Skip tour</button><button class="btn sm" data-t="back">Back</button><button class="btn sm pri" data-t="next">Next</button></div></div>';
   document.body.appendChild(t);t.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=b.dataset.t;if(a==='skip')endTour();if(a==='back'&&tourI>0){tourI--;tourStep()}if(a==='next'){if(tourI>=TOUR.length-1)endTour();else{tourI++;tourStep()}}});
   t.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();endTour()}if(e.key==='ArrowRight'&&tourI<TOUR.length-1){tourI++;tourStep()}if(e.key==='ArrowLeft'&&tourI>0){tourI--;tourStep()}});
   tourStep()}
-function tourStep(){const t=$('#tour');if(!t)return;const st=TOUR[tourI],spot=t.querySelector('.spot'),c=t.querySelector('.tc');
+function tourStep(){const t=$('#tour');if(!t)return;const st=TOUR[tourI],spot=t.querySelector('.spot'),c=t.querySelector('.tc');if(st.go)try{st.go()}catch(e){}
   t.querySelector('h3').textContent=st.t;t.querySelector('p').innerHTML=st.b;t.querySelector('.n').textContent=(tourI+1)+' of '+TOUR.length;
   t.querySelector('[data-t="back"]').disabled=tourI===0;t.querySelector('[data-t="next"]').textContent=tourI===TOUR.length-1?'Done':'Next';
-  const el=st.s&&$(st.s),r=el&&el.offsetParent!==null&&el.getBoundingClientRect();
+  const el=st.s&&$(st.s);if(el&&el.closest('#sidebody'))el.scrollIntoView({block:'nearest'});const r=el&&el.offsetParent!==null&&el.getBoundingClientRect();
   const cw=Math.min(340,innerWidth-24),chh=c.offsetHeight||170,pad=12;
   if(!r||!r.width){spot.classList.add('none');c.style.left=Math.round((innerWidth-cw)/2)+'px';c.style.top=Math.round(innerHeight*.3)+'px'}
   else{spot.classList.remove('none');const big=r.width>innerWidth*.5&&r.height>innerHeight*.5,g=big?-8:4;
@@ -1941,11 +2243,11 @@ function tourStep(){const t=$('#tour');if(!t)return;const st=TOUR[tourI],spot=t.
     else{x=r.left+r.width/2-cw/2;y=r.bottom+pad*2;if(y+chh>innerHeight-8)y=r.top-chh-pad*2}
     c.style.left=Math.round(Math.max(12,Math.min(innerWidth-cw-12,x)))+'px';c.style.top=Math.round(Math.max(60,Math.min(innerHeight-chh-12,y)))+'px'}
   t.querySelector('[data-t="next"]').focus()}
-function endTour(silent){const t=$('#tour');if(t)t.remove();if(!silent&&!CFG.toured){CFG.toured=true;saveCfg()}}
+function endTour(silent){const t=$('#tour');if(t)t.remove();if(tourWas){const w=tourWas;tourWas=null;S.tab=w.tab;S.side=w.side;S.dock=w.dock;S.dockOpen=w.dockOpen;renderSide();renderDock()}if(!silent&&!CFG.toured){CFG.toured=true;saveCfg()}}
 addEventListener('resize',()=>{if($('#tour'))tourStep()});
 
 // ---------- tabs: each one is a whole workspace ----------
-const TK=['route','custom','hist','hi','zoom','fit','layout','lay','active','sel','selPane','selector','edits','tokens','info','meta','heads','bps','tokenList','colors','states','bp','compat','codeOwn','loadAt','logs','scan','undo','redo','overlay','wantRender'];
+const TK=['route','custom','hist','hi','zoom','fit','layout','lay','active','sel','selPane','selector','edits','tokens','info','meta','heads','bps','tokenList','colors','states','bp','compat','codeOwn','loadAt','logs','scan','undo','redo','overlay','wantRender','aud','stor','dna','comps','compSel'];
 const TDEF=JSON.parse(JSON.stringify(TK.reduce((o,k)=>(o[k]=S[k]===undefined?null:S[k],o),{})));
 const TABS_KEY='milkcrate.tabs';
 let TABS=[],CUR=0,tseq=0,dragTab=-1;

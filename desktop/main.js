@@ -20,6 +20,12 @@ const CDP_ALLOWED = new Set([
   'Emulation.setTouchEmulationEnabled',
   'Emulation.setDeviceMetricsOverride',
   'Emulation.setPageScaleFactor',
+  'Network.enable',
+  'Network.emulateNetworkConditions',
+  'Network.getCookies',
+  'Network.setCookie',
+  'Network.deleteCookies',
+  'Network.clearBrowserCookies',
 ]);
 const PERMS_ALLOWED = new Set(['fullscreen', 'clipboard-sanitized-write']);
 
@@ -70,6 +76,9 @@ const xb = (name, fn) => ipcMain.handle('mc:xb:' + name, async (e, ...a) => {
   return fn(...a);
 });
 xb('status', () => engines.status());
+xb('net', (k, o) => engines.net(k, {
+  offline: !!(o && o.offline), latency: Math.max(0, Math.min(10000, (o && o.latency) | 0)),
+}));
 xb('install', (which) => engines.install(Array.isArray(which) ? which : null));
 xb('open', (k, o) => {
   if (!o || !['firefox', 'webkit', 'chromium'].includes(o.engine)) throw new Error('Unknown engine');
@@ -78,6 +87,7 @@ xb('open', (k, o) => {
     engine: o.engine, w: Math.max(200, Math.min(3840, o.w | 0)), h: Math.max(200, Math.min(3000, o.h | 0)),
     mobile: !!o.mobile, type: String(o.type || ''), scheme: o.scheme === 'dark' || o.scheme === 'light' ? o.scheme : null,
     motion: !!o.motion, bridge: String(o.bridge || ''), url: o.url, html: o.html, path: o.path,
+    net: o.net ? { offline: !!o.net.offline, latency: Math.max(0, Math.min(10000, o.net.latency | 0)) } : null,
   });
 });
 xb('goto', (k, o) => engines.goto(k, o || {}));

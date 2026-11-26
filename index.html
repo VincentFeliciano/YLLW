@@ -58,6 +58,16 @@ kbd{font-family:var(--mono);font-size:12px;padding:1px 5px;border-radius:5px;bac
 .stage.focus .pane:not(.act){display:none}
 .stage.focus{justify-content:center}
 .stage.row{display:flex;gap:26px;align-items:flex-start;min-height:0}
+.stage.free{display:block;position:relative;width:auto;min-width:100%}
+.stage.free>.pane{position:absolute}
+.stage.free>.pane.act{z-index:2}
+.stage.free>.pane.mv{z-index:3}
+.stage.free>.add{position:absolute}
+.stage.free .ph{cursor:grab;touch-action:none}
+.stage.free .ph button{cursor:pointer}
+.stage.free>.pane.mv .ph{cursor:grabbing}
+body.pdrag iframe,body.pdrag webview,body.pdrag .xbcap{pointer-events:none}
+body.pdrag{cursor:grabbing;user-select:none}
 .pane{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
 .pane.framed{gap:16px}
 .ph{display:flex;align-items:center;gap:4px;height:26px;color:var(--mut);white-space:nowrap;align-self:stretch;overflow:hidden}
@@ -481,6 +491,7 @@ textarea.code-ed{width:100%;min-height:170px;height:auto;padding:9px 10px;resize
       <button data-lay="row" title="Side by side" data-k="row"></button>
       <button data-lay="grid" title="Wrap into a grid" data-k="grid"></button>
       <button data-lay="focus" title="Focus one pane" data-k="focus"></button>
+      <button data-lay="free" title="Free: drag panes anywhere by their name bar" data-k="free"></button>
     </div>
     <div class="seg zoomg" role="group" aria-label="Zoom">
       <button id="z-out" aria-label="Zoom out">−</button><span class="zoom" id="zoomv">50%</span><button id="z-in" aria-label="Zoom in">+</button><button id="z-fit" title="Fit all panes" data-k="fit"></button>
@@ -721,7 +732,7 @@ var g=ovEl('grid','position:fixed;inset:0;display:none;');if(ov.grid){var cols=i
 var b=ovEl('base','position:fixed;inset:0;display:none;');b.style.display=ov.base?'block':'none';b.style.backgroundImage='repeating-linear-gradient(to bottom,rgba(0,170,255,.28) 0 1px,transparent 1px '+(ov.baseSize||8)+'px)';
 if(ov.rulers)rulers();['rt','rl'].forEach(function(n){var e=ovEls[n];if(!e)return;e.style.display=ov.rulers?'block':'none';e.style.pointerEvents=ov.rulers?'auto':'none';e.style.cursor=n==='rt'?'ns-resize':'ew-resize'});
 if(!gdrag&&ov.guides)G={v:(ov.guides.v||[]).slice(),h:(ov.guides.h||[]).slice()};guidesDraw();gfAt=-1e9;gridFlex();
-style('dbx-touch',ov.touch?'html,html *{cursor:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27rgba(120,120,130,.35)%27 stroke=%27white%27 stroke-width=%272%27/%3E%3C/svg%3E") 16 16,auto!important}':'')}
+style('dbx-touch',ov.touch?'html,html *{cursor:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27rgba(120,120,130,.35)%27 stroke=%27white%27 stroke-width=%272%27/%3E%3C/svg%3E") 16 16,auto!important}html,body,body *{-webkit-user-select:none;user-select:none}input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text}a,img{-webkit-user-drag:none}':'')}
 function audit(){var nav=null,t=performance.timing||{};try{nav=performance.getEntriesByType('navigation')[0]}catch(e){}
 var fe=null;try{fe=performance.getEntriesByName('first-contentful-paint')[0]}catch(e){}var fcp=fe?fe.startTime:null;
 var load=nav?(nav.loadEventEnd||nav.domContentLoadedEventEnd):(t.loadEventEnd&&t.navigationStart?t.loadEventEnd-t.navigationStart:null);
@@ -790,6 +801,22 @@ if(g){var k=g.getAttribute('data-g');gdrag={a:k[0],i:+k.slice(1)}}else if(top){G
 addEventListener('mousemove',function(e){if(!gdrag)return;e.preventDefault();e.stopPropagation();G[gdrag.a][gdrag.i]=Math.round(gdrag.a==='v'?e.clientX:e.clientY+scrollY);guidesDraw()},true);
 addEventListener('mouseup',function(e){if(!gdrag)return;e.preventDefault();e.stopPropagation();if(gdrag.a==='v'?e.clientX<18:e.clientY<18)G[gdrag.a].splice(gdrag.i,1);gdrag=null;guidesDraw();P({t:'guides',g:{v:G.v.slice(),h:G.h.slice()}})},true);
 addEventListener('click',function(e){if(!ov.rulers)return;var t=e.target;if((t.closest&&t.closest('[data-g]'))||onRuler(t,'rt')||onRuler(t,'rl')){e.preventDefault();e.stopPropagation()}},true);
+// touch mode: drag with the mouse to scroll like a finger, with momentum
+var TD=null,TF=0,TSup=0;
+function tFormy(t){return t&&t.closest&&t.closest('input,textarea,select,option,[contenteditable],video,audio')}
+function tRoot(el){return el===D.scrollingElement||el===H||el===D.body}
+function tBox(el,dx,dy){var vert=Math.abs(dy)>=Math.abs(dx);for(;el&&el.nodeType===1&&!tRoot(el);el=el.parentElement){var cs=getComputedStyle(el);if(vert?(/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1):(/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1))return el}return D.scrollingElement||H}
+function tBy(el,dx,dy){if(tRoot(el))scrollBy(dx,dy);else{el.scrollLeft+=dx;el.scrollTop+=dy}}
+function tStop(){if(TF){clearTimeout(TF);TF=0}}
+function tFling(el,vx,vy){tStop();var last=now();(function step(){var t=now(),dt=Math.min(40,t-last);last=t;tBy(el,vx*dt,vy*dt);var k=Math.pow(.95,dt/16);vx*=k;vy*=k;TF=Math.abs(vx)+Math.abs(vy)>.03?setTimeout(step,16):0})()}
+function tEnd(){var d=TD;TD=null;if(!d||!d.moved)return;TSup=now();var t=now(),v=d.v.filter(function(s){return t-s[0]<100});if(!v.length||t-v[v.length-1][0]>80)return;var span=Math.max(16,t-v[0][0]+16),sx=0,sy=0;v.forEach(function(s){sx+=s[1];sy+=s[2]});var vx=-sx/span,vy=-sy/span,sp=Math.sqrt(vx*vx+vy*vy);if(sp<.15)return;if(sp>6){vx*=6/sp;vy*=6/sp}tFling(d.el,vx,vy)}
+addEventListener('mousedown',function(e){tStop();TD=null;if(!ov.touch||inspect||e.button!==0)return;var t=e.target;if(own(t)||tFormy(t))return;if(ov.rulers&&((t.closest&&t.closest('[data-g]'))||onRuler(t,'rt')||onRuler(t,'rl')))return;TD={x:e.clientX,y:e.clientY,sx:e.screenX,sy:e.screenY,lx:e.clientX,ly:e.clientY,t0:e.target,el:null,moved:false,v:[]}},true);
+addEventListener('mousemove',function(e){if(!TD)return;if(!(e.buttons&1)){TD=null;return}var dx=e.clientX-TD.lx,dy=e.clientY-TD.ly;if(!TD.moved){if(Math.abs(e.screenX-TD.sx)+Math.abs(e.screenY-TD.sy)<6&&Math.abs(e.clientX-TD.x)+Math.abs(e.clientY-TD.y)<40)return;TD.moved=true;TD.el=tBox(TD.t0,TD.x-e.clientX,TD.y-e.clientY);dx=e.clientX-TD.x;dy=e.clientY-TD.y}e.preventDefault();e.stopPropagation();tBy(TD.el,-dx,-dy);TD.v.push([now(),dx,dy]);if(TD.v.length>20)TD.v.shift();TD.lx=e.clientX;TD.ly=e.clientY},true);
+addEventListener('mouseup',function(){if(TD)tEnd()},true);
+D.addEventListener('mouseleave',function(){TD=null});addEventListener('blur',function(){TD=null});
+addEventListener('click',function(e){if(TSup&&now()-TSup<400){TSup=0;e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('dragstart',function(e){if(ov.touch)e.preventDefault()},true);
+addEventListener('wheel',tStop,{passive:true});
 function visEls(max){var out=[],all=D.body?D.body.getElementsByTagName('*'):[];for(var i=0;i<all.length&&out.length<(max||4000);i++){var el=all[i];if(own(el)||/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|META|LINK|BR)$/.test(el.tagName))continue;var r=el.getBoundingClientRect();if(!r.width&&!r.height)continue;out.push(el)}return out}
 function dna(){var C={},F={},Z={},SP={},R={},SD={},LH={},W={},bump=function(o,k,n){if(k==null||k==='')return;o[k]=(o[k]||0)+(n||1)};
 var hasText=function(el){for(var n=el.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim())return true;return false};
@@ -911,7 +938,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const IC={folder:'<path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',frame:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5h3"/>',export:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',handles:'<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/>',back:'<path d="M15 18l-6-6 6-6"/>',fwd:'<path d="M9 18l6-6-6-6"/>',reload:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>',sync:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',row:'<rect x="3" y="5" width="5" height="14" rx="1"/><rect x="10" y="5" width="5" height="14" rx="1"/><rect x="17" y="5" width="4" height="14" rx="1"/>',grid:'<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',focus:'<rect x="6" y="3" width="12" height="18" rx="2"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',inspect:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h4"/><path d="M11 11l9 3.5-3.8 1.4L14.5 20z"/>',style:'<path d="M4 7V5h11v2M9.5 5v14M7 19h5"/><path d="M14 12h7M17.5 12v7"/>',tokens:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M13 21a3 3 0 0 1-1-5.8c1-.4 2-.2 2.5-1"/>',view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',a11y:'<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5l-3 5.5M12 14.5l3 5.5"/>',devices:'<rect x="2" y="5" width="13" height="10" rx="1.5"/><path d="M6 19h5"/><rect x="17" y="8" width="5" height="11" rx="1"/>',console:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',rot:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><rect x="8" y="12" width="8" height="9" rx="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',plus:'<path d="M12 5v14M5 12h14"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'};
+const IC={folder:'<path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',frame:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5h3"/>',export:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',handles:'<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/>',back:'<path d="M15 18l-6-6 6-6"/>',fwd:'<path d="M9 18l6-6-6-6"/>',reload:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>',sync:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',row:'<rect x="3" y="5" width="5" height="14" rx="1"/><rect x="10" y="5" width="5" height="14" rx="1"/><rect x="17" y="5" width="4" height="14" rx="1"/>',grid:'<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',focus:'<rect x="6" y="3" width="12" height="18" rx="2"/>',free:'<rect x="3" y="4" width="7" height="10" rx="1"/><rect x="13" y="9" width="8" height="11" rx="1"/><path d="M15 3h5v4"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',inspect:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h4"/><path d="M11 11l9 3.5-3.8 1.4L14.5 20z"/>',style:'<path d="M4 7V5h11v2M9.5 5v14M7 19h5"/><path d="M14 12h7M17.5 12v7"/>',tokens:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M13 21a3 3 0 0 1-1-5.8c1-.4 2-.2 2.5-1"/>',view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',a11y:'<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5l-3 5.5M12 14.5l3 5.5"/>',devices:'<rect x="2" y="5" width="13" height="10" rx="1.5"/><path d="M6 19h5"/><rect x="17" y="8" width="5" height="11" rx="1"/>',console:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',rot:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><rect x="8" y="12" width="8" height="9" rx="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',plus:'<path d="M12 5v14M5 12h14"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'};
 const ic=(k,st='')=>`<svg class="i" viewBox="0 0 24 24" ${st}>${IC[k]||''}</svg>`;
 $$('[data-k]').forEach(b=>b.innerHTML=ic(b.dataset.k)+b.innerHTML);
 
@@ -984,7 +1011,7 @@ applyTheme();
 const UA={ios:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',ipad:'Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',android:'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36'};
 const uaFor=p=>p.type==='desktop'?'':p.type==='tablet'?UA.ipad:(/px|pixel|galaxy|android/i.test((p.pid||'')+p.name)?UA.android:UA.ios);
 const isLive=r=>/^(https?|file):/i.test(r||'');
-let kseq=0;const mkPane=p=>({key:'p'+(++kseq),name:p.name,w:p.w,h:p.h,type:p.type||'desktop',pid:p.id||p.pid||null,rot:!!p.rot,scheme:p.scheme||null,engine:DESK&&ENG[p.engine]?p.engine:null,frame:p.frame==null?null:!!p.frame,fin:typeof p.fin==='string'?p.fin.slice(0,40):null,ready:false,ifr:null,el:null,color:TAGC[(kseq-1)%TAGC.length]});
+let kseq=0;const mkPane=p=>({key:'p'+(++kseq),name:p.name,w:p.w,h:p.h,type:p.type||'desktop',pid:p.id||p.pid||null,rot:!!p.rot,scheme:p.scheme||null,engine:DESK&&ENG[p.engine]?p.engine:null,frame:p.frame==null?null:!!p.frame,fin:typeof p.fin==='string'?p.fin.slice(0,40):null,fx:Number.isFinite(p.fx)?Math.max(0,Math.min(40000,p.fx)):null,fy:Number.isFinite(p.fy)?Math.max(0,Math.min(40000,p.fy)):null,ready:false,ifr:null,el:null,color:TAGC[(kseq-1)%TAGC.length]});
 const ENG={firefox:'Firefox',webkit:'WebKit',chromium:'Chromium'};
 const S={route:'/',custom:null,hist:['/'],hi:0,sync:{scroll:true,click:true,input:true},zoom:.5,fit:true,layout:!DESK&&innerWidth<700?'focus':'row',active:null,inspect:false,sel:null,selPane:null,selector:'',scope:'all',edits:{},tokens:{},info:null,meta:{},heads:[],bps:[],tokenList:[],colors:[],ov:{outline:false,grid:false,base:false,rulers:false,gridflex:false,guides:{v:[],h:[]},baseSize:8},net:{mode:'none',down:1600,up:750,lat:300},aud:null,audBusy:false,stor:null,dna:null,comps:null,compSel:null,bmFilter:'',bmProj:false,scheme:null,motion:false,vision:'none',touch:true,frames:true,stab:'design',lay:'mix',cfilter:'',states:[],bp:'',handles:true,linkPad:false,linkMar:false,lastSpace:null,xb:{st:null,prog:null,busy:false},compat:null,codeOwn:null,loadAt:Date.now(),overlay:{src:null,op:.5,diff:false},tab:'style',side:DESK||innerWidth>820,dock:'console',dockOpen:DESK||innerWidth>820,logs:[],scan:null,showFails:false,focus:false,undo:[],redo:[]};
 let panes=['i15','mini','lap','hd'].map(id=>mkPane(PRESETS.find(p=>p.id===id)));
@@ -1059,9 +1086,29 @@ function renderPanes(){
   });
   [...st.children].forEach(c=>{if(!c.classList.contains('add')&&!panes.some(p=>p.el===c))c.remove()});
   let add=st.querySelector('.add');if(!add){add=document.createElement('button');add.className='add';add.innerHTML=ic('plus')+'<span>Add device</span>';add.onclick=()=>openTab('devices');st.appendChild(add)}
+  freePlace();
   markActive();$('#zoomv').textContent=Math.round(S.zoom*100)+'%';if(typeof renderFloat==='function'&&$('#float').innerHTML)renderFloat();
   $$('[data-lay]').forEach(b=>b.classList.toggle('on',b.dataset.lay===S.layout));
 }
+// Free layout: each pane keeps its own spot, stored at 100% zoom so zooming scales the arrangement
+const FP=28;
+function freeFill(){if(panes.every(p=>p.fx!=null&&p.fy!=null))return;const z=S.zoom||1;let right=0;panes.forEach(p=>{if(p.fx!=null&&p.fy!=null)right=Math.max(right,p.fx+geo(p,z).W/z)});panes.forEach(p=>{if(p.fx==null||p.fy==null){p.fx=right?Math.round(right+26/z):0;p.fy=0;right=p.fx+geo(p,z).W/z}})}
+function freePlace(){const st=$('#stage'),add=st.querySelector(':scope>.add'),free=S.layout==='free';
+  if(!free){panes.forEach(p=>{if(p.el){p.el.style.left='';p.el.style.top=''}});st.style.width='';st.style.height='';if(add){add.style.left='';add.style.top=''}return}
+  freeFill();const z=S.zoom;let mx=0,my=0;
+  panes.forEach(p=>{if(!p.el)return;const g=geo(p,z),x=Math.round(FP+p.fx*z),y=Math.round(FP+p.fy*z);p.el.style.left=x+'px';p.el.style.top=y+'px';mx=Math.max(mx,x+g.W);my=Math.max(my,y+g.H+34)});
+  if(add){add.style.left=(mx+26)+'px';add.style.top=FP+'px'}
+  st.style.width=(mx+26+(add?add.offsetWidth||140:0)+FP)+'px';st.style.height=(my+90)+'px'}
+function setLayout(v){if(v===S.layout)return;const was=S.layout;
+  if(v==='free'&&!panes.some(p=>p.fx!=null)){const z=S.zoom||1;panes.forEach(p=>{if(p.el&&p.el.offsetParent){p.fx=Math.max(0,Math.round((p.el.offsetLeft-FP)/z));p.fy=Math.max(0,Math.round((p.el.offsetTop-FP)/z))}})}
+  S.layout=v;if(v==='free'){S.fit=false;renderPanes();toast('Free layout: drag a pane by its name bar to move it')}else{S.fit=true;fit();renderPanes()}}
+let pdrag=null;
+$('#stage').addEventListener('pointerdown',e=>{if(S.layout!=='free'||e.button!==0)return;const ph=e.target.closest('.ph');if(!ph||e.target.closest('button,a,input,select'))return;const pe=ph.closest('.pane'),p=panes.find(x=>x.el===pe);if(!p)return;
+  e.preventDefault();pdrag={p,ph,id:e.pointerId,x:e.clientX,y:e.clientY,fx:p.fx,fy:p.fy,moved:false};try{ph.setPointerCapture(e.pointerId)}catch(_){}document.body.classList.add('pdrag');pe.classList.add('mv')});
+addEventListener('pointermove',e=>{const d=pdrag;if(!d||e.pointerId!==d.id)return;const z=S.zoom,dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.abs(dx)+Math.abs(dy)<3)return;d.moved=true;
+  d.p.fx=Math.max(0,Math.round(d.fx+dx/z));d.p.fy=Math.max(0,Math.round(d.fy+dy/z));d.p.el.style.left=Math.round(FP+d.p.fx*z)+'px';d.p.el.style.top=Math.round(FP+d.p.fy*z)+'px'});
+function pdragEnd(e){const d=pdrag;if(!d||(e&&e.pointerId!==d.id))return;pdrag=null;document.body.classList.toggle('pdrag',false);d.p.el.classList.toggle('mv',false);if(d.moved){freePlace();if(typeof saveTabs==='function')saveTabs()}}
+addEventListener('pointerup',pdragEnd);addEventListener('pointercancel',pdragEnd);addEventListener('blur',()=>pdragEnd());
 function markActive(){if(!panes.some(p=>p.key===S.active)&&panes[0])S.active=panes[0].key;panes.forEach(p=>p.el&&p.el.classList.toggle('act',p.key===S.active))}
 // size of a pane with its device frame at zoom z
 function geo(p,z){const g=geo0(p,z);if(g.fr&&p.pid==='se'){if(p.rot)g.W+=7*g.bz;else g.H+=7*g.bz;g.sr=2}return g}
@@ -1074,6 +1121,7 @@ let _sbw=null;function sbw(){if(_sbw==null){const d=document.createElement('div'
 // window sizes flipped between two zooms forever.
 function fit(){
   const c=$('#canvas'),sb=sbw(),W=c.offsetWidth-sb-56,H=c.offsetHeight-sb-56-34-60;if(!panes.length)return;
+  if(S.layout==='free'){freeFill();const ext=z=>panes.reduce((a,p)=>{const g=geo(p,z);return[Math.max(a[0],p.fx*z+g.W),Math.max(a[1],p.fy*z+g.H+34)]},[0,0]);const ad=$('#stage>.add'),aw=(ad&&ad.offsetWidth||140)+26,cw=c.offsetWidth-sb,ch=c.offsetHeight-sb;let z=1;while(z>.15){const e=ext(z);if(FP+e[0]+aw+FP<=cw&&FP+e[1]+90<=ch)break;z-=.01}S.zoom=Math.max(.15,Math.min(1,Math.floor(z*100+1e-6)/100));return}
   const list=S.layout==='focus'?panes.filter(p=>p.key===S.active):panes,gap=26;
   const fitsH=z=>Math.max(...list.map(p=>geo(p,z).H))<=H,rowW=z=>list.reduce((a,p)=>a+geo(p,z).W,0)+gap*(list.length-1);
   let z=1;while(z>.15&&!fitsH(z))z-=.01;
@@ -1579,7 +1627,7 @@ function renderLays(){const s=$('#layouts');if(!s)return;const sv=savedLays();
   s.innerHTML=`<option value="">Layouts</option><optgroup label="Built in">${LAYS.filter(l=>!l.desk||DESK).map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('')}</optgroup>${sv.length?`<optgroup label="Saved">${sv.map((l,i)=>`<option value="saved:${i}">${esc(l.name)}</option>`).join('')}</optgroup>`:''}<option value="save">Save current layout…</option>`;s.value=''}
 $('#layouts').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v==='save')openSaveLay();else if(v)applyLayout(v)});
 function openSaveLay(){openModal('Save layout',`<form id="layform" class="ctl"><input class="in" id="layname" placeholder="Name, like Checkout review" style="flex:1" maxlength="60"><button class="btn pri">Save</button></form><p class="hint">Saves these ${panes.length} panes with their sizes, engines, color schemes and frames, plus the ${esc(S.layout)} arrangement.</p>`);
-  const n=$('#layname');n.focus();$('#layform').onsubmit=e=>{e.preventDefault();const name=n.value.trim();if(!name)return toast('Give it a name');const sv=savedLays().filter(l=>l.name!==name);sv.push({name,layout:S.layout,panes:panes.map(p=>({name:p.name,w:p.w,h:p.h,type:p.type,pid:p.pid,rot:p.rot,scheme:p.scheme,engine:p.engine,frame:p.frame,fin:p.fin}))});if(storeLays(sv)){closeModal();renderLays();if(S.tab==='devices')renderSide();toast('Saved '+name)}}}
+  const n=$('#layname');n.focus();$('#layform').onsubmit=e=>{e.preventDefault();const name=n.value.trim();if(!name)return toast('Give it a name');const sv=savedLays().filter(l=>l.name!==name);sv.push({name,layout:S.layout,panes:panes.map(p=>({name:p.name,w:p.w,h:p.h,type:p.type,pid:p.pid,rot:p.rot,scheme:p.scheme,engine:p.engine,frame:p.frame,fin:p.fin,fx:p.fx,fy:p.fy}))});if(storeLays(sv)){closeModal();renderLays();if(S.tab==='devices')renderSide();toast('Saved '+name)}}}
 
 // ---------- side panel ----------
 const TITLES={style:'Style',tokens:'Theme tokens',view:'View and emulation',a11y:'Accessibility',devices:'Devices',browsers:'Other browsers',project:'Project'};
@@ -1714,7 +1762,7 @@ function sideView(){
   return`<div class="grp" data-tour="overlays"><div class="gt">Overlays</div>${chk('o-outline',S.ov.outline,'Outline every element')}${chk('o-grid',S.ov.grid,'Layout grid','12 / 8 / 4 cols')}${chk('o-base',S.ov.base,'Baseline grid',S.ov.baseSize+'px')}${chk('o-gridflex',S.ov.gridflex,'Grid and flex outlines','tracks and gaps')}${chk('o-rulers',S.ov.rulers,'Rulers and guides','drag from a ruler')}${S.ov.rulers?`<p class="hint" style="margin:4px 0 0">Drag from the top or left ruler to add a guide. Drag a guide back onto a ruler to remove it. Guides show in every pane.</p>`:''}${S.ov.guides.v.length+S.ov.guides.h.length?`<button class="btn sm" data-do="guidesclear" style="margin-top:6px">Clear ${S.ov.guides.v.length+S.ov.guides.h.length} guides</button>`:''}</div>
   ${sideNet()}
   <div class="grp" data-tour="emu"><div class="gt">Emulate</div><div class="row"><span>Scheme</span><div class="seg">${[[null,'System'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button data-scheme="${v}" class="${S.scheme===v?'on':''}">${l}</button>`).join('')}</div></div>
-  ${chk('e-motion',S.motion,'Reduced motion')}${chk('e-touch',S.touch,'Touch cursor on phones and tablets')}${chk('e-frames',S.frames,'Device frames')}
+  ${chk('e-motion',S.motion,'Reduced motion')}${chk('e-touch',S.touch,'Touch on phones and tablets','drag to scroll')}${chk('e-frames',S.frames,'Device frames')}
   <div class="row"><label for="e-vision">Vision</label>${sel('e-vision',[['none','Normal'],['protan','Protanopia (no red)'],['deutan','Deuteranopia (no green)'],['tritan','Tritanopia (no blue)'],['achro','Achromatopsia (no color)'],['blur','Blurred vision']],S.vision)}</div>
   <p class="hint" style="margin:8px 0 0">Set a scheme per pane with the sun or moon button on its header, to see light and dark side by side.</p></div>
   <div class="grp"><div class="gt">Design overlay</div><p class="hint" style="margin:0 0 8px">Lay a mockup image over every pane to check it against the build.</p><input type="file" id="ov-file" accept="image/*" class="in" style="padding:4px;height:auto">${S.overlay.src?`<div class="row"><label for="ov-op">Opacity</label><input type="range" id="ov-op" min="0" max="1" step=".05" value="${S.overlay.op}"></div>${chk('ov-diff',S.overlay.diff,'Difference blend')}<button class="btn sm" data-do="ovclear">Remove overlay</button>`:''}</div>`;
@@ -1997,7 +2045,7 @@ $('#b-back').onclick=()=>{if(S.hi>0){S.hi--;go(S.hist[S.hi],false)}};
 $('#b-fwd').onclick=()=>{if(S.hi<S.hist.length-1){S.hi++;go(S.hist[S.hi],false)}};
 $('#b-reload').onclick=()=>{loadAll();toast('Reloaded every pane')};
 $('#b-sync').onclick=()=>{const all=S.sync.scroll&&S.sync.click&&S.sync.input;S.sync={scroll:!all,click:!all,input:!all};renderFloat()};
-$$('[data-lay]').forEach(b=>b.onclick=()=>{S.layout=b.dataset.lay;S.fit=true;fit();renderPanes()});
+$$('[data-lay]').forEach(b=>b.onclick=()=>setLayout(b.dataset.lay));
 $('#z-in').onclick=()=>setZoom(S.zoom+.1);$('#z-out').onclick=()=>setZoom(S.zoom-.1);$('#z-fit').onclick=()=>{S.fit=true;fit();renderPanes()};
 $('#b-shotall').onclick=()=>capture(panes);
 $('#b-inspect').onclick=()=>toggleInspect();
@@ -2036,7 +2084,7 @@ function cmds(){const c=[];const A=(l,g,f)=>c.push({l,g,f});
   [['none','Normal vision'],['protan','Protanopia'],['deutan','Deuteranopia'],['tritan','Tritanopia'],['achro','Achromatopsia'],['blur','Blurred vision']].forEach(([v,l])=>A('Vision: '+l,'Emulate',()=>{S.vision=v;renderPanes();renderFloat();renderSide()}));
   ['scroll','click','input'].forEach(k=>A((S.sync[k]?'Stop syncing ':'Sync ')+{scroll:'scroll',click:'clicks',input:'typing'}[k],'Sync',()=>{S.sync[k]=!S.sync[k];renderFloat()}));
   PRESETS.forEach(p=>A('Add '+p.name+' ('+p.w+'×'+p.h+')','Devices',()=>{panes.push(mkPane(p));S.fit=true;fit();renderPanes();renderSide()}));
-  [['row','Layout: side by side'],['grid','Layout: grid'],['focus','Layout: focus one pane']].forEach(([v,l])=>A(l,'Layout',()=>{S.layout=v;S.fit=true;fit();renderPanes()}));
+  [['row','Layout: side by side'],['grid','Layout: grid'],['focus','Layout: focus one pane'],['free','Layout: free, drag panes anywhere']].forEach(([v,l])=>A(l,'Layout',()=>setLayout(v)));if(S.layout==='free')A('Line up panes again','Layout',()=>{panes.forEach(p=>{p.fx=p.fy=null});setLayout('row');setLayout('free')});
   A('Zoom to fit','Layout',()=>{S.fit=true;fit();renderPanes()});
   A('Run audit','Tools',()=>runAudit());A('Show storage','Tools',()=>doCmd('storage'));A('Design DNA','Tools',()=>{S.dock='dna';S.dockOpen=true;renderDock();loadDNA()});A('Find components','Tools',()=>{S.dock='comps';S.dockOpen=true;renderDock();loadComps()});A('Playground','Tools',()=>{S.dock='play';S.dockOpen=true;renderDock()});A('Bookmarks','Tools',()=>{S.dock='bm';S.dockOpen=true;renderDock()});A('Bookmark this page','Tools',()=>addBM({type:'link',name:S.meta&&S.meta.title||hostOf(curURL()),url:curURL()}));
   Object.keys(NET).filter(k=>k!=='custom').forEach(k=>A('Network: '+NET[k].n,'Network',()=>setNet(k)));
@@ -2200,13 +2248,15 @@ function tourDock(k){S.dock=k;S.dockOpen=true;renderDock();if(k==='storage')load
 const TOUR=[
   {t:'Welcome to YLLW',b:'Your page runs on several devices side by side, and you can restyle and test it right in the browser. This tour walks through every tool. Use the arrow keys to move, or skip and replay it any time from Settings.'},
   {s:'#canvas',t:'Every screen at once',b:'Each pane is a real device size. Scroll, click or type in one and the others follow while <b>Synced</b> is on. Zoom with − and +, or Fit to see them all.'},
+  {s:'.top .seg[aria-label="Layout"]',t:'Arrange the panes',b:'Show the panes side by side, wrapped in a grid, or one at a time. <b>Free</b> lets you drag each pane by its name bar and put it anywhere. Each tab remembers where you put them.'},
+  {s:'#canvas',t:'Swipe like a finger',b:'With <b>Touch</b> on in View and emulation, drag inside a phone or tablet pane to scroll it like a finger swipe. Flick for momentum. A plain click still taps, and the scroll wheel still works.'},
   {s:'#tabs',t:'Tabs',b:'Each tab is its own workspace with its own address, layout, devices and style edits. <kbd>Ctrl T</kbd> opens one with your home page, <kbd>Ctrl W</kbd> closes it, and you can drag tabs to reorder them. They come back when you reopen YLLW.'},
   {s:'#layouts',t:'Layout presets',b:'Switch to phones, tablets, desktops, the page’s own breakpoints, light and dark, or the iPhone Duo folded and open. Save your own set from here too.'},
   {s:'.rail [data-tab="devices"]',go:()=>openTab('devices',true),t:'Devices',b:'Add or remove devices, from iPhone SE to iPhone 17 Pro Max and the Duo, and turn device frames on or off. Rotate or resize one pane from its header.'},
   {s:'#b-inspect',t:'Pick an element',b:'Click this, then click anything in a pane. The Style panel opens with its font, colors, spacing, flexbox and every other property. Drag the handles on the page to resize it.'},
   {s:'.rail [data-tab="style"]',go:()=>openTab('style',true),t:'Style panel',b:'<b>Design</b> and <b>Code</b> stay in sync. Force <b>:hover</b> or <b>:focus</b> to style those states. <b>Export</b> saves your changes as CSS, merged into your own stylesheet.'},
   {s:'.rail [data-tab="tokens"]',go:()=>openTab('tokens',true),t:'Theme tokens',b:'The colors, fonts and other CSS variables the page defines. Change one and every pane restyles at once, and your edits stay when you switch layouts.'},
-  {s:'[data-tour="emu"]',go:()=>openTab('view',true),t:'Emulation',b:'Force light or dark, reduced motion or a touch cursor, and see the page through color blindness or blurred vision. <b>Design overlay</b> lays a mockup image over every pane.'},
+  {s:'[data-tour="emu"]',go:()=>openTab('view',true),t:'Emulation',b:'Force light or dark or reduced motion, and see the page through color blindness or blurred vision. With <b>Touch</b> on, phone and tablet panes show a finger cursor and you drag to scroll them, with momentum. <b>Design overlay</b> lays a mockup image over every pane.'},
   {s:'[data-tour="net"]',go:()=>openTab('view',true),t:'Network throttling',b:'Load every pane on Fast 4G, Fast 3G, Slow 3G or offline, or set your own speed.'+(DESK?' Firefox and WebKit panes get the delay and offline mode but no speed cap.':' Throttling works in the desktop app.')},
   {s:'[data-tour="overlays"]',go:()=>openTab('view',true),t:'Overlays',b:'Outline every element, show a layout or baseline grid, or outline grid and flex containers with their tracks and gaps. Turn on rulers and drag guides out of them, and the guides show in every pane.'},
   {s:'.rail [data-tab="a11y"]',go:()=>openTab('a11y',true),t:'Accessibility',b:'Checks text contrast against WCAG AA and runs quick page checks, then shows the focus order and heading outline. Click a contrast issue to select it and fix it in the Style panel.'},
@@ -2253,7 +2303,7 @@ const TABS_KEY='milkcrate.tabs';
 let TABS=[],CUR=0,tseq=0,dragTab=-1;
 const freshSt=()=>{const o=JSON.parse(JSON.stringify(TDEF));o.logs=[];o.undo=[];o.redo=[];o.loadAt=Date.now();return o};
 const paneByKey=k=>{for(const t of TABS){const ps=t===TABS[CUR]?panes:t.panes||[];const p=ps.find(x=>x.key===k);if(p)return p}return panes.find(x=>x.key===k)};
-const spec=p=>({name:p.name,w:p.w,h:p.h,type:p.type,pid:p.pid,rot:p.rot,scheme:p.scheme,engine:p.engine,frame:p.frame,fin:p.fin});
+const spec=p=>({name:p.name,w:p.w,h:p.h,type:p.type,pid:p.pid,rot:p.rot,scheme:p.scheme,engine:p.engine,frame:p.frame,fin:p.fin,fx:p.fx,fy:p.fy});
 function stash(t){t.st={};TK.forEach(k=>t.st[k]=S[k]);t.panes=panes;t.firstReady=firstReady;t.title=tabTitle(t.st)}
 function tabTitle(st){if(st.meta&&st.meta.title)return String(st.meta.title).slice(0,120);const r=st.route;if(r==='custom')return 'Your page';if(isLive(r)){try{const u=new URL(r);return u.hostname.replace(/^www\./,'')||r}catch(e){return r}}return ROUTES[r]?ROUTES[r][1]:'New tab'}
 function bgPaneMsg(p,m){if(m.t==='key'&&m.key!=='F12'){handleKey({key:m.key,metaKey:m.meta,ctrlKey:false,shiftKey:m.shift,preventDefault(){},fromPane:true});return}
@@ -2311,10 +2361,10 @@ function restoreTabs(){let d=null;try{d=JSON.parse(localStorage.getItem(TABS_KEY
   d.tabs.slice(0,40).forEach(x=>{if(!x||typeof x!=='object')return;const st=freshSt();let r=typeof x.route==='string'?x.route:'/';
     if(r==='custom'&&typeof x.custom!=='string')r='/';if(r!=='custom'&&!ROUTES[r]&&!(DESK&&isLive(r)))r='/';
     st.route=r;st.hist=[r];st.hi=0;if(r==='custom')st.custom=x.custom;
-    if(['row','grid','focus'].includes(x.layout))st.layout=x.layout;if(typeof x.lay==='string')st.lay=x.lay;
+    if(['row','grid','focus','free'].includes(x.layout))st.layout=x.layout;if(typeof x.lay==='string')st.lay=x.lay;
     if(typeof x.zoom==='number')st.zoom=Math.max(.15,Math.min(1.5,x.zoom));st.fit=x.fit!==false;
     if(x.edits&&typeof x.edits==='object')st.edits=x.edits;if(x.tokens&&typeof x.tokens==='object')st.tokens=x.tokens;
-    const sp=(Array.isArray(x.panes)?x.panes:[]).filter(p=>p&&+p.w>=200&&+p.h>=200&&(!p.engine||DESK)).slice(0,24).map(p=>({name:String(p.name||'Device').slice(0,60),w:+p.w,h:+p.h,type:['phone','tablet','desktop'].includes(p.type)?p.type:'desktop',pid:p.pid||null,rot:!!p.rot,scheme:p.scheme==='dark'||p.scheme==='light'?p.scheme:null,engine:p.engine||null,frame:p.frame==null?null:!!p.frame,fin:typeof p.fin==='string'?p.fin.slice(0,40):null}));
+    const sp=(Array.isArray(x.panes)?x.panes:[]).filter(p=>p&&+p.w>=200&&+p.h>=200&&(!p.engine||DESK)).slice(0,24).map(p=>({name:String(p.name||'Device').slice(0,60),w:+p.w,h:+p.h,type:['phone','tablet','desktop'].includes(p.type)?p.type:'desktop',pid:p.pid||null,rot:!!p.rot,scheme:p.scheme==='dark'||p.scheme==='light'?p.scheme:null,engine:p.engine||null,frame:p.frame==null?null:!!p.frame,fin:typeof p.fin==='string'?p.fin.slice(0,40):null,fx:+p.fx,fy:+p.fy}));
     TABS.push({id:++tseq,st,panes:null,stage:null,spec:sp.length?sp:null,title:typeof x.title==='string'?x.title.slice(0,120):''})});
   if(!TABS.length)return false;CUR=Math.max(0,Math.min(TABS.length-1,+d.cur||0));
   if(!TABS[CUR].spec&&!layoutOK(CFG.layout))TABS[CUR].spec=LAYS[0].ids.map(id=>PRESETS.find(p=>p.id===id));return true}
@@ -2330,7 +2380,7 @@ initTabs();
 if(DESK&&milkDesktop.prefs)milkDesktop.prefs().then(pr=>{const v=pr&&pr.version;if(!v)return;const was=CFG.lastVersion;if(was!==v){CFG.lastVersion=v;saveCfg();if(was||CFG.toured)setTimeout(()=>toast('Updated to YLLW '+v),1200)}}).catch(()=>{});
 if(!CFG.toured)setTimeout(()=>{if(!$('#tour'))startTour()},900);
 // the first width can be wrong while the window or frame is still being sized
-const W0=innerWidth;addEventListener('load',()=>setTimeout(()=>{if(innerWidth===W0)return;S.layout=!DESK&&innerWidth<700?'focus':'row';S.side=DESK||innerWidth>820;S.dockOpen=DESK||innerWidth>820;S.fit=true;fit();renderPanes();renderSide();renderDock();renderFloat()},60));
+const W0=innerWidth;addEventListener('load',()=>setTimeout(()=>{if(innerWidth===W0)return;if(!DESK)S.layout=innerWidth<700?'focus':'row';S.side=DESK||innerWidth>820;S.dockOpen=DESK||innerWidth>820;if(S.layout!=='free')S.fit=true;if(S.fit)fit();renderPanes();renderSide();renderDock();renderFloat()},60));
 }
 </script>
 </body>

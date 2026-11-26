@@ -201,6 +201,12 @@ input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px;margin:0}
 .cnts{display:flex;gap:8px;flex-wrap:wrap;font:11px var(--mono);color:var(--mut)}.cnts span{display:inline-flex;align-items:center;gap:3px}.cnts i{width:7px;height:7px;border-radius:50%}
 .cl .acts{display:flex;gap:4px;grid-row:1/3;grid-column:2}
 .play{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 12px}.play label{font-size:11px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}.play textarea.in{height:clamp(90px,calc(var(--dockH,210px) - 110px),400px);font-size:12px}
+.dock.code{height:max(var(--dockH),400px)}
+.cdw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px 12px 10px;height:calc(100% - 52px);min-height:0}
+.cdp{display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--bg2)}
+.cdh{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line);background:var(--bg1)}.cdh b{font-size:11px;letter-spacing:.05em;color:var(--mut)}.cdh select.in{height:24px;width:auto;max-width:60%;font:11.5px var(--mono)}.cdd{font-size:11px;color:var(--warn);font-weight:600}
+.cde{flex:1;display:flex;min-height:0}.cdg{margin:0;padding:8px 6px 8px 10px;font:12px/1.55 var(--mono);color:var(--dim);text-align:right;user-select:none;overflow:hidden;min-width:38px;border-right:1px solid var(--line)}
+.cdt{flex:1;min-width:0;border:0;outline:0;resize:none;background:transparent;color:var(--ink);font:12px/1.55 var(--mono);padding:8px 10px;white-space:pre;overflow:auto;tab-size:2}
 .bml{margin:0;padding:0 12px 10px;list-style:none}.bml li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}.bml .ty{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:1px 5px;width:76px;text-align:center}.bml input.in{height:24px;border-color:transparent;background:transparent;font-weight:600;padding:0 4px}.bml input.in:hover,.bml input.in:focus{border-color:var(--line);background:var(--bg2)}.bml small{display:block;color:var(--mut);font-size:11px;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bml .acts{display:flex;gap:4px}
 .card{width:300px;border-radius:12px;overflow:hidden;background:#fff;color:#111;box-shadow:0 0 0 1px #e1ded7}
 .card .im{height:150px;background-size:cover;background-position:center;background-color:#ddd}
@@ -866,6 +872,17 @@ function compDraw(){var c=ovEl('cf','position:fixed;inset:0;');if(!compSig){c.in
  s+='<div style="position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;outline:2px solid #FFCE1B;outline-offset:-1px;background:rgba(255,206,27,.12)"></div><div style="position:fixed;left:'+Math.max(0,r.left)+'px;top:'+Math.max(0,r.top)+'px;font:700 10px/16px ui-monospace,monospace;color:#16181d;background:#FFCE1B;padding:0 5px;border-radius:0 0 4px 0">'+i+'</div>'});c.innerHTML=s}
 var compRaf=0;function compSoon(){if(!compSig||compRaf)return;compRaf=setTimeout(function(){compRaf=0;compDraw()},16)}
 var playJS='';
+function cssSwap(m){var old=[].slice.call(D.querySelectorAll('style[data-yllw-code]'));
+if(m.clear){old.forEach(function(st){if(st.__l)st.__l.disabled=false;st.remove()});return}
+var paths=m.paths||[],n=0;
+[].slice.call(D.querySelectorAll('link[rel~="stylesheet"]')).forEach(function(l){var u;try{u=new URL(l.href,location.href)}catch(e){return}var pn=u.pathname;try{pn=decodeURIComponent(pn)}catch(e){}
+  if(!paths.some(function(p){return pn==='/'+p||pn.slice(-p.length-1)==='/'+p}))return;n++;
+  var st=old.filter(function(x){return x.__l===l})[0];
+  if(m.text==null){if(st){st.remove();l.disabled=false}return}
+  if(!st){st=D.createElement('style');st.setAttribute('data-yllw-code',m.key);st.__l=l;if(l.media)st.media=l.media;l.parentNode.insertBefore(st,l.nextSibling)}
+  var base=u.href;st.textContent=String(m.text).replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,function(a,q,v){if(/^(data:|https?:|blob:|#|\/)/i.test(v))return a;try{return 'url('+q+new URL(v,base).href+q+')'}catch(e){return a}}).replace(/@import\s+(['"])([^'"]+)\1/g,function(a,q,v){if(/^(data:|https?:|\/)/i.test(v))return a;try{return '@import '+q+new URL(v,base).href+q}catch(e){return a}});
+  l.disabled=true});
+P({t:'cssswap',key:m.key,n:n})}
 function play(m){var o=m.o||{};var st=D.getElementById('yllw-play-css');if(o.css){if(!st){st=D.createElement('style');st.id='yllw-play-css';(D.head||H).appendChild(st)}st.textContent=o.css}else if(st)st.remove();
  var box=D.querySelector('[data-yllw-play]');if(o.html){if(!box){box=D.createElement('div');box.setAttribute('data-yllw-play','');(D.body||H).appendChild(box)}if(box.innerHTML!==o.html)box.innerHTML=o.html}else if(box)box.remove();
  if(m.run&&o.js){try{(0,eval)(o.js)}catch(e){P({t:'log',level:'error',msg:'Playground: '+(e&&e.message||e)})}}}
@@ -960,6 +977,7 @@ case'dna':var dn=null;try{dn=dna()}catch(e){dn={err:String(e&&e.message||e)}}P({
 case'comps':var cp=null;try{cp=comps()}catch(e){cp=[]}P({t:'comps',req:m.req,list:cp});break;
 case'compHi':compSig=m.sig||null;compDraw();if(compSig&&m.scroll){var fe=visEls(6000).filter(function(e){return csig(e)===compSig})[0];if(fe&&fe.scrollIntoView){var fr=fe.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+fr.top-Math.max(40,(innerHeight-fr.height)/2)),behavior:'instant'});compDraw()}}break;
 case'play':play(m);break;
+case'cssswap':cssSwap(m);break;
 case'storSet':P({t:'storage',req:m.req,s:storSet(m)});break;
 case'supports':P({t:'supports',req:m.req,res:supports(m.list||[]),ua:navigator.userAgent});break;
 }}
@@ -1088,7 +1106,7 @@ function initPane(p){
   send(p,{c:'emulate',o:emuFor(p)});send(p,{c:'inspect',on:S.inspect});p.uiZ=paneZ(p);send(p,{c:'uiz',z:p.uiZ});
   if(S.sel)send(p,{c:'select',path:S.sel});
   if(S.showFails&&S.scan)send(p,{c:'fails',paths:S.scan.res.map(r=>r.path)});
-  if(S.focus)send(p,{c:'focus',on:true});if(S.compSel)send(p,{c:'compHi',sig:S.compSel});if(PLAY.on)playTo(p,PLAY.ran);
+  if(S.focus)send(p,{c:'focus',on:true});if(S.compSel)send(p,{c:'compHi',sig:S.compSel});if(PLAY.on)playTo(p,PLAY.ran);codeResend(p);
   send(p,{c:'handles',on:S.handles});if(S.states.length)send(p,{c:'states',list:S.states});
 }
 function renderPanes(){
@@ -1222,6 +1240,7 @@ function onPaneMsg(p,m){
   case'hover':each({c:'hover',path:m.path},p);break;
   case'select':if(S.states.length){S.states=[];each({c:'states',list:[]})}S.sel=m.info.path;S.info=m.info;S.selPane=p.key;S.selector=S.scope==='all'?m.info.smart:(m.info.one||m.info.path);each({c:'select',path:S.sel});openTab('style',true);break;
   case'info':if(asks[m.req]){const r=asks[m.req];delete asks[m.req];r(m);break}if(m.req===infoReq&&m.info){S.info=m.info;if(S.wantRender){S.wantRender=false;renderSide()}else updateReadouts()}break;
+  case'cssswap':codeSwapSeen(p,m);break;
   case'drag':{const k=curKey();if(!k||!m.props)break;if(Date.now()-lastSnap>700)snapshot();lastSnap=Date.now();const o=S.edits[k]||(S.edits[k]={});Object.assign(o,m.props);capW(o);apply();if(m.end)setTimeout(renderSide,60);break}
   case'guides':S.ov.guides=m.g;sendOverlays();if(S.tab==='view')renderSide();break;
   case'sources':case'supports':case'audit':case'storage':case'dna':case'comps':{const r=asks[m.req];if(r){delete asks[m.req];r(m)}break}
@@ -1525,28 +1544,34 @@ function sideProject(){
   const sc=PJ.script&&I.scripts.some(x=>x.name===PJ.script)?PJ.script:defScript(I),sx=I.scripts.find(x=>x.name===sc),R=I.run,ne=Object.keys(S.edits).length+(Object.keys(S.tokens).length?1:0),last=PJ.saves[PJ.saves.length-1];
   let h=`<div class="grp"><div class="pjhead"><b>${esc(I.name)}</b><span class="mono">${esc(I.root)}</span></div><div class="btns"><button class="btn sm" data-pj="open">Change folder…</button><button class="btn sm" data-pj="reveal">Show files</button><button class="btn sm" data-pj="close">Close project</button></div></div>`;
   h+=`<div class="grp"><div class="gt">Run</div>`;
-  if(!I.hasPkg)h+=`<p class="hint">This folder has no package.json, so there's no dev command to run. Start its server yourself and type its address in the address bar.</p>`;
+  if(!I.hasPkg)h+=`<p class="hint">This folder has no package.json, so there's no dev command to run. Preview it as plain files, or start its server yourself and type its address in the address bar.</p>`;
   else if(!I.scripts.length)h+=`<p class="hint">package.json has no scripts to run.</p>`;
   else{h+=`<div class="row"><label for="pj-script">Script</label>${sel('pj-script',I.scripts.map(x=>[x.name,x.name]),sc)}</div><p class="hint mono" id="pj-cmd" style="font-size:11px">${esc(I.pm+' run '+sc)}${sx?' → '+esc(sx.cmd):''}</p>`;
     if(!I.installed)h+=`<p class="hint">There's no node_modules folder here yet. Run ${esc(I.pm)} install in this folder first, or the script may fail.</p>`;
     h+=`<div class="btns">${R?`<button class="btn sm" data-pj="stop">Stop</button>`:`<button class="btn sm pri" data-pj="run">Run</button>`}${R&&R.url?`<button class="btn sm" data-pj="load">Load in panes</button>`:''}</div>`;
     if(R)h+=`<p class="hint">${R.url?'Serving at <b class="mono">'+esc(R.url)+'</b>':'Running '+esc(R.cmd)+'. Waiting for it to print its address…'}</p>`}
   h+=`<pre class="pjout" id="pj-out"></pre></div>`;
+  h+=`<div class="grp"><div class="gt">Preview files</div><p class="hint">Serves this folder's HTML, CSS and images to every pane, only on this computer. Edit them in <b>Code</b> at the bottom.</p><div class="btns">${I.serve?`<button class="btn sm" data-pj="serve">Load in panes</button><button class="btn sm" data-pj="unserve">Stop preview</button>`:`<button class="btn sm ${I.hasPkg&&I.scripts.length?'':'pri'}" data-pj="serve">Preview this folder</button>`}<button class="btn sm" data-pj="code">Open in Code</button></div>${I.serve?`<p class="hint">Previewing at <b class="mono">${esc(I.serve.url)}</b></p>`:''}</div>`;
   h+=`<div class="grp"><div class="gt">Save edits</div><p class="hint">Writes your style edits into this project's files: the CSS or SCSS behind each rule, and the styles of web components. You see every change before anything is written, and you can undo it.</p><div class="btns"><button class="btn sm pri" data-pj="save" ${ne?'':'disabled'}>${ic('export')} Save to project…</button>${last?`<button class="btn sm" data-pj="undo">${ic('undo')} Undo last save</button>`:''}</div>${last?`<p class="hint">Last save: ${last.files.map(f=>esc(f.rel)).join(', ')}</p>`:''}</div>`;
   return h}
 function bindProject(B){B.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>projCmd(b.dataset.pj));B.querySelectorAll('[data-pjr]').forEach(b=>b.onclick=()=>projCmd('recent',+b.dataset.pjr));
   const ss=B.querySelector('#pj-script');if(ss)ss.onchange=()=>{PJ.script=ss.value;const x=PJ.info.scripts.find(y=>y.name===ss.value);$('#pj-cmd').textContent=PJ.info.pm+' run '+ss.value+(x?' → '+x.cmd:'')};renderProjOut()}
 async function projCmd(a,arg){const P=milkDesktop.proj;
+  if(['open','recent','close'].includes(a)&&codeDirty()&&!confirm('You have unsaved changes in Code. Discard them?'))return;
   try{if(a==='open'){const i=await P.open();if(i&&i.root&&(!PJ.info||i.root!==PJ.info.root)){PJ.out=[];PJ.script=null}PJ.info=i;openTab('project',true)}
     else if(a==='recent'){const p=PJ.info&&PJ.info.recent&&PJ.info.recent[arg];if(p){PJ.info=await P.openRecent(p);PJ.out=[];PJ.script=null}}
     else if(a==='close'){PJ.stopping=true;PJ.info=await P.close();PJ.out=[];PJ.info=await P.info()}
     else if(a==='run'){const I=PJ.info;const sc=PJ.script&&I.scripts.some(x=>x.name===PJ.script)?PJ.script:defScript(I);PJ.out=[];PJ.autoload=true;PJ.info=await P.run(sc)}
     else if(a==='stop'){PJ.stopping=true;PJ.autoload=false;PJ.info=await P.stop()}
     else if(a==='load'){if(PJ.info.run&&PJ.info.run.url)go(PJ.info.run.url)}
+    else if(a==='serve'){PJ.info=await P.serve();if(PJ.info.serve)go(PJ.info.serve.url)}
+    else if(a==='unserve'){PJ.info=await P.unserve()}
     else if(a==='reveal')P.reveal();
+    else if(a==='code'){S.dock='code';S.dockOpen=true;renderDock();codeLoad()}
     else if(a==='save')return openSaveProject();
     else if(a==='undo')return undoProjectSave()}
   catch(e){toast(pjErr(e))}
+  if(CODE.root&&(!PJ.info||PJ.info.root!==CODE.root))codeReset();
   if(S.tab==='project'&&S.side)renderSide()}
 
 // where each edit lives in the project
@@ -2041,6 +2066,61 @@ let playT;function wirePlay(B){B.querySelectorAll('[data-pl]').forEach(t=>t.addE
 function dockPlay(){return`<div class="dockbar"><button class="btn sm pri" data-dd="play" title="Ctrl or Cmd + Enter">▶ Run in every pane</button><button class="btn sm" data-dd="playreset" ${PLAY.on?'':'disabled'}>Reset</button><button class="btn sm" data-dd="playsave">Bookmark</button><label class="chk" style="margin:0 0 0 6px"><input type="checkbox" id="pl-live" ${PLAY.live?'checked':''}>Live HTML and CSS</label><span class="hint" style="align-self:center">HTML is added at the end of the page. Script runs only when you press Run.</span></div>
   <div class="play">${[['html','HTML','<div class="note">Hello</div>'],['css','CSS','.note { padding: 12px; }'],['js','JavaScript',"document.title = 'Testing'"]].map(([k,l,ph])=>`<div><label for="pl-${k}">${l}</label><textarea class="in" id="pl-${k}" data-pl="${k}" spellcheck="false" placeholder="${esc(ph)}">${esc(PLAY[k])}</textarea></div>`).join('')}</div>`}
 
+// ---------- code: edit a local site's HTML and CSS side by side ----------
+// Files come from the open project folder. CSS shows in every pane as you type; Save writes the real file.
+const CODE={root:null,list:null,buf:{},html:'',css:'',backed:new Set(),swapped:new Set(),seen:{},note:null,busy:false};
+const codeIsDirty=r=>{const b=CODE.buf[r];return!!(b&&b.text!=null&&b.text!==b.orig)};
+const codeDirty=()=>Object.keys(CODE.buf).some(codeIsDirty);
+function codeReset(){if(CODE.swapped.size)each({c:'cssswap',clear:true});Object.assign(CODE,{root:null,list:null,buf:{},html:'',css:'',backed:new Set(),swapped:new Set(),seen:{},note:null})}
+function codeSrc(){const I=PJ.info||{},u=curURL();if(I.serve&&u.startsWith(I.serve.url))return{base:I.serve.url,kind:'serve'};if(I.run&&I.run.url){try{if(new URL(u).host===new URL(I.run.url).host)return{base:I.run.url,kind:'run'}}catch(e){}}return null}
+function codeRelOf(href){const I=PJ.info||{},rels=new Set(CODE.list||[]);if(I.serve&&String(href).startsWith(I.serve.url)){let p;try{p=decodeURIComponent(new URL(href).pathname).replace(/^\/+/,'')}catch(e){return null}if(!p||p.endsWith('/'))p+='index.html';if(rels.has(p))return p;if(rels.has(p+'.html'))return p+'.html';return rels.has(p+'/index.html')?p+'/index.html':null}
+  if(I.run&&I.run.url){const r=urlRel(href,rels);if(r)return r;try{const u=new URL(href);if(u.pathname==='/'||u.pathname.endsWith('/')){const p=decodeURIComponent(u.pathname).replace(/^\/+/,'')+'index.html';for(const pre of['','public/','src/','static/','app/','www/'])if(rels.has(pre+p))return pre+p}}catch(e){}}return null}
+const codePaths=r=>{const a=[r],m=r.match(/^(public|src|static|app|www|assets)\/(.+)$/);if(m)a.push(m[2]);return a};
+async function codePageCSS(){const p=panes.find(x=>!x.engine&&x.ready&&x.ifr&&x.ifr.executeJavaScript);if(!p)return[];try{return await p.ifr.executeJavaScript('[].slice.call(document.querySelectorAll(\'link[rel~="stylesheet"]\')).map(function(l){return l.href})')}catch(e){return[]}}
+async function codeLoad(){if(!PROJ||!PJ.info||!PJ.info.root){if(S.dock==='code'&&S.dockOpen)renderDock();return}if(CODE.busy)return;
+  if(CODE.root!==PJ.info.root){codeReset();CODE.root=PJ.info.root}
+  CODE.busy=true;try{const l=await milkDesktop.proj.list();CODE.list=l.map(f=>f.rel).filter(r=>/\.(html?|css)$/i.test(r)).sort((a,b)=>a.split('/').length-b.split('/').length||a.localeCompare(b));
+    const htmls=CODE.list.filter(r=>/\.html?$/i.test(r)),csss=CODE.list.filter(r=>/\.css$/i.test(r));
+    if(!CODE.html||!CODE.list.includes(CODE.html)){CODE.html=(codeSrc()&&codeRelOf(curURL()))||htmls.find(r=>/(^|\/)index\.html?$/i.test(r))||htmls[0]||''}
+    if(!CODE.css||!CODE.list.includes(CODE.css)){let c='';if(codeSrc())for(const h of await codePageCSS()){const r=codeRelOf(h);if(r&&/\.css$/i.test(r)){c=r;break}}CODE.css=c||csss[0]||''}
+    await codeRead([CODE.html,CODE.css])}
+  catch(e){toast(pjErr(e))}CODE.busy=false;if(S.dock==='code'&&S.dockOpen)renderDock();else renderDockTabs()}
+async function codeRead(rels,force){rels=rels.filter(r=>r&&(force||!codeIsDirty(r)));if(!rels.length)return;const got=await milkDesktop.proj.read(rels);got.forEach(x=>{CODE.buf[x.rel]=x.text!=null?{text:x.text,orig:x.text,mtime:x.mtime}:{err:x.error==='too big'?'This file is too big to edit here.':'Couldn’t read this file.'}})}
+let codeT;function codeSwap(rel){clearTimeout(codeT);codeT=setTimeout(()=>{const b=CODE.buf[rel];if(!b||b.text==null)return;CODE.swapped.add(rel);CODE.seen[rel]=0;each({c:'cssswap',key:rel,paths:codePaths(rel),text:b.text})},120)}
+function codeSwapSeen(p,m){CODE.seen[m.key]=Math.max(CODE.seen[m.key]||0,m.n||0);const w=$('#cd-warn');if(w&&m.key===CODE.css)w.hidden=!!CODE.seen[m.key]}
+function codeResend(p){CODE.swapped.forEach(rel=>{const b=CODE.buf[rel];if(b&&b.text!=null&&b.text!==b.orig)send(p,{c:'cssswap',key:rel,paths:codePaths(rel),text:b.text})})}
+async function codeSave(over){const rels=Object.keys(CODE.buf).filter(codeIsDirty);if(!rels.length){toast('Nothing to save');return}
+  try{const res=await milkDesktop.proj.write(rels.map(r=>({rel:r,text:CODE.buf[r].text,mtime:over?undefined:CODE.buf[r].mtime})),{noBackup:rels.filter(r=>CODE.backed.has(r))});
+    res.files.forEach(f=>{const b=CODE.buf[f.rel];b.orig=b.text;b.mtime=f.mtime;CODE.backed.add(f.rel)});CODE.note=null;
+    const html=rels.some(r=>/\.html?$/i.test(r));toast('Saved '+rels.map(r=>r.split('/').pop()).join(', ')+(html&&codeSrc()?'. Reloading the panes':''));
+    if(html&&codeSrc())loadAll()}
+  catch(e){const ch=e&&String(e.message||e).match(/(\S+) changed on disk/);CODE.note=ch?{rel:ch[1]}:null;if(!ch)toast(pjErr(e))}
+  renderDock()}
+async function codeDiscard(rel){await codeRead([rel],true);CODE.note=null;if(/\.css$/i.test(rel)&&CODE.swapped.has(rel)){each({c:'cssswap',key:rel,paths:codePaths(rel),text:null});CODE.swapped.delete(rel)}renderDock()}
+function codeEd(kind,rel){const b=rel&&CODE.buf[rel],opts=(CODE.list||[]).filter(r=>kind==='html'?/\.html?$/i.test(r):/\.css$/i.test(r));
+  const pick=opts.length?`<select class="in" data-cdpick="${kind}" aria-label="${kind.toUpperCase()} file">${opts.map(r=>`<option value="${esc(r)}" ${r===rel?'selected':''}>${esc(r)}${codeIsDirty(r)?' ●':''}</option>`).join('')}</select>`:`<span class="hint">No ${kind==='html'?'HTML':'CSS'} files in this folder</span>`;
+  const txt=b&&b.text!=null?b.text:'',lines=txt.split('\n').length;
+  return`<div class="cdp"><div class="cdh"><b>${kind==='html'?'HTML':'CSS'}</b>${pick}${rel&&codeIsDirty(rel)?'<span class="cdd" title="Unsaved changes">● Unsaved</span>':''}</div>
+  ${b&&b.err?`<p class="hint" style="padding:10px">${esc(b.err)}</p>`:rel?`<div class="cde"><pre class="cdg" aria-hidden="true">${Array.from({length:lines},(_,i)=>i+1).join('\n')}</pre><textarea class="cdt" data-cd="${kind}" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="${esc(rel)}">${esc(txt)}</textarea></div>`:''}</div>`}
+function dockCode(){if(!PROJ)return`<div class="dockbar"><span class="hint" style="align-self:center">Code works in the YLLW desktop app. Open a site's folder there to edit its HTML and CSS side by side and save the real files.</span></div>`;
+  const I=PJ.info||{};if(!I.root)return`<div class="dockbar"><button class="btn sm pri" data-dd="cdopen">${ic('folder')} Open a site folder…</button><span class="hint" style="align-self:center">Edit a site's HTML and CSS side by side. CSS shows in every pane as you type, and Save writes the real files.</span></div>`;
+  if(!CODE.list)return`<div class="dockbar"><span class="hint" style="align-self:center">Reading ${esc(I.name)}…</span></div>`;
+  const src=codeSrc(),dirty=codeDirty(),n=CODE.note;
+  let bar=`<div class="dockbar"><button class="btn sm pri" data-dd="cdsave" ${dirty?'':'disabled'} title="Ctrl or Cmd + S">${ic('export')} Save</button>${dirty?'<button class="btn sm" data-dd="cdrevert">Discard changes</button>':''}`;
+  if(!src)bar+=I.run&&I.run.url?`<button class="btn sm" data-dd="cdload">Show ${esc(I.name)} in panes</button>`:`<button class="btn sm" data-dd="cdserve">Preview this folder</button>`;
+  bar+=`<span class="hint" style="align-self:center">${src?'CSS shows in every pane as you type. HTML shows when you save.':'The panes aren’t showing this folder yet, so your edits show after you preview it.'} <span class="mono">${esc(I.name)}</span></span></div>`;
+  if(n)bar+=`<div class="dockbar" style="background:var(--bg2)"><span class="hint" style="align-self:center">${esc(n.rel)} changed on disk since you opened it.</span><button class="btn sm" data-dd="cdreload">Use the file on disk</button><button class="btn sm" data-dd="cdover">Keep my version and save</button></div>`;
+  return bar+`<p class="hint" id="cd-warn" style="margin:0;padding:4px 12px" ${src&&CODE.css&&CODE.swapped.has(CODE.css)&&!CODE.seen[CODE.css]?'':'hidden'}>This page doesn’t link to ${esc(CODE.css)}, so its changes won’t show here.</p><div class="cdw">${codeEd('html',CODE.html)}${codeEd('css',CODE.css)}</div>`}
+function wireCode(B){B.querySelectorAll('[data-cdpick]').forEach(s=>s.onchange=async()=>{CODE[s.dataset.cdpick]=s.value;await codeRead([s.value]);renderDock()});
+  B.querySelectorAll('.cdt').forEach(t=>{const g=t.previousElementSibling,kind=t.dataset.cd,rel=CODE[kind];let n=t.value.split('\n').length;
+    t.addEventListener('scroll',()=>{g.scrollTop=t.scrollTop});
+    t.addEventListener('input',()=>{const b=CODE.buf[rel];if(!b)return;const was=codeIsDirty(rel);b.text=t.value;const m=t.value.split('\n').length;if(m!==n){n=m;g.textContent=Array.from({length:m},(_,i)=>i+1).join('\n');g.scrollTop=t.scrollTop}
+      if(kind==='css')codeSwap(rel);if(was!==codeIsDirty(rel)){const h=t.closest('.cdp').querySelector('.cdh');let d=h.querySelector('.cdd');if(codeIsDirty(rel)&&!d)h.insertAdjacentHTML('beforeend','<span class="cdd" title="Unsaved changes">● Unsaved</span>');else if(!codeIsDirty(rel)&&d)d.remove();const sv=B.querySelector('[data-dd="cdsave"]');if(sv)sv.disabled=!codeDirty();renderDockTabs()}});
+    t.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&(e.key||'').toLowerCase()==='s'){e.preventDefault();codeSave();return}
+      if(e.key==='Tab'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();const s=t.selectionStart;if(e.shiftKey){const ls=t.value.lastIndexOf('\n',s-1)+1;if(t.value.slice(ls,ls+2)==='  '){t.setSelectionRange(ls,ls+2);codeIns(t,'')}}else codeIns(t,'  ')}
+      if(e.key==='Enter'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();const s=t.selectionStart,ls=t.value.lastIndexOf('\n',s-1)+1,ln=t.value.slice(ls,s),ind=(ln.match(/^[ \t]*/)||[''])[0],tl=ln.trimEnd(),more=/[{(\[]$/.test(tl)||(/^\s*<[a-z][^>]*>$/i.test(tl)&&!/<\//.test(tl)&&!/\/>$/.test(tl)&&!/^\s*<(br|img|input|meta|link|hr|source|area|col|embed|wbr|!doctype)\b/i.test(tl))?'  ':'';codeIns(t,'\n'+ind+more)}})})}
+function codeIns(t,str){t.focus();let ok=false;try{ok=document.execCommand(str?'insertText':'delete',false,str)}catch(e){}if(!ok){t.setRangeText(str,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))}}
+
 // ---------- developer bookmarks ----------
 let BM=(()=>{try{const l=JSON.parse(localStorage.getItem('yllw.bookmarks')||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}})();
 function bmSave(){try{localStorage.setItem('yllw.bookmarks',JSON.stringify(BM))}catch(e){toast('Bookmarks are too big to keep. Delete a few.')}renderDockTabs()}
@@ -2063,9 +2143,9 @@ function bmImport(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{con
 
 // ---------- dock ----------
 function renderDockTabs(){const errs=S.logs.filter(l=>l.l==='error'||l.l==='warn').length,css=Object.keys(S.edits).length+(Object.keys(S.tokens).length?1:0);
-  $('#docktabs').innerHTML=[['console','Console',S.logs.length?`<span class="cnt" style="${errs?'color:var(--warn)':''}">${S.logs.length}</span>`:''],['css','CSS changes',css?`<span class="cnt">${css}</span>`:''],['social','Social preview',''],['audit','Audits',S.audBusy?'<span class="cnt">…</span>':''],['storage','Storage',''],['dna','Design DNA',''],['comps','Components',S.comps?`<span class="cnt">${S.comps.length}</span>`:''],['play','Playground',PLAY.on?'<span class="cnt" style="color:var(--ok)">●</span>':''],['bm','Bookmarks',BM.length?`<span class="cnt">${BM.length}</span>`:'']].map(([k,l,c])=>`<button class="t ${S.dock===k&&S.dockOpen?'on':''}" data-dt="${k}">${l}${c}</button>`).join('')+'<span class="sp"></span>'+`<button class="ib" data-dt="toggle" aria-label="${S.dockOpen?'Collapse':'Expand'} panel" style="width:28px;height:28px">${S.dockOpen?'⌄':'⌃'}</button>`;
-  $('#dock').classList.toggle('closed',!S.dockOpen);$('#b-dock').classList.toggle('on',S.dockOpen)}
-$('#docktabs').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(!b)return;if(b.dataset.dt==='toggle')S.dockOpen=!S.dockOpen;else{if(S.dock===b.dataset.dt&&S.dockOpen)S.dockOpen=false;else{S.dock=b.dataset.dt;S.dockOpen=true}}renderDock();if(S.dockOpen){if(S.dock==='storage')loadStor();if(S.dock==='dna'&&!S.dna)loadDNA();if(S.dock==='comps'&&!S.comps)loadComps()}});
+  $('#docktabs').innerHTML=[['console','Console',S.logs.length?`<span class="cnt" style="${errs?'color:var(--warn)':''}">${S.logs.length}</span>`:''],['css','CSS changes',css?`<span class="cnt">${css}</span>`:''],['social','Social preview',''],['audit','Audits',S.audBusy?'<span class="cnt">…</span>':''],['storage','Storage',''],['dna','Design DNA',''],['comps','Components',S.comps?`<span class="cnt">${S.comps.length}</span>`:''],['code','Code',codeDirty()?'<span class="cnt" style="color:var(--warn)">●</span>':''],['play','Playground',PLAY.on?'<span class="cnt" style="color:var(--ok)">●</span>':''],['bm','Bookmarks',BM.length?`<span class="cnt">${BM.length}</span>`:'']].map(([k,l,c])=>`<button class="t ${S.dock===k&&S.dockOpen?'on':''}" data-dt="${k}">${l}${c}</button>`).join('')+'<span class="sp"></span>'+`<button class="ib" data-dt="toggle" aria-label="${S.dockOpen?'Collapse':'Expand'} panel" style="width:28px;height:28px">${S.dockOpen?'⌄':'⌃'}</button>`;
+  $('#dock').classList.toggle('closed',!S.dockOpen);$('#dock').classList.toggle('code',S.dock==='code'&&S.dockOpen);$('#b-dock').classList.toggle('on',S.dockOpen)}
+$('#docktabs').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(!b)return;if(b.dataset.dt==='toggle')S.dockOpen=!S.dockOpen;else{if(S.dock===b.dataset.dt&&S.dockOpen)S.dockOpen=false;else{S.dock=b.dataset.dt;S.dockOpen=true}}renderDock();if(S.dockOpen){if(S.dock==='code')codeLoad();if(S.dock==='storage')loadStor();if(S.dock==='dna'&&!S.dna)loadDNA();if(S.dock==='comps'&&!S.comps)loadComps()}});
 function hl(css){return esc(css).replace(/^([^\s{}][^{\n]*)\{/gm,'<span class="k">$1</span>{').replace(/^(\s+)([\w-]+):/gm,'$1<span class="p">$2</span>:')}
 function renderDock(){renderDockTabs();if(!S.dockOpen)return;const B=$('#dockbody');
   if(S.dock==='console'){B.innerHTML=`<div class="dockbar"><button class="btn sm" data-dd="clear">Clear</button><span class="hint" style="align-self:center">Logs from every pane, tagged by device.</span></div>`+(S.logs.length?S.logs.slice().reverse().map(l=>`<div class="log ${l.l}"><span class="tm">${l.t.toTimeString().slice(0,8)}</span><span class="who"><i style="background:${l.c}"></i>${esc(l.p)}</span><span class="msg">${esc(l.msg)}</span></div>`).join(''):'<p class="hint" style="padding:12px 14px;margin:0">No logs yet.</p>')}
@@ -2076,11 +2156,12 @@ function renderDock(){renderDockTabs();if(!S.dockOpen)return;const B=$('#dockbod
   if(S.dock==='storage')B.innerHTML=dockStor();
   if(S.dock==='dna')B.innerHTML=dockDNA();
   if(S.dock==='comps')B.innerHTML=dockComps();
+  if(S.dock==='code'){B.innerHTML=dockCode();wireCode(B)}
   if(S.dock==='play'){B.innerHTML=dockPlay();wirePlay(B)}
   if(S.dock==='bm')B.innerHTML=dockBM();
 }
 $('#dockbody').addEventListener('click',e=>{const cp=e.target.closest('[data-cpy]');if(cp){copy(cp.dataset.cpy);return}const b=e.target.closest('[data-dd],[data-sx],[data-sc],[data-sa],[data-cp],[data-cs],[data-cc],[data-bo],[data-bc],[data-bx]');if(!b)return;const a=b.dataset.dd;if(a==='clear'){S.logs=[];renderDock()}if(a==='copy')doCmd('copycss');if(a==='undo')undo();if(a==='reset')resetAll();if(a==='audit')runAudit();if(a==='storref')loadStor();if(a==='storall')storClearAll();if(a==='dnaref')loadDNA();if(a==='dnacss')copy(dnaCSS(S.dna));if(a==='dnajson')copy(JSON.stringify(dnaJSON(S.dna),null,2));if(a==='dnasave'&&S.dna)addBM({type:'design',name:'Design DNA: '+(S.dna.title||hostOf(S.dna.url)),url:S.dna.url,data:S.dna});if(a==='dnafile'&&S.dna)saveFile('design-tokens.css',dnaCSS(S.dna));
-  if(a==='compref')loadComps();if(a==='compoff')compPick(null);if(a==='play')playRun();if(a==='playreset')playReset();if(a==='playsave')addBM({type:'snippet',name:PLAY.name||'Snippet '+(BM.filter(b=>b.type==='snippet').length+1),url:curURL(),data:{html:PLAY.html,css:PLAY.css,js:PLAY.js}});if(a==='bmpage')addBM({type:'link',name:S.meta&&S.meta.title||hostOf(curURL()),url:curURL()});if(a==='bmexport')saveFile('yllw-bookmarks.json',JSON.stringify(BM,null,2));if(a==='bmimport')$('#bm-file').click();if(a==='bmproj'){S.bmProj=!S.bmProj;renderDock()}
+  if(a==='compref')loadComps();if(a==='compoff')compPick(null);if(a==='cdsave')codeSave();if(a==='cdover')codeSave(true);if(a==='cdreload'&&CODE.note)codeDiscard(CODE.note.rel);if(a==='cdrevert'&&confirm('Discard your unsaved changes in Code?'))Promise.all(Object.keys(CODE.buf).filter(codeIsDirty).map(r=>codeDiscard(r)));if(a==='cdopen')projCmd('open').then(()=>codeLoad());if(a==='cdserve')projCmd('serve').then(()=>setTimeout(codeLoad,900));if(a==='cdload'&&PJ.info.run)go(PJ.info.run.url);if(a==='play')playRun();if(a==='playreset')playReset();if(a==='playsave')addBM({type:'snippet',name:PLAY.name||'Snippet '+(BM.filter(b=>b.type==='snippet').length+1),url:curURL(),data:{html:PLAY.html,css:PLAY.css,js:PLAY.js}});if(a==='bmpage')addBM({type:'link',name:S.meta&&S.meta.title||hostOf(curURL()),url:curURL()});if(a==='bmexport')saveFile('yllw-bookmarks.json',JSON.stringify(BM,null,2));if(a==='bmimport')$('#bm-file').click();if(a==='bmproj'){S.bmProj=!S.bmProj;renderDock()}
   if(b.dataset.cp){const g=S.comps&&S.comps[+b.dataset.cp];if(g)compPick(S.compSel===g.sig?null:g.sig)}if(b.dataset.cs){const g=S.comps[+b.dataset.cs];addBM({type:'component',name:g.name[0].toUpperCase()+g.name.slice(1)+' ('+g.sel+')',url:curURL(),data:{sel:g.sel,sig:g.sig,html:g.html}})}if(b.dataset.cc){copy(S.comps[+b.dataset.cc].html)}
   if(b.dataset.bo)bmOpen(b.dataset.bo);if(b.dataset.bc)bmCopy(b.dataset.bc);if(b.dataset.bx)bmDel(b.dataset.bx);
   if(b.dataset.sx){const[k,ar,i]=b.dataset.sx.split('|'),p=panes.find(x=>x.key===k),st=S.stor&&S.stor[k],it=st&&st[ar][+i];if(p&&it)storEdit(p,{area:ar,key:it[0],del:1,c:it[2]})}
@@ -2148,7 +2229,7 @@ function cmds(){const c=[];const A=(l,g,f)=>c.push({l,g,f});
   [['row','Layout: side by side'],['grid','Layout: grid'],['focus','Layout: focus one pane'],['free','Layout: free, drag panes anywhere']].forEach(([v,l])=>A(l,'Layout',()=>setLayout(v)));if(S.layout==='free')A('Line up panes again','Layout',()=>{panes.forEach(p=>{p.fx=p.fy=null});setLayout('row');setLayout('free')});
   A(BROWSE?'Back to devices':'Browser mode: one full-window page','Layout',()=>setBrowse(!BROWSE));
   A('Zoom to fit','Layout',()=>{S.fit=true;fit();renderPanes()});
-  A('Run audit','Tools',()=>runAudit());A('Show storage','Tools',()=>doCmd('storage'));A('Design DNA','Tools',()=>{S.dock='dna';S.dockOpen=true;renderDock();loadDNA()});A('Find components','Tools',()=>{S.dock='comps';S.dockOpen=true;renderDock();loadComps()});A('Playground','Tools',()=>{S.dock='play';S.dockOpen=true;renderDock()});A('Bookmarks','Tools',()=>{S.dock='bm';S.dockOpen=true;renderDock()});A('Bookmark this page','Tools',()=>addBM({type:'link',name:S.meta&&S.meta.title||hostOf(curURL()),url:curURL()}));
+  A('Run audit','Tools',()=>runAudit());A('Show storage','Tools',()=>doCmd('storage'));A('Code editor: edit a site’s HTML and CSS','Tools',()=>{S.dock='code';S.dockOpen=true;renderDock();codeLoad()});A('Design DNA','Tools',()=>{S.dock='dna';S.dockOpen=true;renderDock();loadDNA()});A('Find components','Tools',()=>{S.dock='comps';S.dockOpen=true;renderDock();loadComps()});A('Playground','Tools',()=>{S.dock='play';S.dockOpen=true;renderDock()});A('Bookmarks','Tools',()=>{S.dock='bm';S.dockOpen=true;renderDock()});A('Bookmark this page','Tools',()=>addBM({type:'link',name:S.meta&&S.meta.title||hostOf(curURL()),url:curURL()}));
   Object.keys(NET).filter(k=>k!=='custom').forEach(k=>A('Network: '+NET[k].n,'Network',()=>setNet(k)));
   A((S.ov.gridflex?'Hide':'Show')+' grid and flex outlines','Overlays',()=>{S.ov.gridflex=!S.ov.gridflex;sendOverlays();renderSide()});if(S.ov.guides.v.length+S.ov.guides.h.length)A('Clear guides','Overlays',()=>doCmd('guidesclear'));
   A('Capture all panes','Capture',()=>capture(panes));
@@ -2200,6 +2281,7 @@ function handleKey(e){const meta=e.metaKey||e.ctrlKey,k=(e.key||'').toLowerCase(
     if(k==='w'&&!e.shiftKey){e.preventDefault();closeTab(CUR);return}
     if(e.key==='Tab'){e.preventDefault();switchTab((CUR+(e.shiftKey?n-1:1))%n);return}
     if(!e.shiftKey&&/^[1-9]$/.test(e.key)){e.preventDefault();const i=e.key==='9'?n-1:+e.key-1;if(i<n)switchTab(i);return}}
+  if(meta&&!e.shiftKey&&k==='s'&&S.dock==='code'&&S.dockOpen&&!$('#tour')){e.preventDefault();codeSave();return}
   if(meta&&e.shiftKey&&k==='f'&&!$('#tour')){e.preventDefault();setBrowse(!BROWSE);return}
   if(meta&&(k==='k'||(e.shiftKey&&k==='p'))){e.preventDefault();$('#palovl').classList.contains('show')?closePal():openPal();return}
   if(e.key==='Escape'){if($('#palovl').classList.contains('show'))return closePal();if($('#modovl').classList.contains('show'))return closeModal();if(S.inspect)return toggleInspect(false);if(S.sel){S.sel=null;S.info=null;each({c:'select',path:null});renderSide()}return}
@@ -2330,6 +2412,7 @@ const TOUR=[
   {s:'#dock',go:()=>tourDock('storage'),t:'Storage',b:'Cookies, localStorage and sessionStorage for every pane, side by side. Edit a value, add one, delete one or clear it all.'},
   {s:'#dock',go:()=>tourDock('dna'),t:'Design DNA',b:'The page’s colors, fonts, type scale, spacing, radii and shadows on one sheet. Click a swatch to copy it, or export everything as CSS tokens or JSON.'},
   {s:'#dock',go:()=>tourDock('comps'),t:'Components',b:'Finds patterns the page repeats, like cards or list items. Pick one to outline every copy in every pane, or copy its HTML.'},
+  {s:'#dock',go:()=>tourDock('code'),t:'Code',b:DESK?'Open a site’s folder and edit its HTML and CSS side by side. CSS changes show in every pane as you type, and <b>Save</b> or <kbd>Ctrl S</kbd> writes the real files. Saving HTML reloads the panes. A folder with no dev command can be previewed as plain files from Projects or right here.':'In the desktop app, open a site’s folder and edit its HTML and CSS side by side. CSS shows in every pane as you type, and Save writes the real files.'},
   {s:'#dock',go:()=>tourDock('play'),t:'Playground',b:'Write HTML and CSS and they appear in every pane as you type. JavaScript runs when you press Run or <kbd>Ctrl Enter</kbd>. Reset takes it all back out.'},
   {s:'#dock',go:()=>tourDock('bm'),t:'Bookmarks',b:'Keep snippets, components, design sheets and pages. They stay after a restart, get tagged with the open project, and export or import as a file.'},
   {s:'#b-shotall',t:'Capture',b:'Save a screenshot of every pane at once. Each pane’s header has its own camera too.'},

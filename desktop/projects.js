@@ -3,6 +3,7 @@
 // The renderer never passes a path of its own: the folder comes from a dialog
 // (or the recent list this file keeps), and every file path is checked to sit inside it.
 const { spawn, execFile } = require('child_process');
+const http = require('http');
 const path = require('path');
 const fs = require('fs');
 
@@ -17,6 +18,7 @@ let send = () => {};
 let store = null; // { get(), set(list) } for the recent folders
 let cur = null; // { root, name }
 let child = null, runInfo = null, outBuf = [];
+let server = null, serveInfo = null; // built-in preview server for plain HTML folders
 
 function init(sender, recentStore) { send = sender; store = recentStore; }
 
@@ -36,7 +38,7 @@ function info() {
   return {
     root: cur.root, name: (pkg && typeof pkg.name === 'string' && pkg.name) || path.basename(cur.root),
     hasPkg: !!pkg, scripts, pm: pm(cur.root), installed: fs.existsSync(path.join(cur.root, 'node_modules')),
-    run: runInfo, out: outBuf.slice(-200), recent: recent(),
+    run: runInfo, serve: serveInfo, out: outBuf.slice(-200), recent: recent(),
   };
 }
 function recent() { return (store.get() || []).filter((p) => typeof p === 'string' && fs.existsSync(p)).slice(0, 8); }
@@ -47,6 +49,7 @@ async function setRoot(root) {
   const st = await fs.promises.stat(real);
   if (!st.isDirectory()) throw new Error('Not a folder');
   await stop();
+  await unserve();
   cur = { root: real };
   outBuf = [];
   remember(real);
@@ -56,7 +59,60 @@ function openRecent(root) {
   if (!recent().includes(root)) throw new Error('Not a recent project');
   return setRoot(root);
 }
-function close() { stop(); cur = null; outBuf = []; return null; }
+function close() { stop(); unserve(); cur = null; outBuf = []; return null; }
+
+// ---------- built-in preview server ----------
+// Serves the open folder on 127.0.0.1 only, read-only, for sites that have no dev command.
+// Every request is resolved inside the folder; nothing outside it is ever sent.
+const MIME = { '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.pdf': 'application/pdf', '.webmanifest': 'application/manifest+json', '.map': 'application/json' };
+async function resolveReq(root, urlPath) {
+  let rel;
+  try { rel = decodeURIComponent(urlPath.split('?')[0].split('#')[0]); } catch (e) { return null; }
+  if (rel.includes('\0')) return null;
+  let abs = path.resolve(root, '.' + path.posix.normalize('/' + rel));
+  if (abs !== root && !abs.startsWith(root + path.sep)) return null;
+  try {
+    let real = await fs.promises.realpath(abs);
+    if (real !== root && !real.startsWith(root + path.sep)) return null;
+    let st = await fs.promises.stat(real);
+    if (st.isDirectory()) {
+      real = path.join(real, 'index.html');
+      st = await fs.promises.stat(real);
+    }
+    return st.isFile() ? { p: real, size: st.size } : null;
+  } catch (e) {
+    if (!path.extname(abs)) { try { const h = abs + '.html'; const st = await fs.promises.stat(h); if (st.isFile()) return { p: h, size: st.size }; } catch (e2) {} }
+    return null;
+  }
+}
+function serve() {
+  if (!cur) throw new Error('Open a project first');
+  if (server && serveInfo && serveInfo.root === cur.root) return Promise.resolve(info());
+  return unserve().then(() => new Promise((res, rej) => {
+    const root = cur.root;
+    const s = http.createServer(async (req, resp) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') { resp.writeHead(405); return resp.end(); }
+      const f = await resolveReq(root, req.url || '/');
+      if (!f) { resp.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return resp.end('<!doctype html><title>Not found</title><p style="font:16px system-ui;padding:24px">This file isn\'t in the folder.</p>'); }
+      resp.writeHead(200, { 'Content-Type': MIME[path.extname(f.p).toLowerCase()] || 'application/octet-stream', 'Content-Length': f.size, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      if (req.method === 'HEAD') return resp.end();
+      fs.createReadStream(f.p).on('error', () => resp.destroy()).pipe(resp);
+    });
+    s.on('error', rej);
+    s.listen(0, '127.0.0.1', () => {
+      server = s;
+      serveInfo = { root, url: 'http://127.0.0.1:' + s.address().port + '/' };
+      send('mc:proj:state', info());
+      res(info());
+    });
+  }));
+}
+function unserve() {
+  const s = server;
+  server = null; serveInfo = null;
+  if (!s) return Promise.resolve(cur ? info() : null);
+  return new Promise((res) => { s.close(() => res(cur ? info() : null)); if (s.closeAllConnections) s.closeAllConnections(); });
+}
 
 // ---------- running a script ----------
 function push(kind, text) {
@@ -168,7 +224,7 @@ async function read(rels) {
 }
 // Writes only files that already exist in the project, and only if none changed
 // on disk since they were read. Keeps a copy of each original in backupDir.
-async function write(items, backupDir) {
+async function write(items, backupDir, opts) {
   if (!cur) throw new Error('Open a project first');
   if (!Array.isArray(items) || !items.length || items.length > 200) throw new Error('Nothing to write');
   const plan = [];
@@ -185,7 +241,9 @@ async function write(items, backupDir) {
   }
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const bdir = path.join(backupDir, path.basename(cur.root).replace(/[^\w.-]+/g, '_') + '-' + stamp);
+  const skip = new Set(opts && Array.isArray(opts.noBackup) ? opts.noBackup : []);
   for (const f of plan) {
+    if (skip.has(f.rel)) continue;
     const b = path.join(bdir, f.rel);
     await fs.promises.mkdir(path.dirname(b), { recursive: true });
     await fs.promises.writeFile(b, f.before, 'utf8');
@@ -196,7 +254,7 @@ async function write(items, backupDir) {
     const st = await fs.promises.stat(f.p);
     done.push({ rel: f.rel, mtime: st.mtimeMs });
   }
-  return { files: done, backup: bdir };
+  return { files: done, backup: plan.some((f) => !skip.has(f.rel)) ? bdir : null };
 }
 
-module.exports = { init, info, setRoot, openRecent, close, run, stop, list, read, write, root: () => cur && cur.root };
+module.exports = { init, info, setRoot, openRecent, close, run, stop, list, read, write, serve, unserve, root: () => cur && cur.root };

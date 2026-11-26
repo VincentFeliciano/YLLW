@@ -181,7 +181,9 @@ ph('run', (name) => projects.run(String(name)));
 ph('stop', () => projects.stop());
 ph('list', () => projects.list());
 ph('read', (rels) => projects.read(rels));
-ph('write', (items) => projects.write(items, path.join(app.getPath('userData'), 'project-backups')));
+ph('write', (items, opts) => projects.write(items, path.join(app.getPath('userData'), 'project-backups'), opts));
+ph('serve', () => projects.serve());
+ph('unserve', () => projects.unserve());
 ph('reveal', () => { const r = projects.root(); if (r) shell.openPath(r); return true; });
 
 app.on('web-contents-created', (_e, wc) => {

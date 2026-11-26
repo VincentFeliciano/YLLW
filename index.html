@@ -601,9 +601,10 @@ a{color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-weight:600;text-decoration:none;border:0;font-size:16px;cursor:pointer}
 .btn-sm{height:40px;padding:0 18px;font-size:15px}
 .btn-ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,5vw,56px);align-items:center;padding-top:clamp(20px,5vw,56px);padding-bottom:clamp(40px,7vw,80px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,56px);align-items:center;padding-top:clamp(20px,5vw,56px);padding-bottom:clamp(40px,7vw,80px)}
 .badge{display:inline-block;padding:5px 12px;border-radius:999px;background:#ffe27a;color:#ffffff;font-weight:600;font-size:14px;margin-bottom:18px}
-.lede{font-size:clamp(17px,.5vw + 15px,20px);color:var(--muted);max-width:34em}
+.lede{font-size:clamp(17px,.5vw + 15px,20px);color:var(--muted);max-width:min(34em,100%)}
+.hero>*,.contact>*,.grid3>*,.plans>*{min-width:0}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 .hero-art{position:relative;height:380px}
 .note{position:absolute;width:62%;padding:18px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.08);animation:float 6s ease-in-out infinite}
@@ -637,7 +638,7 @@ details p{color:var(--muted);margin:10px 0 0}
 .plan ul{padding:0;margin:12px 0 24px;list-style:none;color:var(--muted)}
 .plan li{padding:6px 0;border-bottom:1px dashed var(--line)}
 .plan .btn{margin-top:auto}
-.contact{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,5vw,56px);padding-top:clamp(20px,4vw,40px);padding-bottom:clamp(48px,8vw,96px)}
+.contact{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,56px);padding-top:clamp(20px,4vw,40px);padding-bottom:clamp(48px,8vw,96px)}
 form.f{display:grid;gap:16px}
 .f label{display:grid;gap:6px;font-weight:600;font-size:15px}
 .f input,.f select,.f textarea{font:16px var(--font-body);padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
@@ -649,9 +650,9 @@ form.f{display:grid;gap:16px}
 /* Wide desktop: 1440px and up */
 @media (min-width: 1440px){:root{--maxw:1240px}h1{font-size:72px}.bp::after{content:'Wide desktop layout'}}
 /* Tablet: 641px to 1024px */
-@media (max-width: 1024px){.hero,.contact{grid-template-columns:1fr}.hero-art{height:300px;width:100%;max-width:560px}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.bp::after{content:'Tablet layout'}}
+@media (max-width: 1024px){.hero,.contact{grid-template-columns:minmax(0,1fr)}.hero-art{height:300px;width:100%;max-width:560px}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.bp::after{content:'Tablet layout'}}
 /* Phone: up to 640px */
-@media (max-width: 640px){.links,.nav>.btn{display:none}.menu{display:block;margin-left:0}.bp{margin-left:auto}.nav.open{flex-wrap:wrap}.nav.open .links{display:flex;flex-direction:column;width:100%;order:3;gap:14px;padding:12px 0}.grid3,.plans{grid-template-columns:1fr}.hero-art{display:none}.cta .btn{flex:1 1 100%}.feature{padding:20px}.toggle{display:flex}.toggle button{flex:1;padding:0 10px;font-size:14px}.foot{flex-direction:column}.bp::after{content:'Phone layout'}}
+@media (max-width: 640px){.links,.nav>.btn{display:none}.menu{display:block;margin-left:0}.bp{margin-left:auto}.nav.open{flex-wrap:wrap}.nav.open .links{display:flex;flex-direction:column;width:100%;order:3;gap:14px;padding:12px 0}.grid3,.plans{grid-template-columns:minmax(0,1fr)}.hero-art{display:none}.cta .btn{flex:1 1 100%}.feature{padding:20px}.toggle{display:flex}.toggle button{flex:1;padding:0 10px;font-size:14px}.foot{flex-direction:column}.bp::after{content:'Phone layout'}}
 @media (prefers-reduced-motion: reduce){.note{animation:none}}
 </script>
 <template id="t-nav"><header class="nav" id="nav"><a class="logo" href="/"><svg viewBox="0 0 26 26"><rect width="26" height="26" rx="7" fill="var(--brand)"/><path d="M8 7l5 6.5L18 7M13 13.5V20" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>YLLW</a><span class="bp" aria-hidden="true"></span><nav class="links"><a href="/">Features</a><a href="/pricing">Pricing</a><a href="/contact">Contact</a></nav><a class="btn btn-sm" href="/pricing">Download free</a><button class="menu" id="menu" aria-label="Open menu" aria-expanded="false">☰</button></header></template>
@@ -667,7 +668,7 @@ document.querySelectorAll('[data-bill]').forEach(function(b){b.addEventListener(
 var f=document.getElementById('cform');
 if(f)f.addEventListener('submit',function(e){e.preventDefault();document.getElementById('cbox').classList.add('sent');console.log('Form submitted (sample, nothing sent)')});
 document.querySelectorAll('.links a').forEach(function(a){if(a.getAttribute('href')===location.hash.slice(1)||a.dataset.cur)a.classList.add('cur')});
-console.log('YLLW demo ready at '+innerWidth+'px');
+(function said(n){if(innerWidth>0||n>40)console.log('YLLW demo ready at '+innerWidth+'px');else setTimeout(function(){said(n+1)},50)})(0);
 if(document.querySelector('.plans')&&innerWidth<700)console.warn('Pricing table is long on small screens: consider a plan switcher');
 })();
 </script>
@@ -1198,7 +1199,7 @@ const SB_IC={sig:'<svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4
 function drawBars(p,pf,z){const o=insets(p),sb=pf.querySelector('.sbar'),hb=pf.querySelector('.hbar');if(!sb)return;const sp=specOf(p),on=o.t||o.b||o.l||o.r;
   pf.classList.toggle('bars',!!on);if(!on){sb.innerHTML='';sb.style.height=hb.style.height='0';pf.style.background='';return}
   const dk=schemeOf(p)==='dark',ios=sp.os==='ios';pf.style.background=dk?'#000':'#fff';pf.style.color=dk?'#fff':'#000';pf.dataset.os=sp.os;
-  sb.style.height=Math.round(o.t*z)+'px';hb.style.height=Math.round(o.b*z)+'px';hb.style.left=Math.round(o.l*z)+'px';hb.style.right=Math.round(o.r*z)+'px';
+  sb.style.height=Math.round(o.t*z)+'px';hb.style.height=Math.round(o.b*z)+'px';hb.style.visibility=o.b?'':'hidden';sb.style.visibility=o.t?'':'hidden';hb.style.left=Math.round(o.l*z)+'px';hb.style.right=Math.round(o.r*z)+'px';
   const gap=ios&&o.t>30?(sp.cut==='notch'?166:sp.cut==='di'||!sp.cut?130:0):0;
   sb.innerHTML=o.t?(ios?`<span class="sz">9:41</span><span style="flex:none;width:${Math.round(gap*z)}px"></span><span class="sz">${SB_IC.sig}${SB_IC.wifi}${SB_IC.bat}</span>`
     :`<span class="sz">12:30</span><span class="sp"></span><span class="sz">${SB_IC.wifi}${SB_IC.sig}${SB_IC.abat}</span>`):'';
@@ -1494,10 +1495,10 @@ function shadowCSS(){return[...shadowGroups()].map(([scope,l])=>({scope,css:cssO
 function fontsUsed(){const set=new Set();[...Object.values(S.tokens),...Object.values(S.edits).flatMap(o=>Object.values(o))].forEach(v=>{const f=FONTS.find(x=>famOf(v)===x[0]);if(f)set.add(f)});return[...set].map(f=>({n:f[0],w:f[1]}))}
 let pushT=null;
 function snapshot(){S.undo.push(JSON.stringify({e:S.edits,t:S.tokens}));if(S.undo.length>80)S.undo.shift();S.redo=[]}
-function apply(){each({c:'fonts',list:fontsUsed()});each({c:'css',css:genCSS(true,true),shadow:shadowCSS()});refreshInfo();if(S.dock==='css')renderDock();else renderDockTabs()}
+function apply(){Object.values(S.edits).forEach(o=>{if(o&&typeof o==='object')capW(o)});each({c:'fonts',list:fontsUsed()});each({c:'css',css:genCSS(true,true),shadow:shadowCSS()});refreshInfo();if(S.dock==='css')renderDock();else renderDockTabs()}
 let lastSnap=0;
 function mutate(fn){if(Date.now()-lastSnap>700)snapshot();lastSnap=Date.now();fn();apply()}
-function capW(o){if(o&&/^\d+(\.\d+)?px$/.test(o.width||'')&&parseFloat(o.width)>0&&o['max-width']==null)o['max-width']='100%'}
+function capW(o){if(o&&/^\d+(\.\d+)?(px|em|rem|ch|ex|vw|vmax|pt|pc|cm|mm|in|q)$/i.test(String(o.width||'').trim())&&parseFloat(o.width)>0&&o['max-width']==null)o['max-width']='100%'}
 function setMany(obj,key){key=key||curKey();if(!key)return;mutate(()=>{const o=S.edits[key]||(S.edits[key]={});for(const[k,v]of Object.entries(obj)){if(v==null||String(v).trim()==='')delete o[k];else o[k]=String(v).trim()}if('width'in obj)capW(o);if(!Object.keys(o).length)delete S.edits[key]})}
 function setEdit(prop,val,key){setMany({[prop]:val},key)}
 function setToken(n,v){mutate(()=>{if(v===null)delete S.tokens[n];else S.tokens[n]=v})}

@@ -1,7 +1,7 @@
 {
   "name": "milk-crate",
   "productName": "YLLW",
-  "version": "0.5.7",
+  "version": "0.5.8",
   "updateFeed": "https://raw.githubusercontent.com/VincentFeliciano/milk-crate-updates/main/latest.json",
   "description": "A design-focused dev browser: device panes side by side with live color and font editing.",
   "author": "V",

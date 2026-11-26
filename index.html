@@ -556,18 +556,22 @@ textarea.code-ed{width:100%;min-height:170px;height:auto;padding:9px 10px;resize
 
 <!-- Sample site loaded into every pane. Fieldkit is made up. -->
 <script type="text/plain" id="t-css">
-:root{--brand:#FFCE1B;--brand-ink:#16181d;--ink:#16181d;--muted:#5d6470;--bg:#ffffff;--surface:#fffaeb;--line:#f2e5b5;--radius:14px;--font-display:'Space Grotesk',system-ui,sans-serif;--font-body:'Inter',system-ui,sans-serif;--maxw:1120px}
+:root{--pad:clamp(16px,4vw,32px);--brand:#FFCE1B;--brand-ink:#16181d;--ink:#16181d;--muted:#5d6470;--bg:#ffffff;--surface:#fffaeb;--line:#f2e5b5;--radius:14px;--font-display:'Space Grotesk',system-ui,sans-serif;--font-body:'Inter',system-ui,sans-serif;--maxw:1120px}
 @media (prefers-color-scheme: dark){:root{--ink:#f1f1f3;--muted:#a6abb5;--bg:#121317;--surface:#1f1d16;--line:#3a3423}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font-body)}
 h1,h2,h3{font-family:var(--font-display);line-height:1.08;letter-spacing:-.02em;margin:0 0 .4em}
-h1{font-size:clamp(36px,5vw,60px)}
-h2{font-size:clamp(28px,3.4vw,40px)}
+h1{font-size:clamp(34px,3.2vw + 22px,64px)}
+h2{font-size:clamp(26px,2vw + 18px,40px)}
+h1,h2,h3,p,summary{overflow-wrap:break-word}
+img,video{max-width:100%;height:auto}
 h3{font-size:19px}
 p{margin:0 0 1em}
 a{color:inherit}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-.nav{display:flex;align-items:center;gap:28px;max-width:var(--maxw);margin:0 auto;padding:18px 24px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+.nav{display:flex;align-items:center;gap:clamp(14px,2.5vw,28px);max-width:var(--maxw);margin:0 auto;padding:18px var(--pad)}
+.bp{padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+.bp::after{content:'Desktop layout'}
 .logo{display:flex;align-items:center;gap:9px;font:700 20px var(--font-display);text-decoration:none}
 .logo svg{width:26px;height:26px}
 .links{display:flex;gap:22px;margin-right:auto}
@@ -577,9 +581,9 @@ a{color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-weight:600;text-decoration:none;border:0;font-size:16px;cursor:pointer}
 .btn-sm{height:40px;padding:0 18px;font-size:15px}
 .btn-ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-top:48px;padding-bottom:72px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,5vw,56px);align-items:center;padding-top:clamp(20px,5vw,56px);padding-bottom:clamp(40px,7vw,80px)}
 .badge{display:inline-block;padding:5px 12px;border-radius:999px;background:#ffe27a;color:#ffffff;font-weight:600;font-size:14px;margin-bottom:18px}
-.lede{font-size:19px;color:var(--muted);max-width:34em}
+.lede{font-size:clamp(17px,.5vw + 15px,20px);color:var(--muted);max-width:34em}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 .hero-art{position:relative;height:380px}
 .note{position:absolute;width:62%;padding:18px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.08);animation:float 6s ease-in-out infinite}
@@ -590,30 +594,30 @@ a{color:inherit}
 .n2 span{background:rgba(22,24,29,.08);border-color:transparent}
 .n3{left:12%;bottom:0;animation-delay:-4s}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-.band{background:var(--surface);padding:80px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.band{background:var(--surface);padding:clamp(48px,8vw,96px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
 .feature{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
 .feature .ic{width:40px;height:40px;border-radius:11px;background:var(--brand);margin-bottom:16px;display:grid;place-items:center;color:var(--brand-ink);font-weight:700}
 .feature p{color:var(--muted)}
-.faq{padding:80px 24px}
+.faq{padding:clamp(48px,8vw,96px) var(--pad)}
 details{border-bottom:1px solid var(--line);padding:18px 0}
 summary{font:600 18px var(--font-display);cursor:pointer}
 details p{color:var(--muted);margin:10px 0 0}
-.foot{padding:36px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.foot{padding:36px var(--pad);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line)}
 .fine{color:#b9b9b9;font-size:13px}
 .toggle{display:inline-flex;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);margin:8px 0 32px}
 .toggle button{height:38px;padding:0 18px;border-radius:999px;border:0;background:none;color:var(--muted);font:600 15px var(--font-body);cursor:pointer}
 .toggle button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-bottom:80px}
-.plan{border:1px solid var(--line);border-radius:var(--radius);padding:28px;display:flex;flex-direction:column;gap:6px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);padding-bottom:clamp(48px,8vw,96px)}
+.plan{border:1px solid var(--line);border-radius:var(--radius);padding:clamp(20px,2.5vw,28px);display:flex;flex-direction:column;gap:6px}
 .plan.pop{border:2px solid var(--brand);position:relative}
 .plan.pop .badge{position:absolute;top:-16px;left:24px;margin:0}
-.price{font:700 44px var(--font-display);letter-spacing:-.03em}
-.price small{font-size:16px;color:var(--muted);font-weight:500}
+.price{font:700 clamp(34px,2.5vw + 20px,44px) var(--font-display);letter-spacing:-.03em}
+.price small{font-size:16px;color:var(--muted);font-weight:500;white-space:nowrap}
 .plan ul{padding:0;margin:12px 0 24px;list-style:none;color:var(--muted)}
 .plan li{padding:6px 0;border-bottom:1px dashed var(--line)}
 .plan .btn{margin-top:auto}
-.contact{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;padding-top:40px;padding-bottom:80px}
+.contact{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,5vw,56px);padding-top:clamp(20px,4vw,40px);padding-bottom:clamp(48px,8vw,96px)}
 form.f{display:grid;gap:16px}
 .f label{display:grid;gap:6px;font-weight:600;font-size:15px}
 .f input,.f select,.f textarea{font:16px var(--font-body);padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
@@ -622,12 +626,15 @@ form.f{display:grid;gap:16px}
 .thanks{display:none;padding:18px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
 .sent .thanks{display:block}
 .sent form{display:none}
-@media (min-width: 1280px){h1{font-size:68px}}
-@media (max-width: 960px){.hero,.contact{grid-template-columns:1fr}.hero-art{height:300px}.grid3,.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width: 640px){.links,.nav>.btn{display:none}.menu{display:block}.nav.open{flex-wrap:wrap}.nav.open .links{display:flex;flex-direction:column;width:100%;order:3;gap:14px;padding:12px 0}.grid3,.plans{grid-template-columns:1fr}.hero-art{display:none}.hero{padding-top:20px}}
+/* Wide desktop: 1440px and up */
+@media (min-width: 1440px){:root{--maxw:1240px}h1{font-size:72px}.bp::after{content:'Wide desktop layout'}}
+/* Tablet: 641px to 1024px */
+@media (max-width: 1024px){.hero,.contact{grid-template-columns:1fr}.hero-art{height:300px;width:100%;max-width:560px}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.bp::after{content:'Tablet layout'}}
+/* Phone: up to 640px */
+@media (max-width: 640px){.links,.nav>.btn{display:none}.menu{display:block;margin-left:0}.bp{margin-left:auto}.nav.open{flex-wrap:wrap}.nav.open .links{display:flex;flex-direction:column;width:100%;order:3;gap:14px;padding:12px 0}.grid3,.plans{grid-template-columns:1fr}.hero-art{display:none}.cta .btn{flex:1 1 100%}.feature{padding:20px}.toggle{display:flex}.toggle button{flex:1;padding:0 10px;font-size:14px}.foot{flex-direction:column}.bp::after{content:'Phone layout'}}
 @media (prefers-reduced-motion: reduce){.note{animation:none}}
 </script>
-<template id="t-nav"><header class="nav" id="nav"><a class="logo" href="/"><svg viewBox="0 0 26 26"><rect width="26" height="26" rx="7" fill="var(--brand)"/><path d="M8 7h10M8 13h7M8 19h4" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round"/></svg>Fieldkit</a><nav class="links"><a href="/">Product</a><a href="/pricing">Pricing</a><a href="/contact">Contact</a></nav><a class="btn btn-sm" href="/contact">Start free</a><button class="menu" id="menu" aria-label="Open menu" aria-expanded="false">☰</button></header></template>
+<template id="t-nav"><header class="nav" id="nav"><a class="logo" href="/"><svg viewBox="0 0 26 26"><rect width="26" height="26" rx="7" fill="var(--brand)"/><path d="M8 7h10M8 13h7M8 19h4" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round"/></svg>Fieldkit</a><span class="bp" aria-hidden="true"></span><nav class="links"><a href="/">Product</a><a href="/pricing">Pricing</a><a href="/contact">Contact</a></nav><a class="btn btn-sm" href="/contact">Start free</a><button class="menu" id="menu" aria-label="Open menu" aria-expanded="false">☰</button></header></template>
 <template id="t-foot"><footer class="foot wrap"><span class="logo" style="font-size:16px">Fieldkit</span><span class="fine">© 2026 Fieldkit. A sample site made for the YLLW prototype.</span></footer></template>
 <template id="p-home"><main><section class="hero wrap"><div><span class="badge">New: shared tags</span><h1>Research notes your whole team can actually find.</h1><p class="lede">Fieldkit turns interviews, calls and quick notes into one searchable library, tagged and linked to the work it informs.</p><div class="cta"><a class="btn" href="/contact">Start free</a><a class="btn btn-ghost" href="#features">See how it works</a></div></div><div class="hero-art" aria-hidden="true"><div class="note n1"><b>Interview: Dana, ops lead</b>Exports take three steps, wants one click.<br><span>#export</span><span>#ops</span></div><div class="note n2"><b>Insight</b>4 of 6 teams build their own export workaround.<br><span>#export</span><span>linked to Q3 roadmap</span></div><div class="note n3"><b>Call notes, Nov 12</b>Pricing page unclear on seats.<br><span>#pricing</span></div></div></section><section class="band" id="features"><div class="wrap"><h2>Everything you heard, in one place</h2><p class="lede">Capture fast, tag once, and let every note find its way to the decision it supports.</p><div class="grid3"><div class="feature"><div class="ic">1</div><h3>Capture anywhere</h3><p>Paste a transcript, forward an email or jot a note on your phone.</p></div><div class="feature"><div class="ic">2</div><h3>Shared tags</h3><p>One tag list for the whole team, so #pricing means the same thing to everyone.</p></div><div class="feature"><div class="ic">3</div><h3>Linked insights</h3><p>Group notes into an insight and link it to the roadmap item it shaped.</p></div><div class="feature"><div class="ic">4</div><h3>Fast search</h3><p>Find any quote by person, tag, date or the words someone actually said.</p></div><div class="feature"><div class="ic">5</div><h3>Highlights</h3><p>Pull the best lines out of long calls and keep the context one click away.</p></div><div class="feature"><div class="ic">6</div><h3>Weekly digest</h3><p>A Monday summary of what customers said last week, sent to your channel.</p></div></div></div></section><section class="faq wrap" style="max-width:760px"><h2>Questions</h2><details><summary>Can I import from other tools?</summary><p>Yes. Fieldkit reads CSV, Markdown and most transcript formats.</p></details><details><summary>Is there a free plan?</summary><p>Starter is free for up to three people and 200 notes.</p></details><details><summary>Where is my data stored?</summary><p>In the US or EU, your choice, encrypted at rest.</p></details></section></main></template>
 <template id="p-pricing"><main class="wrap"><section style="padding-top:40px"><h1>Simple pricing for curious teams</h1><p class="lede">Start free. Upgrade when your library grows.</p><div class="toggle" role="group" aria-label="Billing period"><button class="on" data-bill="m">Monthly</button><button data-bill="y">Yearly, save 2 months</button></div></section><section class="plans"><div class="plan"><h3>Starter</h3><div class="price">$0<small> / person</small></div><p>For trying Fieldkit with a small team.</p><ul><li>Up to 3 people</li><li>200 notes</li><li>Shared tags</li></ul><a class="btn btn-ghost" href="/contact">Start free</a></div><div class="plan pop"><span class="badge">Most popular</span><h3>Team</h3><div class="price" data-m="12" data-y="10">$12<small> / person / mo</small></div><p>For product teams running regular research.</p><ul><li>Unlimited notes</li><li>Linked insights</li><li>Weekly digest</li></ul><a class="btn" href="/contact">Choose Team</a></div><div class="plan"><h3>Business</h3><div class="price" data-m="24" data-y="20">$24<small> / person / mo</small></div><p>For larger orgs with security reviews.</p><ul><li>SSO and audit log</li><li>EU data residency</li><li>Priority support</li></ul><a class="btn btn-ghost" href="/contact">Talk to us</a></div></section></main></template>
@@ -1215,7 +1222,7 @@ function onPaneMsg(p,m){
   case'hover':each({c:'hover',path:m.path},p);break;
   case'select':if(S.states.length){S.states=[];each({c:'states',list:[]})}S.sel=m.info.path;S.info=m.info;S.selPane=p.key;S.selector=S.scope==='all'?m.info.smart:(m.info.one||m.info.path);each({c:'select',path:S.sel});openTab('style',true);break;
   case'info':if(asks[m.req]){const r=asks[m.req];delete asks[m.req];r(m);break}if(m.req===infoReq&&m.info){S.info=m.info;if(S.wantRender){S.wantRender=false;renderSide()}else updateReadouts()}break;
-  case'drag':{const k=curKey();if(!k||!m.props)break;if(Date.now()-lastSnap>700)snapshot();lastSnap=Date.now();const o=S.edits[k]||(S.edits[k]={});Object.assign(o,m.props);apply();if(m.end)setTimeout(renderSide,60);break}
+  case'drag':{const k=curKey();if(!k||!m.props)break;if(Date.now()-lastSnap>700)snapshot();lastSnap=Date.now();const o=S.edits[k]||(S.edits[k]={});Object.assign(o,m.props);capW(o);apply();if(m.end)setTimeout(renderSide,60);break}
   case'guides':S.ov.guides=m.g;sendOverlays();if(S.tab==='view')renderSide();break;
   case'sources':case'supports':case'audit':case'storage':case'dna':case'comps':{const r=asks[m.req];if(r){delete asks[m.req];r(m)}break}
   case'scan':S.scan={res:m.res,checks:m.checks,pane:p.name};if(S.showFails)each({c:'fails',paths:m.res.map(r=>r.path)});renderSide();break;
@@ -1338,7 +1345,8 @@ function snapshot(){S.undo.push(JSON.stringify({e:S.edits,t:S.tokens}));if(S.und
 function apply(){each({c:'fonts',list:fontsUsed()});each({c:'css',css:genCSS(true,true),shadow:shadowCSS()});refreshInfo();if(S.dock==='css')renderDock();else renderDockTabs()}
 let lastSnap=0;
 function mutate(fn){if(Date.now()-lastSnap>700)snapshot();lastSnap=Date.now();fn();apply()}
-function setMany(obj,key){key=key||curKey();if(!key)return;mutate(()=>{const o=S.edits[key]||(S.edits[key]={});for(const[k,v]of Object.entries(obj)){if(v==null||String(v).trim()==='')delete o[k];else o[k]=String(v).trim()}if(!Object.keys(o).length)delete S.edits[key]})}
+function capW(o){if(o&&/^\d+(\.\d+)?px$/.test(o.width||'')&&parseFloat(o.width)>0&&o['max-width']==null)o['max-width']='100%'}
+function setMany(obj,key){key=key||curKey();if(!key)return;mutate(()=>{const o=S.edits[key]||(S.edits[key]={});for(const[k,v]of Object.entries(obj)){if(v==null||String(v).trim()==='')delete o[k];else o[k]=String(v).trim()}if('width'in obj)capW(o);if(!Object.keys(o).length)delete S.edits[key]})}
 function setEdit(prop,val,key){setMany({[prop]:val},key)}
 function setToken(n,v){mutate(()=>{if(v===null)delete S.tokens[n];else S.tokens[n]=v})}
 function undo(){if(!S.undo.length)return toast('Nothing to undo');S.redo.push(JSON.stringify({e:S.edits,t:S.tokens}));const s=JSON.parse(S.undo.pop());S.edits=s.e;S.tokens=s.t;lastSnap=0;apply();renderSide();toast('Undone')}
@@ -2302,13 +2310,13 @@ $('#b-set').onclick=()=>openSettings();$('#b-theme').onclick=toggleTheme;
 function tourDock(k){S.dock=k;S.dockOpen=true;renderDock();if(k==='storage')loadStor();if(k==='dna'&&!S.dna)loadDNA();if(k==='comps'&&!S.comps)loadComps()}
 const TOUR=[
   {t:'Welcome to YLLW',b:'Your page runs on several devices side by side, and you can restyle and test it right in the browser. This tour walks through every tool. Use the arrow keys to move, or skip and replay it any time from Settings.'},
-  {s:'#canvas',t:'Every screen at once',b:'Each pane is a real device size. Scroll, click or type in one and the others follow while <b>Synced</b> is on. Zoom with − and +, or Fit to see them all.'},
+  {s:'#canvas',t:'Every screen at once',b:'Each pane is a real device size, so the page’s phone, tablet and desktop CSS each show in their own pane. The sample site tags which layout each pane is on. Scroll, click or type in one and the others follow while <b>Synced</b> is on. Zoom with − and +, or Fit to see them all.'},
   {s:'.top .seg[aria-label="Layout"]',t:'Arrange the panes',b:'Show the panes side by side, wrapped in a grid, or one at a time. <b>Free</b> lets you drag each pane by its name bar and put it anywhere. When you drop one, the view zooms to fit them all as tightly as it can. Each tab remembers where you put them.'},
   {s:'#canvas',t:'Swipe like a finger',b:'With <b>Touch</b> on in View and emulation, drag inside a phone or tablet pane to scroll it like a finger swipe. Flick for momentum. A plain click still taps, and the scroll wheel still works.'},
   {s:'#tabs',t:'Tabs',b:'Each tab is its own workspace with its own address, layout, devices and style edits. <kbd>Ctrl T</kbd> opens one with your home page, <kbd>Ctrl W</kbd> closes it, and you can drag tabs to reorder them. They come back when you reopen YLLW.'},
   {s:'#layouts',t:'Layout presets',b:'Switch to phones, tablets, desktops, the page’s own breakpoints, light and dark, or the iPhone Duo folded and open. Save your own set from here too.'},
   {s:'.rail [data-tab="devices"]',go:()=>openTab('devices',true),t:'Devices',b:'Add or remove devices, from iPhone SE to iPhone 17 Pro Max and the Duo, and turn device frames on or off. Rotate or resize one pane from its header.'},
-  {s:'#b-inspect',t:'Pick an element',b:'Click this, then click anything in a pane. The Style panel opens with its font, colors, spacing, flexbox and every other property. Grab its right or bottom edge to change the width or height, the green bars for padding and the orange ones for margin. The cursor changes when you are over something you can grab, even with Touch on.'},
+  {s:'#b-inspect',t:'Pick an element',b:'Click this, then click anything in a pane. The Style panel opens with its font, colors, spacing, flexbox and every other property. Grab its right or bottom edge to change the width or height, the green bars for padding and the orange ones for margin. A width you drag also gets a 100% max width, so it never spills off a smaller screen. The cursor changes when you are over something you can grab, even with Touch on.'},
   {s:'.rail [data-tab="style"]',go:()=>openTab('style',true),t:'Style panel',b:'<b>Design</b> and <b>Code</b> stay in sync. Force <b>:hover</b> or <b>:focus</b> to style those states. <b>Export</b> saves your changes as CSS, merged into your own stylesheet.'},
   {s:'.rail [data-tab="tokens"]',go:()=>openTab('tokens',true),t:'Theme tokens',b:'The colors, fonts and other CSS variables the page defines. Change one and every pane restyles at once, and your edits stay when you switch layouts.'},
   {s:'[data-tour="emu"]',go:()=>openTab('view',true),t:'Emulation',b:'Force light or dark or reduced motion, and see the page through color blindness or blurred vision. With <b>Touch</b> on, phone and tablet panes show a finger cursor and you drag to scroll them, with momentum. <b>Design overlay</b> lays a mockup image over every pane.'},

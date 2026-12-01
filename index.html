@@ -74,6 +74,11 @@ body.browse .pane.bro .pf{border-radius:0;box-shadow:none}
 .stage.free>.pane.act{z-index:2}
 .stage.free>.pane.mv{z-index:3}
 .stage.free>.add{position:absolute}
+/* Add device never slips under the right-hand panel: it pins to the visible edge of the canvas when the row is wider than the screen */
+.stage:not(.free)>.add{position:sticky;right:16px;bottom:16px;z-index:4;flex:none;background:var(--cv,var(--bg0))}
+.stage.free>.add{z-index:4;background:var(--cv,var(--bg0))}
+.stage>.add.pin{width:44px;height:44px;border-radius:22px;border-style:solid;border-color:var(--bg4);background:var(--bg1);box-shadow:0 6px 18px #00000026;color:var(--ink);gap:0;padding:0}
+.stage>.add.pin span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @keyframes refit{from{opacity:.4}to{opacity:1}}
 .stage.refit{animation:refit .32s ease-out}
 .stage.free .ph{cursor:grab;touch-action:none}
@@ -1269,8 +1274,8 @@ function renderPanes(){
     if(p.el.parentNode!==st)st.insertBefore(p.el,st.querySelector(':scope>.add'));
   });
   [...st.children].forEach(c=>{if(!c.classList.contains('add')&&!panes.some(p=>p.el===c))c.remove()});
-  let add=st.querySelector('.add');if(!add){add=document.createElement('button');add.className='add';add.innerHTML=ic('plus')+'<span>Add device</span>';add.onclick=()=>openTab('devices');st.appendChild(add)}
-  freePlace();
+  let add=st.querySelector('.add');if(!add){add=document.createElement('button');add.className='add';add.title='Add device';add.innerHTML=ic('plus')+'<span>Add device</span>';add.onclick=()=>openTab('devices');st.appendChild(add)}
+  freePlace();pinAdd();
   markActive();$('#zoomv').textContent=Math.round(S.zoom*100)+'%';if(typeof renderFloat==='function'&&$('#float').innerHTML)renderFloat();
   $$('[data-lay]').forEach(b=>b.classList.toggle('on',b.dataset.lay===S.layout));
 }
@@ -1283,11 +1288,18 @@ function freePos(z){const P=panes.map(p=>{const a=geo(p,1),g=geo(p,z);return{p,x
   [...P].sort((a,b)=>a.p.fy-b.p.fy).forEach((B,i,S)=>S.slice(0,i).forEach(A=>{const gap=B.p.fy-(A.p.fy+A.H1);if(gap>=-1&&ov(A.p.fx,A.p.fx+A.W1,B.p.fx,B.p.fx+B.W1))B.y=Math.max(B.y,A.y+A.H+Math.min(26,Math.max(10,gap*z)))}));
   P.forEach(o=>{o.x=Math.round(o.x);o.y=Math.round(o.y)});return P}
 function freePlace(){const st=$('#stage'),add=st.querySelector(':scope>.add'),free=S.layout==='free'&&!BROWSE;
-  if(!free){panes.forEach(p=>{if(p.el){p.el.style.left='';p.el.style.top=''}});st.style.width='';st.style.height='';if(add){add.style.left='';add.style.top=''}return}
+  if(!free){panes.forEach(p=>{if(p.el){p.el.style.left='';p.el.style.top=''}});st.style.width='';st.style.height='';if(add){add.style.left='';add.style.top='';delete add.dataset.x}return}
   freeFill();const z=S.zoom;let mx=0,my=0;
   freePos(z).forEach(({p,x,y,W,H})=>{if(!p.el)return;p.el.style.left=x+'px';p.el.style.top=y+'px';mx=Math.max(mx,x+W);my=Math.max(my,y+H)});
-  if(add){add.style.left=(mx+26)+'px';add.style.top=FP+'px'}
-  st.style.width=(mx+26+(add?add.offsetWidth||140:0)+FP)+'px';st.style.height=(my+90)+'px'}
+  if(add){add.dataset.x=mx+26;add.style.top=FP+'px'}
+  st.style.width=(mx+26+(add?120:0)+FP)+'px';st.style.height=(my+90)+'px';pinAdd()}
+// in Free layout Add device follows the visible right edge when the arrangement runs past it
+function pinAdd(){const st=$('#stage'),add=st&&st.querySelector(':scope>.add');if(!add)return;const c=$('#canvas');
+  // when the devices run past the visible canvas, Add device shrinks to a round button pinned to the edge so it covers as little as possible
+  if(!st.classList.contains('free')){let right=0;[...st.children].forEach(e=>{if(e!==add&&e.offsetWidth)right=Math.max(right,e.offsetLeft+e.offsetWidth)});add.classList.toggle('pin',!st.classList.contains('grid')&&right+26+120+28>c.clientWidth+1);return}
+  if(add.dataset.x==null)return;const x=+add.dataset.x,full=120,vis=c.scrollLeft+c.clientWidth-full-16,pin=x>vis;add.classList.toggle('pin',pin);
+  add.style.left=(pin?c.scrollLeft+c.clientWidth-(add.offsetWidth||44)-16:Math.max(FP,x))+'px';add.style.top=(c.scrollTop+FP)+'px'}
+$('#canvas').addEventListener('scroll',pinAdd,{passive:true});addEventListener('resize',pinAdd);
 function freeTrim(){if(!panes.length||panes.some(p=>p.fx==null||p.fy==null))return;const mx=Math.min(...panes.map(p=>p.fx)),my=Math.min(...panes.map(p=>p.fy));if(mx||my)panes.forEach(p=>{p.fx-=mx;p.fy-=my})}
 // in Free, zoom so the widest row of panes plus the add-device button fills the canvas width; a tall arrangement scrolls down
 function freeRefit(){const z0=S.zoom;S.fit=true;fit();renderPanes();const c=$('#canvas');if(c.scrollTo)c.scrollTo({left:0,top:0,behavior:'smooth'});
@@ -1333,9 +1345,10 @@ let _sbw=null;function sbw(){if(_sbw==null){const d=document.createElement('div'
 // window sizes flipped between two zooms forever.
 function fit(){
   const c=$('#canvas'),sb=sbw(),W=c.offsetWidth-sb-56,H=c.offsetHeight-sb-56-34-60;if(!panes.length)return;
-  if(S.layout==='free'){freeFill();freeTrim();const ext=z=>freePos(z).reduce((a,o)=>[Math.max(a[0],o.x-FP+o.W),Math.max(a[1],o.y-FP+o.H)],[0,0]);const ad=$('#stage>.add'),aw=(ad&&ad.offsetWidth||140)+26,cw=c.offsetWidth-sb;let z=1;while(z>.15){const e=ext(z);if(FP+e[0]+aw+FP<=cw)break;z-=.01}S.zoom=Math.max(.15,Math.min(1,Math.floor(z*100+1e-6)/100));return}
+  if(S.layout==='free'){freeFill();freeTrim();const ext=z=>freePos(z).reduce((a,o)=>[Math.max(a[0],o.x-FP+o.W),Math.max(a[1],o.y-FP+o.H)],[0,0]);const aw=120+26,cw=c.offsetWidth-sb;let z=1;while(z>.15){const e=ext(z);if(FP+e[0]+aw+FP<=cw)break;z-=.01}S.zoom=Math.max(.15,Math.min(1,Math.floor(z*100+1e-6)/100));return}
   const list=S.layout==='focus'?panes.filter(p=>p.key===S.active):panes,gap=26;
-  const fitsH=z=>Math.max(...list.map(p=>geo(p,z).H))<=H,rowW=z=>list.reduce((a,p)=>a+geo(p,z).W,0)+gap*(list.length-1);
+  const aw=S.layout==='focus'?0:120+gap;
+  const fitsH=z=>Math.max(...list.map(p=>geo(p,z).H))<=H,rowW=z=>list.reduce((a,p)=>a+geo(p,z).W,0)+gap*(list.length-1)+aw;
   let z=1;while(z>.15&&!fitsH(z))z-=.01;
   // side by side: shrink until every pane fits across, like Polypane, but not below a readable floor; past that the row scrolls sideways
   if(S.layout!=='grid'){const floor=S.layout==='row'?Math.min(z,.25):.15;while(z>floor&&rowW(z)>W)z-=.01}

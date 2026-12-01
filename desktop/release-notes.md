@@ -1,4 +1,2 @@
-YLLW 0.5.10
-- Fixed: "Sign in with Google" did nothing. Pages in your panes can now open sign-in popups (Google, GitHub and others), and the popup reports back to the page once you sign in.
-- Panes now send the same user agent as Chrome, so sites like Google no longer turn YLLW away as an embedded app.
-- Links that open in a new tab still load in the same pane.
+YLLW 0.5.11
+- Fixed: the Add device button could be cut off or hidden behind the right-hand panel, for example with Desktops side by side. Fit now leaves room for it, and when your devices are wider than the screen it becomes a small round + button pinned to the visible edge, so it's always there to click.

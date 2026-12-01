@@ -199,15 +199,51 @@ app.on('web-contents-created', (_e, wc) => {
     if (!/^(https?|file|data):/i.test(params.src || '')) ev.preventDefault();
   });
   if (wc.getType() === 'webview') {
-    // target=_blank links and window.open load in the same pane instead of new windows.
-    wc.setWindowOpenHandler(({ url }) => {
-      if (/^https?:/i.test(url)) wc.loadURL(url);
+    // target=_blank links load in the same pane instead of new windows. A real popup
+    // (window.open with a size, like "Sign in with Google") opens as its own small
+    // window that keeps its link to the page, so the sign-in can report back.
+    wc.setWindowOpenHandler(({ url, disposition }) => {
+      const web = /^https?:/i.test(url);
+      if (disposition === 'new-window' && (web || url === 'about:blank')) {
+        return { action: 'allow', overrideBrowserWindowOptions: popupOptions() };
+      }
+      if (web) wc.loadURL(url);
       return { action: 'deny' };
+    });
+    wc.on('did-create-window', (w) => {
+      // A popup's own popups and new tabs stay inside that popup.
+      const pw = w.webContents;
+      pw.setWindowOpenHandler(({ url }) => {
+        if (/^https?:/i.test(url)) pw.loadURL(url);
+        return { action: 'deny' };
+      });
+      pw.on('will-navigate', (e, url) => { if (!/^(https?:|about:blank)/i.test(url)) e.preventDefault(); });
+      pw.on('will-redirect', (e, url) => { if (!/^https?:/i.test(url)) e.preventDefault(); });
     });
   }
 });
 
+// Sign-in popups opened from panes.
+function popupOptions() {
+  return {
+    autoHideMenuBar: true,
+    backgroundColor: '#ffffff',
+    icon: path.join(__dirname, 'build', 'icon.png'),
+    minWidth: 320,
+    minHeight: 400,
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false },
+  };
+}
+
+// Sites like Google refuse to sign in "embedded" browsers that name themselves in their
+// user agent. Panes send the same user agent as the Chrome they are built on.
+function plainUA(ua) {
+  return String(ua || '').replace(/\s(Electron|YLLW|yllw|milk-crate|milk crate)\/\S+/g, '');
+}
+app.userAgentFallback = plainUA(app.userAgentFallback);
+
 function lockSession(ses) {
+  ses.setUserAgent(plainUA(ses.getUserAgent()));
   ses.setPermissionRequestHandler((_wc, perm, cb) => cb(PERMS_ALLOWED.has(perm)));
   ses.setPermissionCheckHandler((_wc, perm) => PERMS_ALLOWED.has(perm));
 }

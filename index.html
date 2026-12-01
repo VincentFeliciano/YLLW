@@ -1441,7 +1441,7 @@ function cdpEmu(p){netEmu(p);if(DESK&&p.engine){if(p.xbOpen){const e=emuFor(p),[
 function fixScale(p){if(!p.attached)return;p.ifr.executeJavaScript('(()=>{const m=document.querySelector("meta[name=viewport]");return m&&/width\\s*=\\s*device-width|initial-scale\\s*=\\s*1(\\D|$)/.test(m.content)?visualViewport.scale:1})()').then(s=>{if(Math.abs(s-1)>.01)milkDesktop.cdp(p.ifr.getWebContentsId(),'Emulation.setPageScaleFactor',{pageScaleFactor:1})}).catch(()=>{})}
 function makeWebview(p){
   const wv=document.createElement('webview');p.ifr=wv;p.attached=false;
-  wv.setAttribute('partition','persist:milkcrate');wv.setAttribute('title',p.name);
+  wv.setAttribute('partition','persist:milkcrate');wv.setAttribute('allowpopups','');wv.setAttribute('title',p.name);
   const ua=uaFor(p);if(ua)wv.setAttribute('useragent',ua);
   p.url=docURL();wv.setAttribute('src',p.url);
   wv.addEventListener('dom-ready',()=>{p.attached=true;p.netKey=null;

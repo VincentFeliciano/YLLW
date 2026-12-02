@@ -4,6 +4,8 @@
 
 A prototype dev browser for front-end design: device panes side by side, synced scroll, clicks and typing, and live color, font and theme-token editing across every pane.
 
+**Download for Windows:** [vincentfeliciano.github.io/YLLW](https://vincentfeliciano.github.io/YLLW/) (installer or portable, with [pictures of getting past the SmartScreen warning](https://vincentfeliciano.github.io/YLLW/#install)).
+
 ## What's in it
 
 - **Device panes:** opens on a phone, tablet, laptop and desktop side by side, scaled to fit and scrolling sideways when they overflow. Layout presets (mixed, phones, tablets, desktops, the page's own breakpoints, light and dark, other browsers) and your own saved layouts. Custom sizes, rotate, grid or focus layout, and line-drawn device frames you can turn on or off per pane.

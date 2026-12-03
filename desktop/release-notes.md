@@ -1,4 +1,3 @@
-YLLW 0.5.12
-- Sites that aren't secure: when a site's certificate can't be trusted, like a test server with a self-signed one, the pane now shows a warning page in place of a blank screen. Press Open anyway to load it. That site and port stay allowed until you quit YLLW, and nothing else is let through.
-- The address bar shows a red Not secure badge while you're on an allowed site. Plain http sites show a grey one, and local http dev servers show neither.
-- The tour has a new step for this.
+YLLW 0.5.13
+- New One screen layout, right after Side by side in the layouts toolbar. One page fills all the space beside your panels at 100%, while the Style column and the bottom panel, Code editor included, stay open. Open, close or resize a panel and the page resizes to fill what's left. Side by side brings every device back.
+- The tour's layout step covers it.

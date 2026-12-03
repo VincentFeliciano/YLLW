@@ -1200,8 +1200,8 @@ const each=(m,except)=>panes.forEach(p=>{if(p.ready&&p!==except)send(p,m)});
 let firstReady=false;
 const docURL=()=>isLive(S.route)?S.route:'data:text/html;charset=utf-8;base64,'+btoa(unescape(encodeURIComponent(buildDoc())));
 const xbDoc=u=>isLive(u)?{url:u}:{html:buildDoc(),path:S.route==='custom'?'/':S.route};
-function loadPane(p,u){p.ready=false;p.url=u;if(p.engine){if(p.xbOpen)milkDesktop.xb.goto(p.key,xbDoc(u));return}if(!p.ifr)return;if(p.attached){try{p.ifr.loadURL(u).catch(()=>{})}catch(e){p.ifr.src=u}}else p.ifr.setAttribute('src',u)}
-function loadAll(){firstReady=false;S.loadAt=Date.now();S.sel=null;S.info=null;S.scan=null;S.meta={};S.dna=null;S.comps=null;S.stor=null;if(DESK){const u=docURL();panes.forEach(p=>loadPane(p,u))}else{const d=buildDoc();panes.forEach(p=>{p.ready=false;if(p.ifr)p.ifr.srcdoc=d})}renderUrl();renderSide()}
+function loadPane(p,u){p.ready=false;p.url=u;if(p.parked)return;if(p.engine){if(p.xbOpen)milkDesktop.xb.goto(p.key,xbDoc(u));return}if(!p.ifr)return;if(p.attached){try{p.ifr.loadURL(u).catch(()=>{})}catch(e){p.ifr.src=u}}else p.ifr.setAttribute('src',u)}
+function loadAll(){firstReady=false;S.loadAt=Date.now();S.sel=null;S.info=null;S.scan=null;S.meta={};S.dna=null;S.comps=null;S.stor=null;if(DESK){const u=docURL();panes.forEach(p=>loadPane(p,u))}else{const d=buildDoc();panes.forEach(p=>{p.ready=false;if(p.ifr&&!p.parked)p.ifr.srcdoc=d})}renderUrl();renderSide()}
 function go(path,push=true){
   if(path!=='custom'&&!ROUTES[path]&&!(DESK&&isLive(path))){path='/'}
   S.route=path;if(push){S.hist=S.hist.slice(0,S.hi+1);S.hist.push(path);S.hi=S.hist.length-1}
@@ -1305,7 +1305,16 @@ function renderPanes(){
   freePlace();pinAdd();
   markActive();$('#zoomv').textContent=Math.round((S.layout==='fill'?1:S.zoom)*100)+'%';if(typeof renderFloat==='function'&&$('#float').innerHTML)renderFloat();
   $$('[data-lay]').forEach(b=>b.classList.toggle('on',b.dataset.lay===S.layout));
+  syncPark();
 }
+// Only devices on screen run. In One screen, Browser mode and One at a time the hidden panes are parked on a
+// blank page (no scripts, no console), and load the current page again when they come back into view.
+function paneShown(p){if(fullOn())return isBro(p);if(S.layout==='focus')return p.key===S.active;return true}
+function parkPane(p){if(p.parked||p.engine)return;p.parked=true;p.ready=false;p.q=null;
+  if(DESK){if(!p.ifr)return;if(p.attached){try{p.ifr.loadURL('about:blank').catch(()=>{})}catch(e){p.ifr.src='about:blank'}}else p.ifr.setAttribute('src','about:blank')}
+  else if(p.ifr)p.ifr.srcdoc='<!doctype html><title>Paused</title>'}
+function unparkPane(p){if(!p.parked)return;p.parked=false;p.ready=false;p.netKey=null;if(DESK)loadPane(p,docURL());else if(p.ifr)p.ifr.srcdoc=buildDoc()}
+function syncPark(){panes.forEach(p=>{if(paneShown(p))unparkPane(p);else parkPane(p)})}
 // Free layout: each pane keeps its own spot, stored at 100% zoom so zooming scales the arrangement
 const FP=28;
 function freeFill(){if(panes.every(p=>p.fx!=null&&p.fy!=null))return;const z=S.zoom||1;let right=0;panes.forEach(p=>{if(p.fx!=null&&p.fy!=null)right=Math.max(right,p.fx+geo(p,z).W/z)});panes.forEach(p=>{if(p.fx==null||p.fy==null){p.fx=right?Math.round(right+26/z):0;p.fy=0;right=p.fx+geo(p,z).W/z}})}
@@ -1354,7 +1363,7 @@ addEventListener('pointermove',e=>{const d=pdrag;if(!d||e.pointerId!==d.id)retur
   d.p.fx=Math.max(0,Math.round(d.fx+dx/z));d.p.fy=Math.max(0,Math.round(d.fy+dy/z));d.p.el.style.left=Math.round(FP+d.p.fx*z)+'px';d.p.el.style.top=Math.round(FP+d.p.fy*z)+'px'});
 function pdragEnd(e){const d=pdrag;if(!d||(e&&e.pointerId!==d.id))return;pdrag=null;document.body.classList.toggle('pdrag',false);d.p.el.classList.toggle('mv',false);if(d.moved){freeRefit();if(typeof saveTabs==='function')saveTabs()}}
 addEventListener('pointerup',pdragEnd);addEventListener('pointercancel',pdragEnd);addEventListener('blur',()=>pdragEnd());
-function markActive(){if(!panes.some(p=>p.key===S.active)&&panes[0])S.active=panes[0].key;panes.forEach(p=>p.el&&p.el.classList.toggle('act',p.key===S.active));const ds=$('#devsel');if(ds){const a=actPane();ds.value=a&&PRESETS.some(x=>x.id===a.pid)?a.pid:''}}
+function markActive(){if(!panes.some(p=>p.key===S.active)&&panes[0])S.active=panes[0].key;panes.forEach(p=>p.el&&p.el.classList.toggle('act',p.key===S.active));const ds=$('#devsel');if(ds){const a=actPane();ds.value=a&&PRESETS.some(x=>x.id===a.pid)?a.pid:''}if(S.layout==='focus'&&typeof syncPark==='function')syncPark()}
 // size of a pane with its device frame at zoom z
 function geo(p,z){const g=geo0(p,z);if(g.fr&&p.pid==='se'){if(p.rot)g.W+=7*g.bz;else g.H+=7*g.bz;g.sr=2}return g}
 // bezel from the maker's numbers: the body is wider and taller than the screen by this much, in the screen's own CSS px
@@ -1404,6 +1413,7 @@ addEventListener('message',e=>{
   const m=e.data;if(!m||!m.dbx)return;const p=panes.find(x=>x.ifr&&x.ifr.contentWindow===e.source);if(!p)return;onPaneMsg(p,m)});
 function onPaneMsg(p,m){
   if(!panes.includes(p)){bgPaneMsg(p,m);return}
+  if(p.parked||(m.t==='log'&&!paneShown(p)))return;
   if(m.t==='click'||m.t==='input')p.lastInput=Date.now();
   switch(m.t){
   case'ready':p.ready=true;initPane(p);dockSoon();if(!firstReady){firstReady=true;S.tokenList=m.tokens;S.colors=m.colors||[];S.bps=m.bps;S.meta=m.meta;S.heads=m.heads;renderSide();renderTabs();renderDock()}break;
@@ -1489,9 +1499,9 @@ function makeWebview(p){
     // a new pane's page can say it's ready before the webview can take messages: send what waited
     if(p.q){const q=p.q;p.q=null;q.forEach(m=>{try{wv.send('dbxc',m)}catch(e){}})}
     p.dimKey=null;cdpEmu(p);p.dimKey=dimKey(p);
-    if(!/^data:/.test(wv.getURL()))wv.executeJavaScript(raw('bridge')).catch(()=>{})});
+    if(!/^data:|^about:/.test(wv.getURL())&&!p.parked)wv.executeJavaScript(raw('bridge')).catch(()=>{})});
   wv.addEventListener('ipc-message',e=>{if(e.channel==='dbx'&&e.args[0]&&e.args[0].dbx)onPaneMsg(p,e.args[0])});
-  wv.addEventListener('console-message',e=>{if(/Electron Security Warning/.test(e.message))return;const lv=typeof e.level==='string'?e.level:['log','log','warn','error'][e.level]||'log';
+  wv.addEventListener('console-message',e=>{if(p.parked||/Electron Security Warning/.test(e.message))return;const lv=typeof e.level==='string'?e.level:['log','log','warn','error'][e.level]||'log';
     onPaneMsg(p,{t:'log',level:lv==='warning'?'warn':lv==='verbose'?'log':lv,msg:String(e.message).slice(0,2000)})});
   wv.addEventListener('did-start-navigation',e=>{if(e.isMainFrame&&!e.isInPlace){p.ready=false;if(p.certErr)certClear(p)}});
   const onNav=url=>navFrom(p,url);
@@ -2627,7 +2637,7 @@ function tourDock(k){S.dock=k;S.dockOpen=true;renderDock();if(k==='storage')load
 const TOUR=[
   {t:'Welcome to YLLW',b:'Your page runs on several devices side by side, and you can restyle and test it right in the browser. This tour walks through every tool. Use the arrow keys to move, or skip and replay it any time from Settings.'},
   {s:'#canvas',t:'Every screen at once',b:'Each pane is a real device size, so the page’s phone, tablet and desktop CSS each show in their own pane. The sample site tags which layout each pane is on. Scroll, click or type in one and the others follow while <b>Synced</b> is on. Zoom with − and +, or Fit to fill the screen’s width with every pane.'},
-  {s:'.top .seg[aria-label="Layout"]',t:'Arrange the panes',b:'Show the panes side by side, as <b>one screen</b> that fills all the space beside your panels (which stay open), wrapped in a grid, or one at a time. <b>Free</b> lets you drag each pane by its name bar and put it anywhere. When you drop one, the view zooms so the panes fill the width of the screen. A tall arrangement scrolls down. Each tab remembers where you put them.'},
+  {s:'.top .seg[aria-label="Layout"]',t:'Arrange the panes',b:'Show the panes side by side, as <b>one screen</b> that fills all the space beside your panels (which stay open), wrapped in a grid, or one at a time. <b>Free</b> lets you drag each pane by its name bar and put it anywhere. When you drop one, the view zooms so the panes fill the width of the screen. A tall arrangement scrolls down. Each tab remembers where you put them. Only the devices you can see run: in One screen, one at a time and Browser mode the hidden ones pause, so their scripts and console messages stay out until you show them again.'},
   {s:'#canvas',t:'Swipe like a finger',b:'With <b>Touch</b> on in View and emulation, drag inside a phone or tablet pane to scroll it like a finger swipe. Flick for momentum. A plain click still taps, and the scroll wheel still works.'},
   {s:'#float [data-fl="scheme"]',t:'Light and dark, everywhere',b:'Switch every pane to dark, light or back to the system setting in one click. To set one pane apart, use the sun or moon button on its header. The floating bar shows <b>Mixed</b> when panes differ.'},
   {s:'#urlform',desk:1,t:'Sites that aren’t secure',b:'If a site’s certificate can’t be trusted, like a test server with a self-signed one, the pane shows a warning in place of the page. Press <b>Open anyway</b> to load it. That site stays allowed until you quit YLLW, and the address bar shows a red <b>Not secure</b> badge while you’re on it. Plain http sites get a grey one.'},

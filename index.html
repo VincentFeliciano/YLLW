@@ -74,6 +74,13 @@ kbd{font-family:var(--mono);font-size:12px;padding:1px 5px;border-radius:5px;bac
 .stage.focus .pane:not(.act){display:none}
 .stage.focus{justify-content:center}
 .stage.row{display:flex;gap:26px;align-items:flex-start;min-height:0}
+/* Fill layout: one page fills the canvas; the side panel, rail and dock stay as they are */
+.canvas.fillc{overflow:hidden}
+.stage.fill{display:block;padding:0;width:100%!important;height:100%!important;min-width:0}
+.stage.fill>.add,.stage.fill>.pane:not(.bro){position:absolute!important;left:-100000px!important;top:0!important;visibility:hidden}
+.stage.fill>.pane.bro{display:flex!important;position:absolute!important;left:0!important;top:0!important;gap:0;z-index:1}
+.stage.fill>.pane.bro>.ph{display:none}
+.stage.fill>.pane.bro .pf{border-radius:0;box-shadow:none}
 /* Browser mode: one page fills the window, the device tools step aside */
 body.browse .app{grid-template-columns:0 minmax(0,1fr) 0}
 body.browse .rail,body.browse .side,body.browse .dock,body.browse .float,body.browse #b-sync,body.browse #layouts,body.browse .top .seg,body.browse #b-shotall,body.browse #b-paste{display:none!important}
@@ -543,6 +550,7 @@ textarea.code-ed{width:100%;min-height:170px;height:auto;padding:9px 10px;resize
     <select class="lay hide-m" id="layouts" aria-label="Layout presets" title="Layout presets"></select>
     <div class="seg" role="group" aria-label="Layout">
       <button data-lay="row" title="Side by side" data-k="row"></button>
+      <button data-lay="fill" title="One screen: fills all the space beside your panels" data-k="fill"></button>
       <button data-lay="grid" title="Wrap into a grid" data-k="grid"></button>
       <button data-lay="focus" title="Focus one pane" data-k="focus"></button>
       <button data-lay="free" title="Free: drag panes anywhere by their name bar" data-k="free"></button>
@@ -1026,7 +1034,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const IC={browse:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9 6.5h.01"/>',folder:'<path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',frame:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5h3"/>',export:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',handles:'<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/>',back:'<path d="M15 18l-6-6 6-6"/>',fwd:'<path d="M9 18l6-6-6-6"/>',reload:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>',sync:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',row:'<rect x="3" y="5" width="5" height="14" rx="1"/><rect x="10" y="5" width="5" height="14" rx="1"/><rect x="17" y="5" width="4" height="14" rx="1"/>',grid:'<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',focus:'<rect x="6" y="3" width="12" height="18" rx="2"/>',free:'<rect x="3" y="4" width="7" height="10" rx="1"/><rect x="13" y="9" width="8" height="11" rx="1"/><path d="M15 3h5v4"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',inspect:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h4"/><path d="M11 11l9 3.5-3.8 1.4L14.5 20z"/>',style:'<path d="M4 7V5h11v2M9.5 5v14M7 19h5"/><path d="M14 12h7M17.5 12v7"/>',tokens:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M13 21a3 3 0 0 1-1-5.8c1-.4 2-.2 2.5-1"/>',view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',a11y:'<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5l-3 5.5M12 14.5l3 5.5"/>',devices:'<rect x="2" y="5" width="13" height="10" rx="1.5"/><path d="M6 19h5"/><rect x="17" y="8" width="5" height="11" rx="1"/>',console:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',rot:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><rect x="8" y="12" width="8" height="9" rx="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',plus:'<path d="M12 5v14M5 12h14"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'};
+const IC={browse:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9 6.5h.01"/>',folder:'<path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',frame:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5h3"/>',export:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',handles:'<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/>',back:'<path d="M15 18l-6-6 6-6"/>',fwd:'<path d="M9 18l6-6-6-6"/>',reload:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>',sync:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',row:'<rect x="3" y="5" width="5" height="14" rx="1"/><rect x="10" y="5" width="5" height="14" rx="1"/><rect x="17" y="5" width="4" height="14" rx="1"/>',grid:'<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',focus:'<rect x="6" y="3" width="12" height="18" rx="2"/>',fill:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h3M7 8v3M17 16h-3M17 16v-3"/>',free:'<rect x="3" y="4" width="7" height="10" rx="1"/><rect x="13" y="9" width="8" height="11" rx="1"/><path d="M15 3h5v4"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',inspect:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h4"/><path d="M11 11l9 3.5-3.8 1.4L14.5 20z"/>',style:'<path d="M4 7V5h11v2M9.5 5v14M7 19h5"/><path d="M14 12h7M17.5 12v7"/>',tokens:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M13 21a3 3 0 0 1-1-5.8c1-.4 2-.2 2.5-1"/>',view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',a11y:'<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5l-3 5.5M12 14.5l3 5.5"/>',devices:'<rect x="2" y="5" width="13" height="10" rx="1.5"/><path d="M6 19h5"/><rect x="17" y="8" width="5" height="11" rx="1"/>',console:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',rot:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><rect x="8" y="12" width="8" height="9" rx="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',plus:'<path d="M12 5v14M5 12h14"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'};
 const ic=(k,st='')=>`<svg class="i" viewBox="0 0 24 24" ${st}>${IC[k]||''}</svg>`;
 $$('[data-k]').forEach(b=>b.innerHTML=ic(b.dataset.k)+b.innerHTML);
 
@@ -1201,7 +1209,7 @@ function go(path,push=true){
 }
 
 // ---------- panes ----------
-const dims=p=>BROWSE&&p.bro?broDims():p.rot?[p.h,p.w]:[p.w,p.h];
+const dims=p=>isBro(p)?broDims():p.rot?[p.h,p.w]:[p.w,p.h];
 // status bar, home bar and landscape cutout space a phone's browser keeps clear of the page, in CSS px (estimates matched to screenshots)
 function insets(p){const o={t:0,b:0,l:0,r:0},sp=specOf(p);if(!CFG.bars||!sp||!sp.os||p.type!=='phone'||isBro(p)||p.w!==sp.w||p.h!==sp.h)return o;
   const wide=sp.w>sp.h;
@@ -1242,7 +1250,8 @@ function drawCut(p,dv,g,z){const isl=dv.querySelector('.isl'),cr=dv.querySelecto
   isl.style.cssText=`display:block;transform:none;min-width:0;min-height:0;left:${bx+x*z}px;top:${by+y*z}px;width:${Math.max(3,bw*z)}px;height:${Math.max(3,bh*z)}px;border-radius:${rad.map(r=>r*z+'px').join(' ')}`+(c==='cams'?`;background:radial-gradient(circle at 25% 50%,#2a3442 0 22%,#000 23% 26%,transparent 27%),radial-gradient(circle at 75% 50%,#2a3442 0 22%,#000 23% 26%,transparent 27%),#0b0b0d`:'')}
 let BROWSE=false,BROWSE_WAS=null;
 function broDims(){const c=$('#canvas');return[Math.max(200,c.clientWidth||0),Math.max(200,c.clientHeight||0)]}
-const isBro=p=>BROWSE&&!!p.bro;
+const fullOn=()=>BROWSE||S.layout==='fill';
+const isBro=p=>fullOn()&&!!p.bro;
 const paneZ=p=>isBro(p)?1:S.zoom;
 function emuFor(p){return{scheme:p.scheme||S.scheme,motion:S.motion}}
 function initPane(p){
@@ -1256,6 +1265,8 @@ function initPane(p){
 }
 function renderPanes(){
   const st=$('#stage');st.className='stage '+S.layout;
+  const fillOn=S.layout==='fill'&&!BROWSE;$('#canvas').classList.toggle('fillc',fillOn);if(fullOn()&&panes.length)broPick();
+  ['#z-out','#z-in','#z-fit'].forEach(q=>{const b=$(q);if(b)b.disabled=fillOn});
   panes.forEach(p=>{
     if(!p.el){
       p.el=document.createElement('div');p.el.className='pane';p.el.dataset.k=p.key;
@@ -1267,7 +1278,7 @@ function renderPanes(){
       p.ifr=p.el.querySelector('iframe');p.ifr.srcdoc=buildDoc();}
       p.el.addEventListener('pointerdown',()=>{if(S.active!==p.key){S.active=p.key;markActive()}});
     }
-    const [w,h]=dims(p),z=S.zoom;
+    const [w,h]=dims(p),z=paneZ(p);
     p.el.querySelector('.ph').innerHTML=`<i class="tag" style="background:${p.color}"></i><b title="${esc(p.name)}">${esc(p.name)}</b>${p.engine?`<span class="eng ${p.engine}" title="${esc(ENG[p.engine])}${p.ver?' '+esc(p.ver):''}">${esc(ENG[p.engine])}</span>`:''}<button class="dim" data-a="dim" title="Change size">${w} × ${h}</button><span class="sp"></span><button class="ib" data-a="scheme" title="Color scheme for this pane: ${p.scheme||'follow global'}">${ic(p.scheme==='dark'?'moon':p.scheme==='light'?'sun':'auto')}</button><button class="ib" data-a="frame" title="Device frame: ${framed(p)?'on':'off'}"${framed(p)?' style="color:var(--ink)"':''}>${ic('frame')}</button>${framed(p)?(f=>`<button class="ib fin" data-a="fin" title="Frame color: ${f?esc(f[0]):'outline'}" aria-label="Frame color: ${f?esc(f[0]):'outline'}"><i class="sw${f?'':' ol'}"${f?` style="background:${f[1]}"`:''}></i></button>`)(finishOf(p)):''}<button class="ib" data-a="rot" title="Rotate">${ic('rot')}</button><button class="ib" data-a="shot" title="Screenshot">${ic('cam')}</button><button class="ib" data-a="close" title="Remove pane">${ic('close')}</button>`;
     const pf=p.el.querySelector('.pf'),pfi=p.el.querySelector('.pfi'),dv=p.el.querySelector('.dvc'),g=geo(p,z),{kind,fr,bz,sr}=g;
     const fin=fr?finishOf(p):null;dv.className='dvc '+kind+(fr?' on':'')+(fin?' real'+(lum(fin[1])<.2?' dk':''):'')+(p.rot?' rot':'')+(p.pid==='duo'?' duo':p.pid==='duoin'?' duoin':p.pid==='se'?' se':p.pid==='px8'?' px':'')+(btnsOf(p,kind)?' hasbt':'');
@@ -1292,7 +1303,7 @@ function renderPanes(){
   [...st.children].forEach(c=>{if(!c.classList.contains('add')&&!panes.some(p=>p.el===c))c.remove()});
   let add=st.querySelector('.add');if(!add){add=document.createElement('button');add.className='add';add.title='Add device';add.innerHTML=ic('plus')+'<span>Add device</span>';add.onclick=()=>openTab('devices');st.appendChild(add)}
   freePlace();pinAdd();
-  markActive();$('#zoomv').textContent=Math.round(S.zoom*100)+'%';if(typeof renderFloat==='function'&&$('#float').innerHTML)renderFloat();
+  markActive();$('#zoomv').textContent=Math.round((S.layout==='fill'?1:S.zoom)*100)+'%';if(typeof renderFloat==='function'&&$('#float').innerHTML)renderFloat();
   $$('[data-lay]').forEach(b=>b.classList.toggle('on',b.dataset.lay===S.layout));
 }
 // Free layout: each pane keeps its own spot, stored at 100% zoom so zooming scales the arrangement
@@ -1334,7 +1345,8 @@ function setBrowse(on){on=!!on;if(on===BROWSE)return;
 $('#b-browse').onclick=()=>setBrowse(!BROWSE);
 function setLayout(v){if(v===S.layout)return;const was=S.layout;
   if(v==='free'&&!panes.some(p=>p.fx!=null)){const z=S.zoom||1;panes.forEach(p=>{if(p.el&&p.el.offsetParent){p.fx=Math.max(0,Math.round((p.el.offsetLeft-FP)/z));p.fy=Math.max(0,Math.round((p.el.offsetTop-FP)/z))}})}
-  S.layout=v;if(v==='free'){S.fit=false;renderPanes();toast('Free layout: drag a pane by its name bar to move it')}else{S.fit=true;fit();renderPanes()}}
+  S.layout=v;if(v==='free'){S.fit=false;renderPanes();toast('Free layout: drag a pane by its name bar to move it')}else{S.fit=true;fit();renderPanes()}
+  if(v==='fill'||was==='fill'){if(typeof sendOverlays==='function')sendOverlays();if(v==='fill')toast('One screen: the page fills the space beside your panels')}}
 let pdrag=null;
 $('#stage').addEventListener('pointerdown',e=>{if(S.layout!=='free'||e.button!==0)return;const ph=e.target.closest('.ph');if(!ph||e.target.closest('button,a,input,select'))return;const pe=ph.closest('.pane'),p=panes.find(x=>x.el===pe);if(!p)return;
   e.preventDefault();const z0=S.zoom||1;pdrag={p,ph,id:e.pointerId,x:e.clientX,y:e.clientY,fx:Math.max(0,(pe.offsetLeft-FP)/z0),fy:Math.max(0,(pe.offsetTop-FP)/z0),moved:false};try{ph.setPointerCapture(e.pointerId)}catch(_){}document.body.classList.add('pdrag');pe.classList.add('mv')});
@@ -1360,7 +1372,7 @@ let _sbw=null;function sbw(){if(_sbw==null){const d=document.createElement('div'
 // (clientWidth) let a scrollbar that the new zoom added or removed change the answer, so some
 // window sizes flipped between two zooms forever.
 function fit(){
-  const c=$('#canvas'),sb=sbw(),W=c.offsetWidth-sb-56,H=c.offsetHeight-sb-56-34-60;if(!panes.length)return;
+  const c=$('#canvas'),sb=sbw(),W=c.offsetWidth-sb-56,H=c.offsetHeight-sb-56-34-60;if(!panes.length||S.layout==='fill')return;
   if(S.layout==='free'){freeFill();freeTrim();const ext=z=>freePos(z).reduce((a,o)=>[Math.max(a[0],o.x-FP+o.W),Math.max(a[1],o.y-FP+o.H)],[0,0]);const aw=120+26,cw=c.offsetWidth-sb;let z=1;while(z>.15){const e=ext(z);if(FP+e[0]+aw+FP<=cw)break;z-=.01}S.zoom=Math.max(.15,Math.min(1,Math.floor(z*100+1e-6)/100));return}
   const list=S.layout==='focus'?panes.filter(p=>p.key===S.active):panes,gap=26;
   const aw=S.layout==='focus'?0:120+gap;
@@ -1430,7 +1442,7 @@ function finAway(e){if(!e.target.closest('.finmenu'))closeFinMenu()}
 function finKey(e){if(e.key==='Escape'){e.stopPropagation();closeFinMenu()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const b=[...document.querySelectorAll('.finmenu button')],i=b.indexOf(document.activeElement);if(b.length){e.preventDefault();b[(i+(e.key==='ArrowDown'?1:-1)+b.length)%b.length].focus()}}}
 function closeFinMenu(){document.querySelectorAll('.finmenu').forEach(x=>x.remove());removeEventListener('pointerdown',finAway,true);removeEventListener('keydown',finKey,true)}
 function devKind(p){const [w]=[p.w,p.h];return p.type==='phone'?'phone':p.type==='tablet'?'tablet':(Math.max(p.w,p.h)>1700?'monitor':'laptop')}
-const dimKey=p=>pdims(p).join('x')+'@'+(p.engine?1:S.zoom);
+const dimKey=p=>pdims(p).join('x')+'@'+(p.engine?1:paneZ(p));
 function framed(p){if(isBro(p))return false;return p.frame==null?S.frames:p.frame}
 function dropPane(p){if(p.el)p.el.remove();if(p.engine&&DESK)milkDesktop.xb.close(p.key)}
 // ---------- other engines: Firefox and WebKit panes (desktop) ----------
@@ -1465,7 +1477,7 @@ function devtools(p){if(p.engine)return toast("DevTools only open for Chromium p
 function cdpEmu(p){netEmu(p);if(DESK&&p.engine){if(p.xbOpen){const e=emuFor(p),[w,h]=pdims(p);milkDesktop.xb.emulate(p.key,{w,h,scheme:e.scheme,motion:e.motion})}return}if(!DESK||!p.attached)return;const id=p.ifr.getWebContentsId(),e=emuFor(p),[w,h]=pdims(p),mob=p.type!=='desktop'&&!isBro(p);
   milkDesktop.cdp(id,'Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:e.scheme||''},{name:'prefers-reduced-motion',value:e.motion?'reduce':''}]});
   milkDesktop.cdp(id,'Emulation.setTouchEmulationEnabled',{enabled:mob&&S.touch,maxTouchPoints:mob&&S.touch?5:1});
-  milkDesktop.cdp(id,'Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:0,mobile:mob,scale:Math.round(w*S.zoom)/w}).then(()=>{if(mob)fixScale(p)}).catch(()=>{})}
+  milkDesktop.cdp(id,'Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:0,mobile:mob,scale:Math.round(w*paneZ(p))/w}).then(()=>{if(mob)fixScale(p)}).catch(()=>{})}
 // a phone page that loaded before emulation can keep a stale zoom-in; pages that set a viewport width start at 100%
 function fixScale(p){if(!p.attached)return;p.ifr.executeJavaScript('(()=>{const m=document.querySelector("meta[name=viewport]");return m&&/width\\s*=\\s*device-width|initial-scale\\s*=\\s*1(\\D|$)/.test(m.content)?visualViewport.scale:1})()').then(s=>{if(Math.abs(s-1)>.01)milkDesktop.cdp(p.ifr.getWebContentsId(),'Emulation.setPageScaleFactor',{pageScaleFactor:1})}).catch(()=>{})}
 function makeWebview(p){
@@ -2447,7 +2459,7 @@ function cmds(){const c=[];const A=(l,g,f)=>c.push({l,g,f});
   [['none','Normal vision'],['protan','Protanopia'],['deutan','Deuteranopia'],['tritan','Tritanopia'],['achro','Achromatopsia'],['blur','Blurred vision']].forEach(([v,l])=>A('Vision: '+l,'Emulate',()=>{S.vision=v;renderPanes();renderFloat();renderSide()}));
   ['scroll','click','input'].forEach(k=>A((S.sync[k]?'Stop syncing ':'Sync ')+{scroll:'scroll',click:'clicks',input:'typing'}[k],'Sync',()=>{S.sync[k]=!S.sync[k];renderFloat()}));
   A('Status bar and home bar: '+(CFG.bars?'hide':'show'),'Devices',()=>setBars(!CFG.bars));
-  [['row','Layout: side by side'],['grid','Layout: grid'],['focus','Layout: focus one pane'],['free','Layout: free, drag panes anywhere']].forEach(([v,l])=>A(l,'Layout',()=>setLayout(v)));if(S.layout==='free')A('Line up panes again','Layout',()=>{panes.forEach(p=>{p.fx=p.fy=null});setLayout('row');setLayout('free')});
+  [['row','Layout: side by side'],['fill','Layout: one screen, fills the window'],['grid','Layout: grid'],['focus','Layout: focus one pane'],['free','Layout: free, drag panes anywhere']].forEach(([v,l])=>A(l,'Layout',()=>setLayout(v)));if(S.layout==='free')A('Line up panes again','Layout',()=>{panes.forEach(p=>{p.fx=p.fy=null});setLayout('row');setLayout('free')});
   A(BROWSE?'Back to devices':'Browser mode: one full-window page','Layout',()=>setBrowse(!BROWSE));
   A('Zoom to fit','Layout',()=>{S.fit=true;fit();renderPanes()});
   A('Run audit','Tools',()=>runAudit());A('Show storage','Tools',()=>doCmd('storage'));A('Code editor: edit a site’s HTML and CSS','Tools',()=>{S.dock='code';S.dockOpen=true;renderDock();codeLoad()});A('Design DNA','Tools',()=>{S.dock='dna';S.dockOpen=true;renderDock();loadDNA()});A('Find components','Tools',()=>{S.dock='comps';S.dockOpen=true;renderDock();loadComps()});A('Playground','Tools',()=>{S.dock='play';S.dockOpen=true;renderDock()});A('Bookmarks','Tools',()=>{S.dock='bm';S.dockOpen=true;renderDock()});A('Bookmark this page','Tools',()=>addBM({type:'link',name:S.meta&&S.meta.title||hostOf(curURL()),url:curURL()}));
@@ -2615,7 +2627,7 @@ function tourDock(k){S.dock=k;S.dockOpen=true;renderDock();if(k==='storage')load
 const TOUR=[
   {t:'Welcome to YLLW',b:'Your page runs on several devices side by side, and you can restyle and test it right in the browser. This tour walks through every tool. Use the arrow keys to move, or skip and replay it any time from Settings.'},
   {s:'#canvas',t:'Every screen at once',b:'Each pane is a real device size, so the page’s phone, tablet and desktop CSS each show in their own pane. The sample site tags which layout each pane is on. Scroll, click or type in one and the others follow while <b>Synced</b> is on. Zoom with − and +, or Fit to fill the screen’s width with every pane.'},
-  {s:'.top .seg[aria-label="Layout"]',t:'Arrange the panes',b:'Show the panes side by side, wrapped in a grid, or one at a time. <b>Free</b> lets you drag each pane by its name bar and put it anywhere. When you drop one, the view zooms so the panes fill the width of the screen. A tall arrangement scrolls down. Each tab remembers where you put them.'},
+  {s:'.top .seg[aria-label="Layout"]',t:'Arrange the panes',b:'Show the panes side by side, as <b>one screen</b> that fills all the space beside your panels (which stay open), wrapped in a grid, or one at a time. <b>Free</b> lets you drag each pane by its name bar and put it anywhere. When you drop one, the view zooms so the panes fill the width of the screen. A tall arrangement scrolls down. Each tab remembers where you put them.'},
   {s:'#canvas',t:'Swipe like a finger',b:'With <b>Touch</b> on in View and emulation, drag inside a phone or tablet pane to scroll it like a finger swipe. Flick for momentum. A plain click still taps, and the scroll wheel still works.'},
   {s:'#float [data-fl="scheme"]',t:'Light and dark, everywhere',b:'Switch every pane to dark, light or back to the system setting in one click. To set one pane apart, use the sun or moon button on its header. The floating bar shows <b>Mixed</b> when panes differ.'},
   {s:'#urlform',desk:1,t:'Sites that aren’t secure',b:'If a site’s certificate can’t be trusted, like a test server with a self-signed one, the pane shows a warning in place of the page. Press <b>Open anyway</b> to load it. That site stays allowed until you quit YLLW, and the address bar shows a red <b>Not secure</b> badge while you’re on it. Plain http sites get a grey one.'},
@@ -2734,7 +2746,7 @@ function restoreTabs(){let d=null;try{d=JSON.parse(localStorage.getItem(TABS_KEY
   d.tabs.slice(0,40).forEach(x=>{if(!x||typeof x!=='object')return;const st=freshSt();let r=typeof x.route==='string'?x.route:'/';
     if(r==='custom'&&typeof x.custom!=='string')r='/';if(r!=='custom'&&!ROUTES[r]&&!(DESK&&isLive(r)))r='/';
     st.route=r;st.hist=[r];st.hi=0;if(r==='custom')st.custom=x.custom;
-    if(['row','grid','focus','free'].includes(x.layout))st.layout=x.layout;if(typeof x.lay==='string')st.lay=x.lay;
+    if(['row','fill','grid','focus','free'].includes(x.layout))st.layout=x.layout;if(typeof x.lay==='string')st.lay=x.lay;
     if(typeof x.zoom==='number')st.zoom=Math.max(.15,Math.min(1.5,x.zoom));st.fit=x.fit!==false;
     if(x.edits&&typeof x.edits==='object')st.edits=x.edits;if(x.tokens&&typeof x.tokens==='object')st.tokens=x.tokens;
     const sp=(Array.isArray(x.panes)?x.panes:[]).filter(p=>p&&+p.w>=200&&+p.h>=200&&(!p.engine||DESK)).slice(0,24).map(p=>({name:String(p.name||'Device').slice(0,60),w:+p.w,h:+p.h,type:['phone','tablet','desktop'].includes(p.type)?p.type:'desktop',pid:p.pid||null,rot:!!p.rot,scheme:p.scheme==='dark'||p.scheme==='light'?p.scheme:null,engine:p.engine||null,frame:p.frame==null?null:!!p.frame,fin:typeof p.fin==='string'?p.fin.slice(0,40):null,fx:+p.fx,fy:+p.fy}));
@@ -2747,7 +2759,7 @@ function initTabs(){const st0=$('#stage');panes=[];
   setInterval(saveTabs,4000);addEventListener('beforeunload',saveTabs);addEventListener('pagehide',saveTabs)}
 
 // ---------- start ----------
-let roSz='';const ro=new ResizeObserver(()=>{const c=$('#canvas'),k=c.offsetWidth+'x'+c.offsetHeight;if(k===roSz)return;roSz=k;if(BROWSE){renderPanes();return}if(S.fit&&!pdrag){const z=S.zoom;fit();if(z!==S.zoom)renderPanes()}});ro.observe($('#canvas'),{box:'border-box'});
+let roSz='';const ro=new ResizeObserver(()=>{const c=$('#canvas'),k=c.offsetWidth+'x'+c.offsetHeight;if(k===roSz)return;roSz=k;if(fullOn()){renderPanes();return}if(S.fit&&!pdrag){const z=S.zoom;fit();if(z!==S.zoom)renderPanes()}});ro.observe($('#canvas'),{box:'border-box'});
 initTabs();
 // after an update, say which version is now running
 if(DESK&&milkDesktop.prefs)milkDesktop.prefs().then(pr=>{const v=pr&&pr.version;if(!v)return;const was=CFG.lastVersion;if(was!==v){CFG.lastVersion=v;saveCfg();if(was||CFG.toured)setTimeout(()=>toast('Updated to YLLW '+v),1200)}}).catch(()=>{});

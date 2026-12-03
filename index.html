@@ -34,6 +34,22 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .url:focus-within{border-color:var(--acc)}
 .url input{flex:1;background:none;border:0;outline:0;height:100%;font-family:var(--mono);font-size:13px}
 .url .lock{color:var(--ok);font-size:12px;display:flex}
+.url .nsec{display:none;align-items:center;gap:4px;flex:none;height:22px;padding:0 8px 0 6px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--mut);background:var(--bg3)}
+.url .nsec svg{width:13px;height:13px}
+.url.insec .nsec{display:inline-flex}.url.insec .lock{display:none}.url.nolock .lock{display:none}
+.url.insec.bad .nsec{color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,transparent)}
+.certw{position:absolute;inset:0;z-index:6;zoom:var(--pz,1);overflow:auto;background:#fff;color:#202124;font:14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;padding:40px 22px 28px;text-align:left}
+.certw .cin{max-width:560px;margin:0 auto}
+.certw svg{width:44px;height:44px;color:#d93025}
+.certw h2{font-size:21px;font-weight:600;margin:14px 0 10px;line-height:1.3}
+.certw p{margin:0 0 10px;color:#4d5156}
+.certw .chost{font-weight:600;color:#202124;overflow-wrap:anywhere}
+.certw .ccode{font:12px var(--mono);color:#70757a;overflow-wrap:anywhere}
+.certw .cbt{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.certw button{height:36px;padding:0 16px;border-radius:7px;font:600 13px system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
+.certw .cback{background:#1a73e8;color:#fff;border:0}
+.certw .cgo{background:#fff;color:#c5221f;border:1px solid #dadce0}
+.certw .cgo:hover{background:#fce8e6}
 .sp{flex:1}
 .pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
 .pill:hover{color:var(--ink);border-color:var(--bg4)}
@@ -517,7 +533,7 @@ textarea.code-ed{width:100%;min-height:170px;height:auto;padding:9px 10px;resize
     <button class="ib" id="b-fwd" aria-label="Forward" data-k="fwd"></button>
     <button class="ib" id="b-reload" aria-label="Reload all panes" data-k="reload"></button>
     <form class="url" id="urlform">
-      <span class="lock" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+      <span class="lock" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="nsec" id="nsec" title="This site's connection isn't secure"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>Not secure</span>
       <input id="url" list="routes" spellcheck="false" autocomplete="off" aria-label="Address">
       <datalist id="routes"><option value="yllw.demo/"><option value="yllw.demo/pricing"><option value="yllw.demo/contact"></datalist>
       <button type="button" class="ib" id="b-paste" aria-label="Load your own HTML" title="Load your own HTML" data-k="code" style="width:26px;height:26px"></button>
@@ -1263,7 +1279,7 @@ function renderPanes(){
     // the page sits inside the status bar and home bar, like it does in a phone's browser
     const ins=insets(p),[pw,ph]=pdims(p);pfi.style.left=Math.round(ins.l*z)+'px';pfi.style.top=Math.round(ins.t*z)+'px';
     // Electron draws a webview's page outside CSS transforms, so desktop panes are sized at the zoomed size and the page itself is scaled through device emulation
-    if(DESK){pfi.style.width=Math.round(pw*z)+'px';pfi.style.height=Math.round(ph*z)+'px';pfi.style.transform='';pfi.style.setProperty('--z',1)}else{pfi.style.width=pw+'px';pfi.style.height=ph+'px';pfi.style.transform=`scale(${z})`}
+    if(DESK){pfi.style.width=Math.round(pw*z)+'px';pfi.style.height=Math.round(ph*z)+'px';pfi.style.transform='';pfi.style.setProperty('--z',1);pfi.style.setProperty('--pz',z)}else{pfi.style.width=pw+'px';pfi.style.height=ph+'px';pfi.style.transform=`scale(${z})`}
     pfi.style.filter=S.vision==='none'?'':S.vision==='blur'?'blur(2px)':`url(#v-${S.vision})`;
     p.el.classList.toggle('framed',fr);p.el.classList.toggle('tablet',p.type==='tablet');p.el.classList.toggle('bro',isBro(p));
     const o=p.el.querySelector('.ovimg');if(S.overlay.src){o.src=S.overlay.src;o.style.display='block';o.style.opacity=S.overlay.op;o.style.mixBlendMode=S.overlay.diff?'difference':'normal'}else o.style.display='none';
@@ -1465,12 +1481,52 @@ function makeWebview(p){
   wv.addEventListener('ipc-message',e=>{if(e.channel==='dbx'&&e.args[0]&&e.args[0].dbx)onPaneMsg(p,e.args[0])});
   wv.addEventListener('console-message',e=>{if(/Electron Security Warning/.test(e.message))return;const lv=typeof e.level==='string'?e.level:['log','log','warn','error'][e.level]||'log';
     onPaneMsg(p,{t:'log',level:lv==='warning'?'warn':lv==='verbose'?'log':lv,msg:String(e.message).slice(0,2000)})});
-  wv.addEventListener('did-start-navigation',e=>{if(e.isMainFrame&&!e.isInPlace)p.ready=false});
+  wv.addEventListener('did-start-navigation',e=>{if(e.isMainFrame&&!e.isInPlace){p.ready=false;if(p.certErr)certClear(p)}});
   const onNav=url=>navFrom(p,url);
   wv.addEventListener('did-navigate',e=>onNav(e.url));
   wv.addEventListener('did-navigate-in-page',e=>{if(e.isMainFrame)onNav(e.url)});
-  wv.addEventListener('did-fail-load',e=>{if(!e.isMainFrame||e.errorCode===-3)return;const n=$('#notice');n.innerHTML='<b>'+esc(p.name)+" couldn't load "+esc(e.validatedURL||'the page')+'</b><br>'+esc(e.errorDescription||'Load failed')+'. If it\'s your dev server, check that it\'s running.';n.classList.add('show');setTimeout(()=>n.classList.remove('show'),9000)});
+  wv.addEventListener('did-fail-load',e=>{if(!e.isMainFrame||e.errorCode===-3)return;if(isCertErr(e.errorCode))return certWarn(p,e.validatedURL,e.errorDescription);const n=$('#notice');n.innerHTML='<b>'+esc(p.name)+" couldn't load "+esc(e.validatedURL||'the page')+'</b><br>'+esc(e.errorDescription||'Load failed')+'. If it\'s your dev server, check that it\'s running.';n.classList.add('show');setTimeout(()=>n.classList.remove('show'),9000)});
   p.el.querySelector('.pfi').prepend(wv);
+}
+
+// ---------- sites whose certificate can't be trusted ----------
+// The pane shows a warning in place of the page. Open anyway allows that host (and port) until YLLW quits;
+// the main process only lets panes and their popups through for hosts allowed here.
+const certOK=new Set();
+const isCertErr=c=>c<=-200&&c>=-299;
+const secHost=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.host.toLowerCase():''}catch(e){return ''}};
+if(DESK&&milkDesktop.certList)milkDesktop.certList().then(l=>{(l||[]).forEach(h=>certOK.add(h));urlSec()}).catch(()=>{});
+function certWarn(p,url,code){
+  const host=secHost(url);if(!host||!p.el)return;
+  certClear(p);p.certErr={url,host};
+  const d=document.createElement('div');d.className='certw';d.setAttribute('role','alert');
+  d.innerHTML=`<div class="cin"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>
+<h2>Your connection to this site isn't private</h2>
+<p>The browser can't confirm that <span class="chost">${esc(host)}</span> is the site it says it is, so someone could read or change what you send it.</p>
+<p>A test or dev server with a self-signed certificate looks like this too. Only open it if you know the site.</p>
+<p class="ccode">${esc(code||'NET::ERR_CERT_INVALID')}</p>
+<div class="cbt"><button type="button" class="cback">Go back</button><button type="button" class="cgo">Open anyway</button></div></div>`;
+  d.querySelector('.cback').onclick=()=>certBack(p);d.querySelector('.cgo').onclick=()=>certAnyway(p);
+  const f=p.el.querySelector('.pfi');if(f)f.appendChild(d);
+  urlSec();
+}
+function certClear(p){p.certErr=null;const d=p.el&&p.el.querySelector('.certw');if(d)d.remove();urlSec()}
+function certBack(p){certClear(p);if(S.hi>0){S.hi--;go(S.hist[S.hi],false)}else{const h=homeRoute();go(secHost(h)&&secHost(h)===secHost(S.route)?'/':h)}}
+async function certAnyway(p){
+  const e=p.certErr;if(!e||!DESK||!milkDesktop.certAllow)return;
+  try{await milkDesktop.certAllow(e.host)}catch(x){return toast("Couldn't open "+e.host)}
+  certOK.add(e.host);
+  panes.forEach(q=>{if(q.certErr&&q.certErr.host===e.host){const u=q.certErr.url;certClear(q);loadPane(q,u)}});
+  toast(e.host+' is allowed until you quit YLLW');urlSec();
+}
+// address bar: green lock for https, a grey Not secure for plain http, a red one for a site whose certificate failed
+function urlSec(){
+  const f=$('#urlform');if(!f)return;
+  const live=DESK&&isLive(S.route),h=live?secHost(S.route):'',http=live&&/^http:/i.test(S.route);
+  const local=/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(h);
+  const bad=!!h&&!http&&(certOK.has(h)||panes.some(p=>p.certErr&&p.certErr.host===h));
+  f.classList.toggle('insec',bad||(http&&!local));f.classList.toggle('bad',bad);f.classList.toggle('nolock',http&&local);
+  const n=$('#nsec');if(n)n.title=bad?"This site's certificate isn't trusted":"This site doesn't use a secure connection";
 }
 
 
@@ -2342,7 +2398,7 @@ function renderFloat(){const f=$('#float');const ch=(k,l)=>`<button class="ch ${
   const ds=$('#devsel');if(ds)ds.onchange=()=>{const p=actPane();if(p&&ds.value)setDevice(p,ds.value)};
   const all=S.sync.scroll&&S.sync.click&&S.sync.input,any=S.sync.scroll||S.sync.click||S.sync.input;const b=$('#b-sync');b.classList.toggle('on',any);b.querySelector('.hide-m').textContent=all?'Synced':any?'Partly synced':'Not synced'}
 $('#float').addEventListener('click',e=>{const s=e.target.closest('[data-sync]');if(s){S.sync[s.dataset.sync]=!S.sync[s.dataset.sync];renderFloat();return}const f=e.target.closest('[data-fl]');if(!f)return;if(f.dataset.fl==='scheme'){setAllScheme(schemeMixed()?(S.scheme||'dark'):S.scheme===null?'dark':S.scheme==='dark'?'light':null)}if(f.dataset.fl==='inspect')toggleInspect();if(f.dataset.fl==='net')setNet('none');if(f.dataset.fl==='vision'){S.vision='none';renderPanes();renderFloat();if(S.tab==='view')renderSide()}});
-function renderUrl(){$('#url').value=S.route==='custom'?'local://your-page.html':isLive(S.route)?S.route:HOST+S.route;$('#b-back').disabled=S.hi<=0;$('#b-fwd').disabled=S.hi>=S.hist.length-1;renderTabs()}
+function renderUrl(){$('#url').value=S.route==='custom'?'local://your-page.html':isLive(S.route)?S.route:HOST+S.route;urlSec();$('#b-back').disabled=S.hi<=0;$('#b-fwd').disabled=S.hi>=S.hist.length-1;renderTabs()}
 $('#urlform').addEventListener('submit',e=>{e.preventDefault();let v=$('#url').value.trim();$('#url').blur();
   if(DESK&&v&&!v.startsWith(HOST)&&!v.startsWith('/')){go(toURL(v));return}
   if(/^(https?:)?\/\//i.test(v)||(/\.[a-z]{2,}(\/|$)/i.test(v)&&!v.startsWith(HOST))){const n=$('#notice');n.innerHTML=`<b>This preview can only load the built-in sample site or HTML you paste.</b><br>A browser page can't open or script other websites, so live sites like ${esc(v.replace(/^https?:\/\//,'').split('/')[0])} need the desktop version. Use the code button in the address bar to paste a page's HTML.`;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),9000);renderUrl();return}
@@ -2562,6 +2618,7 @@ const TOUR=[
   {s:'.top .seg[aria-label="Layout"]',t:'Arrange the panes',b:'Show the panes side by side, wrapped in a grid, or one at a time. <b>Free</b> lets you drag each pane by its name bar and put it anywhere. When you drop one, the view zooms so the panes fill the width of the screen. A tall arrangement scrolls down. Each tab remembers where you put them.'},
   {s:'#canvas',t:'Swipe like a finger',b:'With <b>Touch</b> on in View and emulation, drag inside a phone or tablet pane to scroll it like a finger swipe. Flick for momentum. A plain click still taps, and the scroll wheel still works.'},
   {s:'#float [data-fl="scheme"]',t:'Light and dark, everywhere',b:'Switch every pane to dark, light or back to the system setting in one click. To set one pane apart, use the sun or moon button on its header. The floating bar shows <b>Mixed</b> when panes differ.'},
+  {s:'#urlform',desk:1,t:'Sites that aren’t secure',b:'If a site’s certificate can’t be trusted, like a test server with a self-signed one, the pane shows a warning in place of the page. Press <b>Open anyway</b> to load it. That site stays allowed until you quit YLLW, and the address bar shows a red <b>Not secure</b> badge while you’re on it. Plain http sites get a grey one.'},
   {s:'#tabs',t:'Tabs',b:'Each tab is its own workspace with its own address, layout, devices and style edits. <kbd>Ctrl T</kbd> opens one with your home page, <kbd>Ctrl W</kbd> closes it, and you can drag tabs to reorder them. They come back when you reopen YLLW.'},
   {s:'#layouts',t:'Layout presets',b:'Switch to phones, Android phones, foldables, tablets, desktops, the page’s own breakpoints, light and dark, or the iPhone Duo folded and open. Save your own set from here too.'},
   {s:'.rail [data-tab="devices"]',go:()=>openTab('devices',true),t:'Devices',b:'Add or remove devices and turn device frames on or off. Rotate or resize one pane from its header.'},
@@ -2588,7 +2645,7 @@ const TOUR=[
   {s:'#b-browse',t:'Browser mode',b:'Turn YLLW into a regular browser: one page fills the window, and the tools and console step aside. Press it again, or <kbd>Ctrl Shift F</kbd>, to get your devices and panels back as they were.'},
   {s:'#b-theme',t:'Light and dark',b:'Switch YLLW between light and dark. In Settings you can also have it match your system.'},
   {s:'#canvas',t:'Canvas color',b:'Pick the color behind the panes in Settings, under <b>Look</b>. <b>Auto</b> follows light or dark mode, or choose a preset or any color.'},
-  {s:'#b-set',t:'Settings',b:'Search engine, home page, theme, canvas color, downloads, browsing data and updates live here, and so does this tour. <kbd>Ctrl K</kbd> opens the command palette, where every tool is a few keystrokes away.'}];
+  {s:'#b-set',t:'Settings',b:'Search engine, home page, theme, canvas color, downloads, browsing data and updates live here, and so does this tour. <kbd>Ctrl K</kbd> opens the command palette, where every tool is a few keystrokes away.'}].filter(s=>!s.desk||DESK);
 let tourI=0,tourWas=null;
 function startTour(){endTour(true);if(BROWSE)setBrowse(false);tourI=0;tourWas={tab:S.tab,side:S.side,dock:S.dock,dockOpen:S.dockOpen};if(!S.side){S.side=true;renderSide()}const t=document.createElement('div');t.className='tour';t.id='tour';t.setAttribute('role','dialog');t.setAttribute('aria-modal','true');t.setAttribute('aria-labelledby','tour-h');
   t.innerHTML='<div class="spot none"></div><div class="tc"><h3 id="tour-h"></h3><p></p><div class="tf"><span class="n"></span><button class="btn sm" data-t="skip">Skip tour</button><button class="btn sm" data-t="back">Back</button><button class="btn sm pri" data-t="next">Next</button></div></div>';

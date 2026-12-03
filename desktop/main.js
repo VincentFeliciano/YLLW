@@ -223,6 +223,26 @@ app.on('web-contents-created', (_e, wc) => {
   }
 });
 
+// Sites with a certificate the browser can't trust (a self-signed dev server, say) are refused
+// until you press Open anyway on the warning page. That allows the one host and port, for
+// panes and their popups only, until YLLW quits. Nothing is ever allowed globally.
+const certOK = new Set();
+app.on('certificate-error', (event, wc, url, _error, _cert, callback) => {
+  let host = '';
+  try { host = new URL(url).host.toLowerCase(); } catch (e) { /* not a web address */ }
+  const pane = wc && !wc.isDestroyed() && (wc.getType() === 'webview' || (wc.getType() === 'window' && !(win && wc === win.webContents)));
+  if (pane && host && certOK.has(host)) { event.preventDefault(); callback(true); return; }
+  callback(false);
+});
+ipcMain.handle('mc:certAllow', (e, host) => {
+  fromHost(e);
+  host = String(host || '').toLowerCase();
+  if (!host || host.length > 260 || !/^[a-z0-9.\-\[\]:]+$/.test(host)) throw new Error('Not a host');
+  certOK.add(host);
+  return true;
+});
+ipcMain.handle('mc:certList', (e) => { fromHost(e); return [...certOK]; });
+
 // Sign-in popups opened from panes.
 function popupOptions() {
   return {

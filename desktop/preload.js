@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('milkDesktop', {
   pickFolder: () => ipcRenderer.invoke('mc:pickFolder').catch(() => null),
   resetFolder: () => ipcRenderer.invoke('mc:resetFolder').catch(() => null),
   clearData: (o) => ipcRenderer.invoke('mc:clearData', o),
+  certAllow: (host) => ipcRenderer.invoke('mc:certAllow', host),
+  certList: () => ipcRenderer.invoke('mc:certList').catch(() => []),
   proj: {
     info: () => ipcRenderer.invoke('mc:proj:info'),
     open: () => ipcRenderer.invoke('mc:proj:open'),
